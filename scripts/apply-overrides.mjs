@@ -70,6 +70,7 @@ const byId = new Map(places.map((p) => [p.id, p]));
 const titles = JSON.parse(fs.readFileSync(path.join(here, 'source/wiki-titles.json'), 'utf8'));
 const blurbs = JSON.parse(fs.readFileSync(path.join(here, 'source/blurbs.json'), 'utf8'));
 const log = [];
+const wikiApplied = new Set();
 
 for (const [id, v] of Object.entries(titles)) {
   const p = byId.get(id);
@@ -90,13 +91,14 @@ for (const [id, v] of Object.entries(titles)) {
   p.sourceUrl = s.content_urls?.desktop?.page;
   p.wikiTitle = s.titles?.canonical?.replace(/_/g, ' ');
   if (!p.photoUrl && s.thumbnail?.source) { p.photoUrl = bigThumb(s.thumbnail.source); p.photoCredit = 'Wikimedia Commons'; }
+  wikiApplied.add(id);
   log.push(`✓ ${p.name} ← ${title}${moved}${p.photoUrl ? ' 🖼' : ''}`);
 }
 
 for (const [id, b] of Object.entries(blurbs)) {
   const p = byId.get(id);
   if (!p) { log.push(`?? no such id ${id}`); continue; }
-  if (b.text) {
+  if (b.text && !wikiApplied.has(id)) { // a matching Wikipedia article wins over our own-words text
     p.blurb = b.text;
     if (b.url) p.sourceUrl = b.url; else delete p.sourceUrl;
     if (b.source) p.blurbSource = b.source; else delete p.blurbSource;

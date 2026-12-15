@@ -411,7 +411,10 @@
  "gb-eng-seven-sisters-cliffs-near-seaford-and-eastbourne": {
   "kinds": [
    "coast"
-  ]
+  ],
+  "text": "A run of white chalk cliffs on the Sussex coast between Cuckmere Haven and Birling Gap, rising to about 77 m at Haven Brow. The cliffs are fragile and can collapse without warning; stay at least 5 m from the edge.",
+  "url": "https://www.nationaltrust.org.uk/birlinggap",
+  "source": "National Trust"
  },
  "it-matera": {
   "kinds": [
@@ -421,7 +424,10 @@
  "es-rioja": {
   "kinds": [
    "region"
-  ]
+  ],
+  "text": "A wine region of northern Spain with the country's highest wine classification (DOCa). Haro, in Rioja Alta, is the wine-tourism hub, and the regional capital Logroño is known for tapas along Calle del Laurel.",
+  "url": "https://en.wikipedia.org/wiki/Rioja_DOCa",
+  "source": "Wikipedia"
  },
  "fo-s-rvagsvatn-leitisvatn-near-mi-vagur": {
   "kinds": [
@@ -443,5 +449,120 @@
   "kinds": [
    "town"
   ]
+ },
+ "pw-ngardmau-waterfall": {
+  "text": "Palau's tallest waterfall, about 30 m, in Ngardmau on Babeldaob, reached by a steep jungle trail with several hundred steps (sources say 30 to 40 minutes up). Flow is strongest during and after the rainy season; wear shoes with grip.",
+  "url": "https://www.lonelyplanet.com/palau/attractions/ngardmau-waterfall/a/poi-sig/1522257/362821",
+  "source": "Lonely Planet"
+ },
+ "id-kelingking-beach-nusa-penida": {
+  "text": "A cliff on Nusa Penida's southwest coast shaped like a T-rex, with a famous viewpoint a short walk from the car park. The steep staircase down to the beach takes 2 to 3 hours return and has real drop-offs; go early or at sunset to beat the crowds.",
+  "url": "https://www.indonesia.travel/gb/en/destination/bali-nusa-tenggara/bali/kelingking-beach-a-marvelous-wonder-in-the-southwest-of-nusa-penida",
+  "source": "Indonesia Travel"
+ },
+ "pk-phander-valley": {
+  "text": "A high valley in Ghizer, Gilgit-Baltistan, with four lakes; Phander Lake is the largest and is known for its trout. Allow 5 to 6 hours to drive from Gilgit.",
+  "url": "https://e-tourism.gbit.gov.pk/tourist-destinations/phander",
+  "source": "Gilgit-Baltistan Tourism"
+ },
+ "is-reykjadalur-hot-spring-thermal-river-near-hverager-i": {
+  "text": "A geothermal valley near Hveragerði with a warm river you can bathe in after a walk of about 3.5 km each way (around an hour up), past steam vents and a waterfall. Free and open all year; stay on the marked path, as the ground near the springs can be dangerously hot.",
+  "url": "https://guidetoiceland.is/travel-iceland/drive/reykjadalur",
+  "source": "Guide to Iceland"
+ },
+ "is-diamond-beach-near-jokulsarlon": {
+  "text": "A black-sand beach on Iceland's southeast coast, opposite the Jökulsárlón lagoon, where chunks of ice from Breiðamerkurjökull wash up and sparkle. Keep well back from the cold Atlantic surf.",
+  "url": "https://guidetoiceland.is/travel-iceland/drive/diamond-beach",
+  "source": "Guide to Iceland"
+ },
+ "is-svinafellsjokull-glacier": {
+  "text": "An outlet glacier of Vatnajökull in the Skaftafell area, reached by a rough road and a short walk. Guided hikes have long started here, but Lonely Planet reports some tours moved elsewhere over rockfall concerns, so check current access.",
+  "url": "https://guidetoiceland.is/travel-iceland/drive/svinafellsjokull",
+  "source": "Guide to Iceland"
+ },
+ "bw-baines-baobabs": {
+  "text": "A group of seven baobabs in the south of Nxai Pan National Park, named after the artist-explorer Thomas Baines, who painted them in 1862. Also known as the Sleeping Sisters.",
+  "url": "https://www.lonelyplanet.com/botswana/attractions/baines-baobabs/a/poi-sig/454901/355094",
+  "source": "Lonely Planet"
+ },
+ "is-hverir-geothermal-area-near-lake-myvatn": {
+  "text": "A high-temperature geothermal field east of Lake Mývatn, with steaming vents, boiling mud pots and sulphur-stained ground. Stay on the marked paths, as the mud is 80 to 100 °C and the edges are unstable, and keep upwind of the fumes.",
+  "url": "https://atlasobscura.com/places/namafjall",
+  "source": "Atlas Obscura"
+ },
+ "is-myvatn-nature-baths": {
+  "text": "A milky-blue geothermal lagoon in a lava field above Lake Mývatn, kept at 36 to 40 °C all year and often compared with the Blue Lagoon, but cheaper. Opened in 2004 and rebranded Earth Lagoon Mývatn in 2025; most visits last about 90 minutes.",
+  "url": "https://guidetoiceland.is/travel-iceland/drive/myvatn-nature-baths",
+  "source": "Guide to Iceland"
+ },
+ "ie-knocknarea-hike": {
+  "text": "A climb to the 327 m summit of Knocknarea above Strandhill, topped by a large Neolithic cairn popularly said to be Queen Maeve's grave. The Queen Maeve Trail is strenuous (about 2 hours return); do not walk on the cairn or take stones from it.",
+  "url": "https://www.discoverireland.ie/sligo/knocknarea-walking-trail",
+  "source": "Discover Ireland"
+ },
+ "at-innsbrucker-nordkettenbahnen": {
+  "text": "A three-stage lift from Innsbruck's old town up the mountain: the Zaha Hadid-designed Hungerburg funicular, then cable cars to Seegrube (1,905 m) and Hafelekar (about 2,300 m). Opening hours vary by season.",
+  "url": "https://www.innsbruck.info/en/sightseeing/i/innsbrucker-nordketten-cable-cars.html",
+  "source": "Innsbruck Tourism"
+ },
+ "us-pier-57-rooftop": {
+  "text": "New York's largest rooftop park, about two acres on top of Pier 57 in Chelsea's Hudson River Park, opened in April 2022. Free to enter, with a food hall in the pier below.",
+  "url": "https://www.hudsonriverpark.org/pier-57",
+  "source": "Hudson River Park"
+ },
+ "fr-chapelle-sainte-barbe-le-faouet-morbihan": {
+  "text": "A Gothic chapel built into a ravine above the Ellé river, about 1.5 km from Le Faouët and a listed monument since 1906. It still hosts pardons on the last Sunday of June and on 4 December, and a wooded path leads down to the 1708 fountain.",
+  "url": "https://www.morbihan.com/le-faouet/chapelle-sainte-barbe/tabid/12562/offreid/2bbc4499-cb9f-4ba5-b1a2-e3d16a2f1acf",
+  "source": "Morbihan Tourism"
+ },
+ "gb-sct-victoria-street-grassmarket-edinburgh": {
+  "text": "A curved, colourful street of independent shops dropping from George IV Bridge to the Grassmarket. Often marketed as the inspiration for Diagon Alley, though J. K. Rowling has said the alley is not based on a real place. Expect crowds.",
+  "url": "https://www.edinburghtourism.org/victoria-street-edinburgh/",
+  "source": "Edinburgh Tourism"
+ },
+ "gb-sct-clava-cairns-near-culloden-inverness": {
+  "text": "A Bronze Age burial site about seven miles east of Inverness, with two passage graves, a ring cairn and standing stones. Free and open all year; popular with Outlander fans, though that it inspired the books is only a popular claim.",
+  "url": "https://www.historicenvironment.scot/visit-a-place/places/clava-cairns/history/",
+  "source": "Historic Environment Scotland"
+ },
+ "gb-sct-lunan-bay-near-montrose": {
+  "text": "A wide sandy bay about two miles long near Montrose, backed by dunes, with the ruin of Red Castle on high ground above it. A boardwalk crosses the dunes from the car park, and a common walk heads north to the cliffs, cave and arch.",
+  "url": "https://www.keepscotlandbeautiful.org/scotlands-beach-awards/beach-map/lunan-bay/",
+  "source": "Keep Scotland Beautiful"
+ },
+ "jp-takachiho-gorge-takachiho-miyazaki-prefecture": {
+  "text": "A basalt gorge in northern Miyazaki, formed by cooled lava, with the 17 m Manai Falls, which you can see from above or reach by rowboat. There is no train, so come by bus or car; evening illuminations run in season.",
+  "url": "https://www.japan.travel/en/spot/615/",
+  "source": "Japan National Tourism Organization"
+ },
+ "cn-yuntai-mountain-xiuwu-county-jiaozuo": {
+  "text": "A scenic mountain area in Xiuwu County, Jiaozuo, with the Red Rock Gorge and a waterfall listed at about 314 m. Part of the Yuntaishan geopark on the southern edge of the Taihang Mountains.",
+  "url": "https://english.henan.gov.cn/2020/06-28/1561100.html",
+  "source": "Henan Government"
+ },
+ "gb-eng-westgate-gardens-canterbury": {
+  "text": "A riverside public park along the Stour at the west end of Canterbury's old city walls, beside the medieval West Gate. Punt trips run from here in summer; ask the operators about prices.",
+  "url": "https://www.britainexpress.com/attractions.htm?attraction=3351",
+  "source": "Britain Express"
+ },
+ "gb-eng-great-chalfield-manor-near-atworth-melksham": {
+  "text": "A 15th-century manor near Melksham, built in 1465 to 1480 for Thomas Tropnell, restored in the early 1900s and given to the National Trust in 1943. It is still a family home; the garden has terraces, topiary and a lily pond. Check opening days.",
+  "url": "https://www.nationaltrust.org.uk/visit/wiltshire/great-chalfield-manor-and-garden/history-of-great-chalfield-manor",
+  "source": "National Trust"
+ },
+ "gb-eng-lilidorei-the-alnwick-garden-alnwick-northumberland": {
+  "text": "A fantasy play village in The Alnwick Garden, billed as the world's largest play structure at 26 m tall and built around a story of nine clans. Visits are booked in timed sessions.",
+  "url": "https://www.visitnorthumberland.com/explore/things-to-do/attractions/family-friendly/lilidorei",
+  "source": "Visit Northumberland"
+ },
+ "gb-eng-blea-tarn-great-langdale-lake-district": {
+  "text": "A small tarn above Great Langdale with classic views of the Langdale Pikes. The National Trust's Blea Tarn trail is an easy 3 km route (1 to 2 hours), and longer walks continue to Lingmoor Fell or Pike o' Blisco.",
+  "url": "https://www.nationaltrust.org.uk/visit/lake-district/the-langdales/blea-tarn-trail",
+  "source": "National Trust"
+ },
+ "ae-riverland-dubai-dubai-parks-and-resorts": {
+  "text": "The free-entry dining and shopping zone at Dubai Parks and Resorts, with themed areas such as the French Village and Peninsula and live street entertainment. It leads to the theme parks, which need tickets; about 40 minutes by car from downtown.",
+  "url": "https://gulfnews.com/going-out/5-things-you-need-to-know-about-riverland-dubai-1.1922104",
+  "source": "Gulf News"
  }
 }

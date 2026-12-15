@@ -1,6 +1,9 @@
 {
   "ae-riverland-dubai-dubai-parks-and-resorts": "Riverland Dubai",
-  "me-kotor-old-town": { "title": "Kotor", "pin": true },
+  "me-kotor-old-town": {
+    "title": "Kotor",
+    "pin": true
+  },
   "hr-korcula-old-town": "Korčula (town)",
   "pw-ngardmau-waterfall": "Ngardmau Waterfall",
   "gt-acatenango-volcano-hike": "Acatenango",
@@ -8,7 +11,10 @@
   "bw-baines-baobabs": "Baines' Baobabs",
   "pk-malam-jabba-ski-festival": "Malam Jabba",
   "pk-phander-valley": "Phander Valley",
-  "no-lofoten-islands": "Lofoten",
+  "no-lofoten-islands": {
+    "title": "Lofoten",
+    "pin": true
+  },
   "is-reykjadalur-hot-spring-thermal-river-near-hverager-i": "Reykjadalur",
   "is-diamond-beach-near-jokulsarlon": "Diamond Beach (Iceland)",
   "is-stokksnes-peninsula-near-hofn": "Stokksnes",
@@ -17,20 +23,38 @@
   "is-myvatn-nature-baths": "Mývatn Nature Baths",
   "ie-strandhill": "Strandhill",
   "ie-knocknarea-hike": "Knocknarea",
-  "ie-carrowkeel-passage-tomb-cemetery": { "title": "Carrowkeel Megalithic Cemetery", "pin": true },
+  "ie-carrowkeel-passage-tomb-cemetery": {
+    "title": "Carrowkeel Megalithic Cemetery",
+    "pin": true
+  },
   "fo-s-rvagsvatn-leitisvatn-near-mi-vagur": "Sørvágsvatn",
   "be-belfry-of-ghent": "Belfry of Ghent",
   "es-rioja": "Rioja (wine region)",
-  "es-cordoba": { "title": "Córdoba, Spain", "pin": true },
+  "es-cordoba": {
+    "title": "Córdoba, Spain",
+    "pin": true
+  },
   "at-innsbrucker-nordkettenbahnen": "Nordkettenbahnen",
   "at-cafe-gloriette-schonbrunn-palace-park": "Gloriette",
-  "fi-lake-saimaa": "Lake Saimaa",
+  "fi-lake-saimaa": {
+    "title": "Lake Saimaa",
+    "pin": true
+  },
   "ch-brienz": "Brienz, Bern",
-  "it-matera": { "title": "Matera", "pin": true },
-  "us-lowell": { "title": "Lowell, Arizona", "pin": true },
+  "it-matera": {
+    "title": "Matera",
+    "pin": true
+  },
+  "us-lowell": {
+    "title": "Lowell, Arizona",
+    "pin": true
+  },
   "us-route-66": "U.S. Route 66",
   "us-pier-57-rooftop": "Pier 57 (Manhattan)",
-  "us-forest-hills-queens": { "title": "Forest Hills, Queens", "pin": true },
+  "us-forest-hills-queens": {
+    "title": "Forest Hills, Queens",
+    "pin": true
+  },
   "us-silver-falls-state-park": "Silver Falls State Park",
   "fr-chateau-de-kerjean": "Château de Kerjean",
   "fr-chapelle-sainte-barbe-le-faouet-morbihan": "Chapelle Sainte-Barbe du Faouët",
@@ -50,15 +74,27 @@
   "jp-takachiho-gorge-takachiho-miyazaki-prefecture": "Takachiho Gorge",
   "de-fussen-bavaria": "Füssen",
   "de-rudesheim-am-rhein-rheingau-hesse": "Rüdesheim am Rhein",
-  "cn-chongqing-mountain-city-and-urban-landscape": "Chongqing",
+  "cn-chongqing-mountain-city-and-urban-landscape": {
+    "title": "Chongqing",
+    "pin": true
+  },
   "cn-tron-lightcycle-power-run-shanghai-disneyland-pudong": "Tron Lightcycle Power Run",
   "cn-tianjin-binhai-library-binhai-new-area-tianjin": "Tianjin Binhai Library",
-  "cn-yuntai-mountain-xiuwu-county-jiaozuo": { "title": "Yuntai Mountain", "pin": true },
+  "cn-yuntai-mountain-xiuwu-county-jiaozuo": {
+    "title": "Yuntai Mountain",
+    "pin": true
+  },
   "gb-eng-westgate-gardens-canterbury": "Westgate Gardens",
-  "gb-eng-seven-sisters-cliffs-near-seaford-and-eastbourne": { "title": "Seven Sisters (cliffs)", "pin": true },
+  "gb-eng-seven-sisters-cliffs-near-seaford-and-eastbourne": {
+    "title": "Seven Sisters (cliffs)",
+    "pin": true
+  },
   "gb-eng-wiston-estate-near-steyning-west-sussex": "Wiston House",
   "gb-eng-oxford-oxfordshire": "Oxford",
-  "gb-eng-the-cotswolds": { "title": "Cotswolds", "pin": true },
+  "gb-eng-the-cotswolds": {
+    "title": "Cotswolds",
+    "pin": true
+  },
   "gb-eng-naunton": "Naunton",
   "gb-eng-paxford": "Paxford",
   "gb-eng-upper-slaughter": "Upper Slaughter",
@@ -77,7 +113,10 @@
   "gb-eng-lilidorei-the-alnwick-garden-alnwick-northumberland": "Lilidorei",
   "gb-eng-farne-islands-off-the-northumberland-coast-near-seahouses": "Farne Islands",
   "gb-eng-dunstanburgh-castle-near-craster": "Dunstanburgh Castle",
-  "gb-eng-vindolanda-roman-archaeological-site-near-bardon-mill": { "title": "Vindolanda", "pin": true },
+  "gb-eng-vindolanda-roman-archaeological-site-near-bardon-mill": {
+    "title": "Vindolanda",
+    "pin": true
+  },
   "gb-eng-college-valley-near-wooler-northumberland": "College Valley",
   "gb-eng-john-rylands-library-manchester": "John Rylands Library",
   "gb-eng-haweswater-reservoir-near-bampton-cumbria": "Haweswater Reservoir",
