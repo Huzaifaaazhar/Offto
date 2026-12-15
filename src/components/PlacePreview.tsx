@@ -76,7 +76,7 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 96 }} bounces>
         <PlaceArt place={place} style={{ width, height: 230 }} iconSize={72}>
           <View style={{ position: 'absolute', top: space.md, right: space.md }}>
-            <IconButton name="close" label="Close" onPress={close} tone="filled" style={{ backgroundColor: 'rgba(255,255,255,0.9)' }} />
+            <IconButton name="close" label="Close" color="#1B1A17" onPress={close} tone="filled" style={{ backgroundColor: 'rgba(255,255,255,0.9)' }} />
           </View>
         </PlaceArt>
         <View style={{ padding: space.xl, gap: space.lg }}>

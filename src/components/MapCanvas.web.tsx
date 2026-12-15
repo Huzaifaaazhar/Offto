@@ -12,9 +12,23 @@ import { LinearGradient } from 'expo-linear-gradient';
 export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomInset }: MapCanvasProps) {
   const { c, mode } = useTheme();
   const [size, setSize] = useState({ w: 0, h: 0 });
+  // Fit the canvas to the places shown (like the native map does), with padding and a minimum span.
+  const lats = places.map((p) => p.lat), lngs = places.map((p) => p.lng);
+  const fit = places.length
+    ? (() => {
+        const pad = 0.15;
+        let minLat = Math.min(...lats), maxLat = Math.max(...lats), minLng = Math.min(...lngs), maxLng = Math.max(...lngs);
+        const dLat = Math.max(maxLat - minLat, 0.6), dLng = Math.max(maxLng - minLng, 0.6);
+        const cLat = (minLat + maxLat) / 2, cLng = (minLng + maxLng) / 2;
+        minLat = cLat - dLat * (0.5 + pad); maxLat = cLat + dLat * (0.5 + pad);
+        minLng = cLng - dLng * (0.5 + pad); maxLng = cLng + dLng * (0.5 + pad);
+        return { minLat, maxLat, minLng, maxLng };
+      })()
+    : { minLat: -60, maxLat: 80, minLng: -180, maxLng: 180 };
+  const mapH = Math.max(size.h - bottomInset, 120);
   const proj = (lat: number, lng: number) => ({
-    x: ((lng + 180) / 360) * size.w,
-    y: ((90 - lat) / 180) * (size.h - bottomInset) * 0.9 + 20,
+    x: ((lng - fit.minLng) / (fit.maxLng - fit.minLng)) * size.w,
+    y: ((fit.maxLat - lat) / (fit.maxLat - fit.minLat)) * mapH * 0.9 + 60,
   });
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>

@@ -112,8 +112,8 @@ const RULES = [
   ['castle', /\b(castle|château|chateau|schloss|fort|fortress|citadel|alcázar|alcazar|barracks|palace)\b/i],
   ['palace', /\b(palace|palacio|château|schloss|manor|hall|house and gardens|stately)\b/i],
   ['old town', /\b(old town|old city|medieval quarter|historic (centre|center|quarter)|stare miasto|old riga)\b/i],
-  ['lake', /\b(lake|lagoon|loch|tarn|water\b|reservoir|lac\b|jezero|vatn|lago|see\b)\b/i],
-  ['waterfall', /\b(waterfall|falls?|foss|fossur|cascade|cascata)\b/i],
+  ['lake', /\b(lake|lagoon|loch|tarn|(?<!the[ -])water\b|reservoir|lac\b|jezero|vatn|lago|see\b)\b|[a-z]mere\b/i],
+  ['waterfall', /(\bwaterfalls?\b|\bfalls?\b|foss\b|fossar\b|fossur\b|\bcascade|\bcascata)/i],
   ['canyon', /\b(canyon|gorge|gully|gljúfur|fissure|ravine)\b/i],
   ['glacier', /\b(glacier|jökull|ice cave)\b/i],
   ['volcano', /\b(volcano|volcán|volcan)\b/i],
@@ -182,6 +182,8 @@ function classify(name, osmClass, osmType, desc, addresstype) {
   if (hint && ['city', 'town', 'village'].includes(hint)) {
     const kinds = new Set([hint]);
     if (byName.has('old town')) kinds.add('old town');
+    // ...but "Windermere" (a town on a lake) can also be a lake.
+    for (const k of ['lake', 'waterfall', 'canyon', 'glacier', 'volcano', 'mountain', 'valley', 'beach', 'island', 'national park', 'forest', 'desert', 'cave']) if (byName.has(k)) kinds.add(k);
     return [...kinds];
   }
   // A cafe called "Castle Rock Cafe" is a cafe.
@@ -300,12 +302,15 @@ async function areaInfo(e) {
   const cc = e.cc.split(',')[0];
   let r = await nominatim(e.region, cc);
   if (!r?.length) r = await nominatim(e.region.replace(/\b(District|Province|County|Region|State|Department)\b/gi, '').replace(/\s+/g, ' ').trim(), cc);
-  const h = r?.[0];
+  // A heading searched as free text often matches a shop or hotel with that name ("North", "South Iceland
+  // Guesthouse"). Only trust it when it resolved to a real administrative area or settlement.
+  const AREA_TYPES = new Set(['county', 'state', 'region', 'province', 'city', 'town', 'village', 'hamlet', 'island', 'archipelago', 'municipality', 'suburb', 'state_district', 'district', 'city_district', 'country']);
+  const h = (r ?? []).find((x) => AREA_TYPES.has(x.addresstype));
   let info = null;
   if (h) {
     const bb = (h.boundingbox ?? []).map(Number);
     const diag = bb.length === 4 ? km({ lat: bb[0], lng: bb[2] }, { lat: bb[1], lng: bb[3] }) : 0;
-    info = { hit: h, center: { lat: Number(h.lat), lng: Number(h.lon) }, limit: Math.max(60, diag * 0.6 + 30) };
+    info = { hit: h, center: { lat: Number(h.lat), lng: Number(h.lon) }, limit: Math.max(800, diag * 1.5) };
   }
   areaCache.set(key, info);
   return info;

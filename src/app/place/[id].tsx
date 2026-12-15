@@ -182,7 +182,7 @@ export default function PlacePage() {
       </ScrollView>
 
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.sm }}>
-        <IconButton name="chevron-back" label="Back" onPress={() => router.back()} style={{ backgroundColor: 'rgba(255,255,255,0.92)' }} />
+        <IconButton name="chevron-back" label="Back" color="#1B1A17" onPress={() => router.back()} style={{ backgroundColor: 'rgba(255,255,255,0.92)' }} />
       </View>
 
       {/* Primary actions pinned at the bottom edge, inside the thumb zone. */}

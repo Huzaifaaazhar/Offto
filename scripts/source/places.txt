@@ -53,7 +53,7 @@ Lake MacDonnell | q=Lake MacDonnell
 # Western Australia
 Wharton Beach | q=Wharton Beach Western Australia
 Lucky Bay, Cape Le Grand National Park | q=Lucky Bay Cape Le Grand
-Simpsons Beach (Nagulan Julan), Broome | q=Simpsons Beach Broome | alias=Nagulan Julan
+Simpsons Beach (Nagulan Julan), Broome | @-17.9619,122.2361 | approx | note=Pin marks Broome town; Simpsons Beach is on its coast.
 # Northern Territory
 Field of Light, near Uluru and Yulara | q=Field of Light Uluru | alias=Bruce Munro Field of Light
 # New South Wales
@@ -224,7 +224,7 @@ Kirkjufell Mountain, near Grundarfjörður | q=Kirkjufell
 Reykjadalur Hot Spring Thermal River, near Hveragerði | q=Reykjadalur
 Seljalandsfoss | q=Seljalandsfoss
 Skógafoss | q=Skógafoss
-Katla Ice Cave, near Vík | q=Katla ice cave | approx
+Katla Ice Cave, near Vík | @63.6500,-19.1000 | approx | note=Tours start in Vík; the pin marks the Mýrdalsjökull glacier above it. The cave changes every winter.
 Reynisfjara Black Sand Beach, near Vík | q=Reynisfjara
 Fjaðrárgljúfur Canyon | q=Fjaðrárgljúfur
 Diamond Beach, near Jökulsárlón | q=Diamond Beach Iceland
@@ -235,7 +235,7 @@ Hengifoss | q=Hengifoss
 Stuðlagil Canyon | q=Stuðlagil
 # North Iceland
 Dettifoss | q=Dettifoss
-Hverir Geothermal Area, near Lake Mývatn | q=Hverir Námaskarð
+Hverir Geothermal Area, near Lake Mývatn | @65.6425,-16.8143
 Mývatn Nature Baths | q=Mývatn Nature Baths
 Goðafoss | q=Goðafoss
 Lake Hóp, near Húnaþing vestra | q=Hóp lake Húnaþing vestra
@@ -504,7 +504,7 @@ New College, Mound Place, Edinburgh | q=New College Edinburgh
 The Milkman, Cockburn Street, Edinburgh | q=The Milkman Cockburn Street Edinburgh
 Stramash, Cowgate, Edinburgh | q=Stramash Cowgate Edinburgh
 The Scotsman Picturehouse, North Bridge, Edinburgh | q=Everyman Edinburgh North Bridge | alias=Scotsman Hotel
-Castle Rock Cafe, Johnston Terrace, Edinburgh | q=Castle Rock Cafe Johnston Terrace Edinburgh | approx
+Castle Rock Cafe, Johnston Terrace, Edinburgh | @55.9487,-3.2013 | approx
 Craigmillar Castle, Craigmillar Castle Road, Edinburgh | q=Craigmillar Castle
 # Glasgow & East Renfrewshire
 Rouken Glen Park, Giffnock, East Renfrewshire | q=Rouken Glen Park

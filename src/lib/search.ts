@@ -121,6 +121,9 @@ const kindWords: { words: string[]; key: string }[] = KINDS.flatMap((k) =>
   k.words.map((w) => ({ words: norm(w).split(' '), key: k.key })),
 ).sort((a, b) => b.words.length - a.words.length);
 
+const kindPhrases = new Set(kindWords.map((k) => k.words.join(' ')));
+const singleKindWords = kindWords.filter((k) => k.words.length === 1);
+
 function matchPhrase(tokens: string[], at: number, phrase: string[]) {
   for (let i = 0; i < phrase.length; i++) if (tokens[at + i] !== phrase[i]) return false;
   return true;
@@ -184,8 +187,8 @@ export function parseQuery(query: string, places: Place[]): {
       if (n === 1 && (STOP.has(phrase) || phrase.length < 3)) continue;
       const entry = idx.byPhrase.get(phrase);
       const hub = hubIndex.get(phrase);
-      // A single word that is also a kind word ("park", "falls") is a kind first, not a place.
-      if (n === 1 && kindWords.some((k) => k.words.length === 1 && k.words[0] === phrase) && !hub) continue;
+      // A phrase that is a kind word ("park", "old town", "national park") is a kind first, not a place.
+      if (!hub && !entry?.iso && kindPhrases.has(phrase)) continue;
       if (!entry && !hub) continue;
       if (entry?.iso) iso.push(...entry.iso);
       else if (entry?.field && entry.value) fields.push({ field: entry.field, value: entry.value });
@@ -206,6 +209,17 @@ export function parseQuery(query: string, places: Place[]): {
         for (let k = i; k < i + kw.words.length; k++) used[k] = true;
         break;
       }
+    }
+  }
+
+  // Typos in kind words ("castels", "watefalls"): one edit away from a known word of 5+ letters.
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (used[i] || STOP.has(t) || t.length < 5) continue;
+    const near = singleKindWords.find((k) => k.words[0].length >= 5 && within(t, k.words[0], t.length >= 7 ? 2 : 1));
+    if (near) {
+      if (!kinds.includes(near.key)) kinds.push(near.key);
+      used[i] = true;
     }
   }
 

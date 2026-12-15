@@ -119,8 +119,8 @@ export function Button({
 }
 
 export function IconButton({
-  name, onPress, label, size = 22, tone = 'plain', style,
-}: { name: IconName; onPress?: () => void; label: string; size?: number; tone?: 'plain' | 'filled'; style?: StyleProp<ViewStyle> }) {
+  name, onPress, label, size = 22, tone = 'plain', style, color,
+}: { name: IconName; onPress?: () => void; label: string; size?: number; tone?: 'plain' | 'filled'; style?: StyleProp<ViewStyle>; color?: string }) {
   const { c } = useTheme();
   return (
     <Tap
@@ -133,7 +133,7 @@ export function IconButton({
         style,
       ]}
     >
-      <CrossfadeIcon name={name} size={size} color={c.text} />
+      <CrossfadeIcon name={name} size={size} color={color ?? c.text} />
     </Tap>
   );
 }
