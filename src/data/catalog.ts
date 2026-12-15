@@ -10,7 +10,7 @@ import { KIND_BY_KEY } from '@/lib/kinds';
 interface Row {
   id: string; name: string; iso: string; country: string; region?: string; city?: string; district?: string; state?: string;
   lat: number; lng: number; kinds: string[]; category: Category; typicalMinutes: number; blurb?: string;
-  sourceUrl?: string; photoUrl?: string; photoCredit?: string; aliases?: string[]; note?: string; approx?: boolean; osm?: string;
+  sourceUrl?: string; blurbSource?: string; photoUrl?: string; photoCredit?: string; aliases?: string[]; note?: string; approx?: boolean; osm?: string;
 }
 
 export const CATALOG: Place[] = (raw as unknown as Row[]).map((r) => ({
@@ -37,6 +37,7 @@ export const CATALOG: Place[] = (raw as unknown as Row[]).map((r) => ({
   photos: r.photoUrl ? [r.photoUrl] : undefined,
   photoCredit: r.photoCredit,
   sourceUrl: r.sourceUrl,
+  blurbSource: r.blurbSource,
   osm: r.osm,
   source: 'catalog' as const,
 }));

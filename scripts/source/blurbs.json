@@ -1,0 +1,447 @@
+{
+ "ae-dolphin-park-canopy-walkway": {
+  "text": "A long-standing park on Abu Dhabi's Al Qurm Corniche, known for its walkway of concrete canopies beside the mangroves. The park has been renovated, but parts of the walkway were closed to walkers for roadworks, so check access first.",
+  "url": "https://thenationalnews.com/uae/one-of-abu-dhabi-s-oldest-parks-undergoes-dh1m-overhaul-1.1165262",
+  "source": "The National"
+ },
+ "ae-mangrove-eco-trail": {
+  "text": "An ecotrail in the Umm Al Quwain Mangrove Reserve, planned with a short wooden boardwalk and a longer guided path over the dunes. It was announced for an early-2025 opening, so confirm it is open and how to book.",
+  "url": "https://gulfnews.com/uae/environment/new-tourist-hotspot-ecotrail-in-uaes-umm-al-quwain-1.104232250",
+  "source": "Gulf News"
+ },
+ "au-wharton-beach": {
+  "text": "A long white-sand surf beach on Duke of Orleans Bay, inside Cape Le Grand National Park east of Esperance. Swell and rips make it better for surfers than casual swimmers; park entry fees apply.",
+  "url": "https://www.worldbeachguide.com/australia/wharton-beach.htm",
+  "source": "World Beach Guide"
+ },
+ "au-simpsons-beach-nagulan-julan-broome": {
+  "text": "A small, quiet beach near Entrance Point in Broome, known for red pindan cliffs against blue water and mangroves. It is also signed as Nagulan Julan, a name one Traditional Owner group disputes.",
+  "url": "https://www.broome.wa.gov.au/News-articles/Broomes-Coastal-Treasures",
+  "source": "Shire of Broome"
+ },
+ "me-grebaje-valley-grbaja-near-gusinje": {
+  "text": "A high mountain valley in the Prokletije range near Gusinje, with meadows and shepherd huts beneath the Karanfili peaks. It is the base for hikes such as Volušnica, and a national-park entrance fee applies.",
+  "url": "https://www.thoroughlytravel.com/grebaje-valley-montenegro/",
+  "source": "Thoroughly Travel"
+ },
+ "me-volusnica-viewpoint-accessible-from-grebaje-valley": {
+  "text": "A peak and viewpoint at roughly 1,880 m above the Grebaje Valley, with views across to the Karanfili peaks. A marked trail climbs from the Grbaja hut through beech forest in about two hours; carry water, as there is none on the route.",
+  "url": "https://summitpost.org/volusnica/155261",
+  "source": "SummitPost"
+ },
+ "th-playerbox-siam-discovery": {
+  "text": "An indoor playground on the 4th floor of Siam Discovery with an air-conditioned go-kart track, arcade games, VR and Mario Kart-style simulators, plus karaoke rooms. Listed opening hours differ, so check before you go.",
+  "url": "https://www.timeout.com/bangkok/sports-and-fitness/playerbox-siam-discovery",
+  "source": "Time Out"
+ },
+ "th-harajuku-thailand-japanese-themed-mini-village-nong-chok": {
+  "text": "A Japanese-themed village and market in Nong Chok, on Bangkok's eastern edge, built around an old-style railway station. Expect imported Japanese goods, ramen and bakeries, kimono rental and a riverside with pedal boats.",
+  "url": "https://thesmartlocal.com/thailand/harajuku-thailand",
+  "source": "The Smart Local",
+  "lat": 13.85631,
+  "lng": 100.863075,
+  "approx": true,
+  "district": "Nong Chok District"
+ },
+ "th-rock-valley-hot-springs-and-fish-spa-sai-yok": {
+  "text": "A forest hot-spring and fish-spa day trip in Sai Yok, Kanchanaburi, with a series of scented pools (listings say 15). Most visitors come from Kanchanaburi town, about an hour away, and November to February is the comfortable season.",
+  "url": "https://www.visitthailandtoday.com/wellness-spas/kanchanaburi/rock-valley-hot-springs-and-fish-spa",
+  "source": "Visit Thailand Today"
+ },
+ "th-hinoki-land-japanese-themed-attraction-chai-prakan": {
+  "text": "A Japanese-style park in Chai Prakan, Chiang Mai province, built in hinoki wood, with a castle, a torii-gate walkway, a koi pond and a small Japan Town. Reported entry prices differ between sources, so check on the day.",
+  "url": "https://coconuts.co/travel/chiang-mai-new-japanese-inspired-park-hinoki-land-trip-japan-less-baht",
+  "source": "Coconuts"
+ },
+ "my-skycity-i-city": {
+  "text": "A 60 m tower in i-City, Shah Alam, with a 600 m glass water slide, set in a district known for its nightly LED light displays. It opened around the turn of 2024 to 2025.",
+  "url": "https://www.nst.com.my/amp/property/2024/08/1087378/i-city-unveils-skycity-tower-malaysias-tallest-glass-water-slide",
+  "source": "New Straits Times"
+ },
+ "pw-milky-way-lagoon": {
+  "text": "A small cove among the Rock Islands where the fine white mud on the seabed is used for natural mud baths. Reached by boat on Rock Islands tours; visitors are asked to leave the mud in the lagoon.",
+  "url": "https://www.mustseespots.com/palau/articles/palaus-milky-way-lagoon-snorkeling-in-natural-spa-mud/",
+  "source": "Must See Spots"
+ },
+ "bw-baines-baobabs-bush-camping-campsite": {
+  "text": "Three private bush campsites near the baobabs in Nxai Pan National Park; you cannot camp under the trees themselves. A booking with Xomae Group is needed before entering, and the sandy drive from the gate takes about an hour.",
+  "url": "https://blog.tracks4africa.co.za/camping-botswanas-baines-baobabs/",
+  "source": "Tracks4Africa"
+ },
+ "ca-little-beehive-trail-lake-louise-banff-national-park": {
+  "text": "A moderate hike above Lake Louise, branching off the Lake Agnes trail, with a 180-degree view of the lake and peaks from the top. Allow 3 to 4 hours return and go early to beat the crowds.",
+  "url": "https://www.travelbanffcanada.com/little-beehive-hike-lake-louise/",
+  "source": "Travel Banff Canada"
+ },
+ "pk-rainbow-lake-domel": {
+  "text": "A remote alpine lake near Domel in the Minimarg Valley of Astore, Gilgit-Baltistan. The road crosses the Burzil Pass, which is snowed in for 7 to 8 months a year. Not the same as the Domel in Neelum Valley.",
+  "url": "https://graana.com/blog/rainbow-lake-minimarg-an-enchanting-paradise-on-earth",
+  "source": "Graana"
+ },
+ "pk-bara-pani-campsite-deosai": {
+  "text": "Deosai's most popular campsite, on the Shangoshar river, with the most facilities and good views; also the best spot for trout fishing (permit needed). The plateau is snowbound for about seven months, nights are cold, and Himalayan brown bears live nearby.",
+  "url": "https://offtheatlas.com/visiting-deosai-national-park/",
+  "source": "Off the Atlas"
+ },
+ "pk-domel-village": {
+  "text": "A remote village in the Minimarg area of Astore, right at the Line of Control, and the starting point for Rainbow Lake. Sources disagree on its exact elevation and administrative status.",
+  "url": "https://pakistantraveler.com/rainbow-lake-in-minimarg-astore-valley",
+  "source": "Pakistan Traveler",
+  "lat": 34.791557,
+  "lng": 75.079667,
+  "approx": true,
+  "district": "Astore District"
+ },
+ "pk-bilamik": {
+  "text": "A green valley in the Rondu area of Skardu district, on the left bank of the Indus, reached by a jeepable road off the Skardu road. Fields, streams and waterfalls, and far quieter than Skardu's headline sights.",
+  "url": "https://travelpakistani.com/blogs/bilamik-valley---the-best-tourist-destination-in-skardu/238",
+  "source": "Travel Pakistani"
+ },
+ "gr-ropoto-trikala": {
+  "text": "An abandoned mountain village in Trikala, central Greece, hit by a landslide in 2012 that forced about 300 families out; the ground is still moving. Best known for its tilted Panagia Theotokos church.",
+  "url": "https://www.allovergreece.com/en/abandoned-villages-greece/ropoto-trikala",
+  "source": "All Over Greece"
+ },
+ "is-katla-ice-cave-near-vik": {
+  "text": "Guided super-jeep tours leave Vík for an ice cave on Kötlujökull, a glacier tongue of Mýrdalsjökull, and run all year. Which cave you see depends on the season and on which passages are safe; allow about 3 hours.",
+  "url": "https://guidetoiceland.is/travel-iceland/drive/katla-ice-cave",
+  "source": "Guide to Iceland"
+ },
+ "gb-nir-linen-mill-studios-banbridge": {
+  "text": "A former linen mill in Banbridge, County Down, now home to the Game of Thrones Studio Tour: a large interactive experience with original sets, costumes and props from the series.",
+  "url": "https://gameofthronesstudiotour.com/about-us",
+  "source": "Game of Thrones Studio Tour"
+ },
+ "ie-voya-seaweed-baths-strandhill": {
+  "text": "A seaside spa on Shore Road in Strandhill where you soak in a private room, in a Victorian cast-iron tub with wild hand-harvested seaweed and a steam unit. It also offers facials, massages and an outdoor sauna, and has been open since 2000.",
+  "url": "https://www.voyaseaweedbaths.com/",
+  "source": "VOYA Seaweed Baths"
+ },
+ "ie-stoked-dinner": {
+  "text": "A tapas and small-plates restaurant above the Strand Bar in Strandhill; reviewers mention seafood dishes such as octopus and bao. The pizza in the same building comes from the pub downstairs, so check the current menu.",
+  "url": "https://opentable.ie/r/stoked-strandhill",
+  "source": "OpenTable"
+ },
+ "ie-foam-coffee-and-food": {
+  "text": "A quirky Dublin café known for drippy cakes, pink chandeliers and mismatched couches. Reviews of the food are mixed, and an earlier Foam café and gallery in the Italian Quarter has closed, so confirm it is trading.",
+  "url": "https://lovindublin.com/reviews/this-quirky-cafe-is-off-the-beaten-track-but-absolutely-ideal-for-baby-showers-15498",
+  "source": "Lovin Dublin"
+ },
+ "ie-pink-clover": {
+  "text": "A café in Drumcliffe, County Sligo, beside the churchyard where W. B. Yeats is buried. Scratch-made baking and sandwiches from a Ballymaloe-trained owner; reported open daily until 5pm.",
+  "url": "https://sligo.ie/visit-sligo-taste-of-sligo/",
+  "source": "Visit Sligo"
+ },
+ "ie-vintage-lane": {
+  "text": "An antique-filled café at the Benbulben Craft Village in Rathcormac, about 5 km from Sligo town, with mismatched bone china and homemade soups, sandwiches and cakes. It is in County Sligo, not Dublin.",
+  "url": "https://www.discoverireland.ie/sligo/vintage-lane-cafe",
+  "source": "Discover Ireland",
+  "lat": 54.318146,
+  "lng": -8.48029,
+  "approx": true,
+  "district": "County Sligo"
+ },
+ "ie-benbulben-forest-walk": {
+  "text": "An easy, mostly flat loop of about 5.5 km from the Gortarowey forest car park, through woodland and open ground with views of Benbulben and Donegal Bay. Allow 1 to 1.5 hours; dogs are allowed.",
+  "url": "https://discoverireland.ie/sligo/ben-bulben-loop",
+  "source": "Discover Ireland"
+ },
+ "ie-driftwood-rosses-point-dinner": {
+  "text": "A waterfront restaurant and B&B at Rosses Point serving Irish seafood and grill. OpenTable lists it Thursday to Sunday and rates it around 4.7; confirm hours by phone.",
+  "url": "https://opentable.ie/r/the-driftwood-sligo",
+  "source": "OpenTable"
+ },
+ "ie-rover-lab": {
+  "text": "Rover Coffee Lab, a specialty coffee shop on O'Connell Street in Sligo town, with espresso, filter and cold brew, vegan options and outdoor seating.",
+  "url": "https://www.caffeatlas.com/rover-coffee-lab-sligo",
+  "source": "Caffe Atlas"
+ },
+ "ie-tosta": {
+  "text": "A small café on Bridge Street in Sligo town known for its toasted sandwiches, with bistro tables inside and out.",
+  "url": "https://wanderlog.com/place/details/9783836/t%C3%B3sta-caf%C3%A9",
+  "source": "Wanderlog"
+ },
+ "ie-tempo-cafe-lunch": {
+  "text": "A café in a listed building in Ballisodare village, just outside Sligo town, with a homemade menu that includes vegetarian, vegan and gluten-free options, and free parking.",
+  "url": "https://www.discoverireland.ie/sligo/tempo-cafe",
+  "source": "Discover Ireland"
+ },
+ "be-ghent-s-medieval-historic-center-and-canals": {
+  "text": "The old centre of Ghent is arranged around the Graslei and Korenlei quays on the Leie, once the heart of the medieval grain trade. Many of the 'medieval' façades were rebuilt for the 1913 World Fair; canal boats run along the Leie and Scheldt.",
+  "url": "https://www.lonelyplanet.com/belgium/flanders/ghent/attractions/grasbrug/a/poi-sig/1336284/358712",
+  "source": "Lonely Planet"
+ },
+ "it-spezieria-all-ercole-d-oro-strada-nova": {
+  "text": "A well-preserved 17th-century pharmacy in Cannaregio, near Santa Fosca just off Strada Nova, with a gilded wooden-beam ceiling and old etchings of doctors. The room is now shared with a perfumery selling scents in Murano glass bottles.",
+  "url": "https://www.lonelyplanet.com/italy/venice/attractions/la-spezieria-all-ercole-d-oro/a/poi-sig/1333802/1320998",
+  "source": "Lonely Planet",
+  "lat": 45.443113,
+  "lng": 12.332039,
+  "approx": true
+ },
+ "it-gladiator-movie-location": {
+  "text": "Several of the film's Tuscan scenes were shot in the Val d'Orcia within about 10 km of Pienza and San Quirico d'Orcia, including the unpaved road south of Pienza used for the Elysian Fields. The farm used as Maximus's home is private and gated.",
+  "url": "https://www.italia.it/en/tuscany/things-to-do/val-d-orcia-english-patient-gladiator",
+  "source": "Italia.it"
+ },
+ "us-cosm-dallas": {
+  "text": "An entertainment venue at Grandscape in The Colony, built around an 87-foot LED dome that shows live sports, concerts and immersive films. Opened in late summer 2024.",
+  "url": "https://www.visitplano.com/attractions/cosm-dallas/",
+  "source": "Visit Plano"
+ },
+ "us-ancient-lore-village-knoxville": {
+  "text": "A 67-acre fantasy-themed village on the edge of Knoxville with overnight stays, axe throwing, archery and event hire. It opened for reservations in April 2021; public visiting hours are limited, so check before you go.",
+  "url": "https://www.onlyinyourstate.com/stays/tennessee/ancient-lore-village-tn",
+  "source": "Only In Your State"
+ },
+ "us-downtown-hawkins-jackson-square-jackson": {
+  "text": "Jackson, Georgia stands in for the show's town of Hawkins: Bradley's Olde Tavern served as the Hawk Theater and the courthouse as the public library. There is a Stranger Things mural, and official location tours can be booked.",
+  "url": "https://www.aol.com/visit-upside-down-8-stranger-141016775.html",
+  "source": "AOL"
+ },
+ "us-palace-arcade-douglasville": {
+  "text": "Not a real arcade: the Palace Arcade was an old laundromat in Douglasville, Georgia, dressed for the show. Reports say it is mostly abandoned now, and sources disagree on the address, so verify before visiting.",
+  "url": "https://www.atlantamagazine.com/news-culture-articles/a-map-of-all-the-places-stranger-things-has-filmed-near-metro-atlanta/",
+  "source": "Atlanta Magazine",
+  "kinds": [
+   "landmark"
+  ]
+ },
+ "us-hawkins-national-laboratory-emory-briarcliff-campus-atlanta": {
+  "text": "A former college campus in northeast Atlanta used as a Stranger Things filming location for the Hawkins laboratory. Check whether the grounds are open to visitors before you go.",
+  "url": "https://www.atlantamagazine.com/news-culture-articles/a-map-of-all-the-places-stranger-things-has-filmed-near-metro-atlanta/",
+  "source": "Atlanta Magazine"
+ },
+ "us-mike-wheeler-s-house-east-point": {
+  "text": "A private home in East Point used as a Stranger Things filming location. Look from the street only and respect the residents.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "us-byers-house-fayetteville": {
+  "text": "A private home in Fayetteville, Georgia, used as a Stranger Things filming location. Look from the street only and respect the residents.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "us-creel-house-rome": {
+  "text": "A private home in Rome, Georgia, used as a Stranger Things filming location. Look from the street only and respect the residents.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "us-hopper-s-cabin-sleepy-hollow-farm-powder-springs": {
+  "text": "A farm property near Powder Springs used as a Stranger Things filming location for Hopper's cabin. Check that public access is allowed before you go.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "us-merrill-s-pumpkin-patch-powder-springs": {
+  "text": "A farm and seasonal pumpkin patch near Powder Springs used as a Stranger Things filming location. Visiting is easiest in the autumn season.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "us-benny-s-burgers-tiffany-s-kitchen-lithia-springs": {
+  "text": "A restaurant in Lithia Springs, Georgia (Tiffany's Kitchen), whose exterior stood in for Benny's Burgers in Stranger Things.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "us-billy-s-grave-stone-mountain-cemetery": {
+  "text": "A working cemetery in Stone Mountain, Georgia, used for a Stranger Things graveside scene. Visit quietly and respect other mourners.",
+  "url": "https://www.afar.com/magazine/stranger-things-filming-locations-in-georgia",
+  "source": "Afar"
+ },
+ "pt-medieval-fair-obidos": {
+  "text": "A medieval market held every July in the walled village of Óbidos, about an hour north of Lisbon, and running since 2002. Expect jousting, food and grog stalls, music and workshops; dates change each year.",
+  "url": "https://www.visitportugal.com/es/node/155807",
+  "source": "Visit Portugal",
+  "kinds": [
+   "landmark"
+  ]
+ },
+ "gb-sct-vennel-viewpoint-heriot-place-edinburgh": {
+  "text": "A steep flight of steps between the Grassmarket and Heriot Place and a well-known free spot for a photograph with Edinburgh Castle above the rooftops. Officially renamed the Miss Jean Brodie Steps in 2018.",
+  "url": "https://toolkit.visitscotland.org/asset-page/95873-the-vennel-viewpoint",
+  "source": "VisitScotland"
+ },
+ "gb-sct-the-milkman-cockburn-street-edinburgh": {
+  "text": "A small Old Town coffee shop on Cockburn Street, the original in a former sweet shop with a painted ghost sign above the door. Known for rotating coffees; seats fill early.",
+  "url": "https://www.origincoffee.co.uk/blogs/journal/milkman-edinburgh",
+  "source": "Origin Coffee"
+ },
+ "gb-sct-stramash-cowgate-edinburgh": {
+  "text": "A live music venue and sports bar at 207 Cowgate in a former church building, on two floors with a large stage and three bars. Opened in 2015 and has regular live bands.",
+  "url": "https://www.edfringe.com/plan-your-fringe/venue-finder/about-this-venue/1783/stramash",
+  "source": "Edinburgh Fringe"
+ },
+ "gb-sct-the-scotsman-picturehouse-north-bridge-edinburgh": {
+  "text": "A 48-seat boutique cinema inside The Scotsman Hotel, in the old newspaper headquarters on North Bridge, with Edwardian cornice work and velvet seating. One source reports an over-18s policy, so check before booking.",
+  "url": "https://www.visitscotland.com/info/see-do/the-scotsman-picturehouse-p3380381",
+  "source": "VisitScotland"
+ },
+ "gb-sct-fairy-bridge-glen-creran-near-barcaldine": {
+  "text": "A small old stone bridge in the forest of Glen Creran, thought to date from the 1500s and named the Fairy Bridge in the 1980s. It sits off the main trail with a steep drop nearby, and forest paths have been closed before, so check access first.",
+  "url": "https://pressandjournal.co.uk/fp/news/highlands-islands/4628806/plan-to-reopen-highland-forest-track-will-allow-visitors-to-return-to-hidden-gem-fairy-bridge",
+  "source": "Press and Journal"
+ },
+ "gb-sct-clachaig-gully-glencoe": {
+  "text": "A steep gully above the Clachaig Inn, used mainly as a descent from the Aonach Eagach ridge. Guides call it loose, eroded and dangerous, and advise descending by the Pap of Glencoe instead.",
+  "url": "https://www.thebmc.co.uk/how-to-scramble-aonach-eagach",
+  "source": "British Mountaineering Council"
+ },
+ "gb-sct-eilean-na-moine-loch-eilt-near-glenfinnan": {
+  "text": "A small wooded island in Loch Eilt, between Glenfinnan and Lochailort, familiar from the Harry Potter films as part of Dumbledore's grave scene, which was partly moved digitally to another loch. Popular with photographers and cyclists.",
+  "url": "https://en.wikipedia.org/wiki/Loch_Eilt",
+  "source": "Wikipedia"
+ },
+ "gb-sct-the-hermitage-craigvinean-forest-near-dunkeld": {
+  "text": "A National Trust for Scotland woodland walk near Dunkeld, following the River Braan to Ossian's Hall, an 18th-century folly above Black Linn Falls. The woods hold some of Britain's tallest Douglas firs; the main walk is about 1 km each way.",
+  "url": "https://www.nts.org.uk/Visit/The-Hermitage",
+  "source": "National Trust for Scotland"
+ },
+ "jp-hoshinoya-tokyo-otemachi-tokyo": {
+  "text": "A 17-storey tower ryokan in Otemachi with 84 rooms, each floor run as a small ryokan with its own lounge, plus a rooftop open-air onsen bath, a restaurant and a spa. About a 10-minute walk from Tokyo Station's Marunouchi North exit.",
+  "url": "https://hoshinoresorts.com/en/hotels/hoshinoyatokyo/",
+  "source": "Hoshino Resorts"
+ },
+ "jp-ippodo-kyoto-koboku-tea-room-kyoto": {
+  "text": "Ippodo's main store on Teramachi Street, with the adjoining Kaboku tearoom (the name on Ippodo's site), which reopened in December 2023. Staff prepare tea or you brew it yourself; about ten teas are on offer. Check hours and closure days.",
+  "url": "https://global.ippodo-tea.co.jp/blogs/news/kyoto-main-store-kaboku-tearoom-map",
+  "source": "Ippodo"
+ },
+ "jp-ninenzaka-and-sannenzaka-higashiyama-kyoto": {
+  "text": "Two stone-paved, car-free lanes in Higashiyama leading up to Kiyomizu-dera, lined with traditional shops, sweet stores and tea houses. Go early in the morning, before the crowds arrive.",
+  "url": "https://insidekyoto.com/ninen-zaka-and-sannen-zaka-preserved-districts",
+  "source": "Inside Kyoto"
+ },
+ "cn-furong-town-yongshun-county-xiangxi": {
+  "text": "An old town in Yongshun County, Xiangxi (Hunan), built around a waterfall that drops through the settlement. It was renamed after the film Hibiscus Town, which was shot there. Allow 2 to 4 hours; admission prices vary by source.",
+  "url": "https://enghunan.gov.cn/hneng/Tourism/TourHunan/xiangxi_1/TouristAttractions_13/201507/t20150724_1806806.html",
+  "source": "Hunan Government",
+  "kinds": [
+   "town"
+  ]
+ },
+ "cn-tiankeng-library-xiangao-city-jiangxi-province": {
+  "text": "A library built into a natural sinkhole at the Xiangao City scenic area in Wuyuan County, Jiangxi, opened in August 2026. Curved walls blend into the forest and the design draws on Gaudí. Early crowds were heavy, so check hours and admission.",
+  "url": "https://www.ecns.cn/cns-wire/2026-08-31/detail-ihfirzsm0923358.shtml",
+  "source": "China News Service",
+  "lat": 29.323384,
+  "lng": 117.754274,
+  "approx": true,
+  "district": "Wuyuan County"
+ },
+ "cn-yuntaishan-unesco-global-geopark-xiuwu-county-jiaozuo": {
+  "text": "A UNESCO Global Geopark north of Jiaozuo in Henan, on the southern edge of the Taihang Mountains, covering about 556 km² in five scenic districts. It was recognised in 2004 among the first group of world geoparks.",
+  "url": "https://english.henan.gov.cn/2020/06-28/1561100.html",
+  "source": "Henan Government"
+ },
+ "cn-wangxian-valley-guangxin-district-shangrao": {
+  "text": "A scenic valley in Wangxian township, Guangxin District, about 50 km from Shangrao in Jiangxi, known for granite peaks, waterfalls, cliffside guesthouses and night views that went viral for looking like Japan. One visitor review says it is less magical than online photos.",
+  "url": "https://www.travelchinaguide.com/cityguides/jiangxi/shangrao/wangxian-valley.htm",
+  "source": "Travel China Guide"
+ },
+ "gb-eng-downstairs-at-180-st-john-street-clerkenwell": {
+  "text": "A basement jazz bar and cocktail lounge at 180 St John Street in Clerkenwell, near Farringdon, with live jazz on some evenings and a quieter cocktail room on others. It separated from the restaurant upstairs in July 2025.",
+  "url": "https://www.designmynight.com/london/bars/clerkenwell/downstairs-at-180",
+  "source": "DesignMyNight"
+ },
+ "gb-eng-58th-street-country-club-london": {
+  "text": "Belle Livingstone's 58th Street Country Club, a 1930s New York-style speakeasy and cabaret venue at Copeland Park in Peckham, south London, with live jazz and burlesque shows. Confirm it is still running before you go.",
+  "url": "https://thatsup.co.uk/london/bar/belle-livingstones-58th-street-country-club/",
+  "source": "Thatsup",
+  "lat": 51.470025,
+  "lng": -0.065703,
+  "approx": false
+ },
+ "gb-eng-canterbury-tales-canterbury": {
+  "text": "A visitor attraction in a former church on St Margaret's Street in Canterbury, retelling Chaucer's tales. It has been relaunching as an immersive walk-through experience and listings disagree on dates, so confirm it is open.",
+  "url": "https://www.visitkent.co.uk/attractions/the-canterbury-tales-experience-2631/",
+  "source": "Visit Kent"
+ },
+ "be-graffiti-street": {
+  "text": "Werregarenstraat, a short central alley in Ghent where graffiti is tolerated and the walls are repainted regularly, so the art keeps changing. Created in 1995 as Belgium's first legal graffiti alley.",
+  "url": "https://visit.gent.be/en/see-do/graffiti-alley-ghent",
+  "source": "Visit Gent"
+ },
+ "gb-eng-the-goods-shed-market-canterbury": {
+  "text": "A daily farmers' market, food hall and restaurant in a converted Victorian railway building beside Canterbury West station, open since 2002 and focused on Kent produce. Opening days differ between sources, so check ahead.",
+  "url": "https://www.canterbury.co.uk/attractions/the-goods-shed",
+  "source": "Visit Canterbury"
+ },
+ "gb-eng-lincoln-s-medieval-quarter-lincoln": {
+  "text": "Lincoln's medieval core on the hill above the modern centre: Steep Hill climbs towards Bailgate, the cathedral and Lincoln Castle, which dates from 1068. The Jew's House on Steep Hill is reported to be one of England's earliest surviving town houses.",
+  "url": "https://www.visitlincoln.com/explore/areas-of-lincoln/cathedral-quarter/",
+  "source": "Visit Lincoln"
+ },
+ "th-bradbury-massage-experience-1221-6-sukhumvit-61": {
+  "text": "Described by one travel blogger as a Bangkok massage club with a loud, nightlife-style setup and a bar-like drinks menu. I could not confirm its address or hours, so check current details before visiting.",
+  "url": "https://www.sebastienbrousseau.com/the-noisiest-massage-in-the-world-inside-bangkoks-bradbury-massage-club/",
+  "source": "Sébastien Brousseau",
+  "kinds": [
+   "landmark"
+  ]
+ },
+ "it-piazza-del-duomo-around-10-pm": {
+  "text": "Florence's cathedral square in the evening, when the Duomo, Giotto's bell tower and the Baptistery are lit up and the piazza fills with buskers and people-watchers. The cathedral itself is closed by then.",
+  "url": "https://www.ourescapeclause.com/what-to-do-in-florence-at-night/",
+  "source": "Our Escape Clause"
+ },
+ "pk-khaltaro-valley": {
+  "text": "A sub-valley of Haramosh, off the Gilgit–Skardu road about two hours from Gilgit. Jeeps run from Sassi or Shatoot along a steep, narrow, rough track (about two hours to Khaltaro village). It is the base for treks to Khun Meadows and over the Rakhan Gali pass.",
+  "url": "https://guidetopakistan.pk/?p=995",
+  "source": "Guide to Pakistan"
+ },
+ "gb-sct-castle-rock-cafe-johnston-terrace-edinburgh": {
+  "text": "A café-pub in Edinburgh's Old Town, listed on the Lawnmarket just off the Royal Mile near Makars' Court, not on Johnston Terrace as the name suggests. Check the address before you go.",
+  "url": "https://www.edfringe.com/plan-your-fringe/venue-finder/about-this-venue/2864/the-castle-rock-cafe",
+  "source": "Edinburgh Fringe"
+ },
+ "gb-eng-gold-hill-shaftesbury-dorset": {
+  "kinds": [
+   "street"
+  ]
+ },
+ "us-forest-hills-queens": {
+  "kinds": [
+   "district"
+  ]
+ },
+ "gb-eng-the-cotswolds": {
+  "kinds": [
+   "region"
+  ]
+ },
+ "gb-eng-seven-sisters-cliffs-near-seaford-and-eastbourne": {
+  "kinds": [
+   "coast"
+  ]
+ },
+ "it-matera": {
+  "kinds": [
+   "city"
+  ]
+ },
+ "es-rioja": {
+  "kinds": [
+   "region"
+  ]
+ },
+ "fo-s-rvagsvatn-leitisvatn-near-mi-vagur": {
+  "kinds": [
+   "lake"
+  ]
+ },
+ "is-stokksnes-peninsula-near-hofn": {
+  "kinds": [
+   "coast"
+  ]
+ },
+ "ie-carrowkeel-passage-tomb-cemetery": {
+  "kinds": [
+   "ruins"
+  ],
+  "district": "County Sligo"
+ },
+ "us-lowell": {
+  "kinds": [
+   "town"
+  ]
+ }
+}

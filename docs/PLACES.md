@@ -8,12 +8,13 @@ Offto ships with a **catalog** of places, generated from `scripts/source/places.
 |---|---|
 | Name, country, flag | Your list (`scripts/source/places.txt`) |
 | Pin (lat/lng), city, district, state | OpenStreetMap (Nominatim), or exact coordinates when your list gave them |
-| Description, photo | Wikipedia / Wikimedia Commons, only for places that have an article. Photo credit and source link are shown on the place page. |
+| Description | Wikipedia where an article exists. Otherwise a short description written in our own words from a web page, with that page linked and named on the place page (`scripts/source/blurbs.json`). |
+| Photo | Wikimedia Commons, only for places that have a Wikipedia article. Credit shown on the place page. |
 | Kinds (castle, lake, waterfall, old town ...) | Derived from the name and the OpenStreetMap type; drives "castles in Scotland" search and the filters |
 | Best time to visit | **Empty on purpose.** It fills in from travellers' "Best time" posts |
 
-Places that are not on Wikipedia (most restaurants, cafés, attractions) have no description or photo and show a
-category gradient instead. Pins marked **approximate** were a best guess: check them before you travel.
+Places that are not on Wikipedia (most restaurants, cafés, attractions) get an own-words description but no photo
+(photos on other sites are not ours to reuse), and show a contour-map picture instead. Pins marked **approximate** were a best guess: check them before you travel.
 
 > The pins and photos are **not** from Google. Google's terms do not allow copying its photos or data into a
 > database. Add a Google Places key (below) to get Google's live photos, ratings and hours on top.
@@ -26,6 +27,10 @@ node scripts/build-places.mjs --limit 20 # quick test
 It calls OpenStreetMap Nominatim (max 1 request a second) and Wikipedia, caches every answer in `scripts/.cache`
 (git-ignored), so re-running only fetches what is new. A report of what could not be found is written to
 `scripts/out/report.json`.
+
+Hand-curated fixes sit on top of that and survive a rebuild. After rebuilding, run `node scripts/apply-overrides.mjs`:
+`scripts/source/wiki-titles.json` maps a place to the right Wikipedia article (used where the automatic guess failed),
+and `scripts/source/blurbs.json` holds the own-words descriptions plus pin and kind corrections.
 
 ### Source list format
 ```

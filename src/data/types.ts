@@ -43,8 +43,10 @@ export interface Place {
   approx?: boolean;
   photoUrl?: string;
   photoCredit?: string;
-  /** Where the description and photo came from (Wikipedia article URL). */
+  /** Where the description came from (page URL). Wikipedia unless `blurbSource` says otherwise. */
   sourceUrl?: string;
+  /** Name of the site behind `sourceUrl` for descriptions written from other sources. Defaults to Wikipedia. */
+  blurbSource?: string;
   /** Where this place record came from. */
   source?: 'catalog' | 'google' | 'osm' | 'user';
   osm?: string;

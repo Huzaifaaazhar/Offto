@@ -183,7 +183,7 @@ function PlaceBody() {
           {(place.sourceUrl || place.photoCredit) && (
             <Tap onPress={place.sourceUrl ? () => Linking.openURL(place.sourceUrl!) : undefined} minSize={false} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Ionicons name="book-outline" size={14} color={c.textFaint} />
-              <Text variant="tiny" faint>{place.sourceUrl ? 'DESCRIPTION: WIKIPEDIA' : ''}{place.photoCredit ? `${place.sourceUrl ? ' · ' : ''}PHOTO: ${place.photoCredit.toUpperCase()}` : ''}</Text>
+              <Text variant="tiny" faint>{place.sourceUrl ? `DESCRIPTION: ${(place.blurbSource ?? 'Wikipedia').toUpperCase()}` : ''}{place.photoCredit ? `${place.sourceUrl ? ' · ' : ''}PHOTO: ${place.photoCredit.toUpperCase()}` : ''}</Text>
             </Tap>
           )}
 
