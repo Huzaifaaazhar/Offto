@@ -19,6 +19,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/roman-baths-1.jpg'),
     require('../../assets/places/roman-baths-3.jpg'),
   ],
+  'cn-tiankeng-library-xiangao-city-jiangxi-province': [
+    require('../../assets/places/tiankeng-library-1.jpg'),
+    require('../../assets/places/tiankeng-library-3.jpg'),
+    require('../../assets/places/tiankeng-library-2.jpg'),
+  ],
   'gb-eng-58th-street-country-club-london': [
     require('../../assets/places/58th-street-1.jpg'),
   ],
