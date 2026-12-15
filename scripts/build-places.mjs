@@ -256,6 +256,18 @@ function parse() {
 
 const COUNTRY_RADIUS = { default: 2500 };
 
+const GENERIC = /\b(lake|reservoir|valley|trail|national park|beach|bridge|cathedral|historic|old town|the|of|and|near|trek|campsite|camp|resort|viewpoint|walkway|park)\b/gi;
+function variants(e) {
+  const base = e.q.replace(/\(.*?\)/g, ' ');
+  const out = [
+    base.replace(GENERIC, ' ').replace(/\s+/g, ' ').trim(),
+    e.name.split(/[,—–(]/)[0].trim(),
+    e.name.split(/[,—–(]/)[0].replace(GENERIC, ' ').replace(/\s+/g, ' ').trim(),
+    e.name.split(/[,—–(]/)[0].replace(/\b(Lake|Reservoir)\b/i, '').trim(),
+  ];
+  return [...new Set(out.filter((x) => x.length > 2 && x !== e.q))].slice(0, 3);
+}
+
 async function resolve(e, i, n) {
   const cc = e.cc.split(',')[0];
   let hit = null;
@@ -265,7 +277,23 @@ async function resolve(e, i, n) {
     let results = await nominatim(e.q, cc);
     if (!results?.length && e.q !== e.name) results = await nominatim(e.name, cc);
     if (!results?.length) results = await nominatim(e.q, '');
+    // OpenStreetMap often names things differently ("Saimaa", not "Lake Saimaa"): try simpler wordings.
+    if (!results?.length) {
+      for (const v of variants(e)) {
+        results = await nominatim(v, cc);
+        if (results?.length) break;
+      }
+    }
     hit = results?.[0] ?? null;
+    // Last resort: pin the area the list put it under, and say so.
+    if (!hit && e.region) {
+      const area = await nominatim(e.region.replace(/\b(District|Province|County|Region|State|Department)\b/gi, '').replace(/\s+/g, ' ').trim(), cc);
+      if (area?.length) {
+        hit = area[0];
+        e.approx = true;
+        e.note = [e.note, `Exact spot not found: the pin marks ${e.region}.`].filter(Boolean).join(' ');
+      }
+    }
   }
   if (!hit) return { ...e, status: 'not-found' };
 
