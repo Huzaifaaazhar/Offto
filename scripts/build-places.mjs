@@ -165,21 +165,44 @@ const OSM_KIND = {
   'railway:station': 'train', 'railway:preserved': 'train', 'highway:pedestrian': 'street', 'highway:path': 'trail', 'mountain_pass:yes': 'pass',
 };
 
+const VENUE = ['restaurant', 'cafe', 'bar', 'hotel'];
+const NATURE_DESC = ['castle', 'lake', 'waterfall', 'museum', 'national park', 'old town', 'beach', 'island', 'mountain', 'church', 'temple', 'palace'];
+
 function classify(name, osmClass, osmType, desc, addresstype) {
-  const kinds = new Set();
+  // Only the first part of the name describes the place; the tail is usually "near X" / "Loch Ness".
+  const head = name.split(/[,—–(]|\bnear\b/i)[0];
   const hint = OSM_KIND[`${osmClass}:${osmType}`];
-  if (hint) kinds.add(hint);
   const AT = { city: 'city', town: 'town', village: 'village', hamlet: 'village', municipality: 'town', state: 'region', region: 'region', county: 'region', island: 'island', suburb: 'district', city_district: 'district', archipelago: 'island' };
-  if (!hint && AT[addresstype]) kinds.add(AT[addresstype]);
-  const hay = `${name} ${desc ?? ''}`;
-  for (const [k, re] of RULES) if (re.test(name) || (desc && re.test(desc) && ['castle', 'lake', 'waterfall', 'museum', 'national park', 'old town', 'beach', 'island', 'mountain', 'church', 'temple', 'palace'].includes(k))) kinds.add(k);
+
+  const byName = new Set();
+  for (const [k, re] of RULES) if (re.test(head)) byName.add(k);
+  if (desc) for (const [k, re] of RULES) if (NATURE_DESC.includes(k) && re.test(desc)) byName.add(k);
+
+  // A town called "Fort William" is a town, not a castle.
+  if (hint && ['city', 'town', 'village'].includes(hint)) {
+    const kinds = new Set([hint]);
+    if (byName.has('old town')) kinds.add('old town');
+    return [...kinds];
+  }
+  // A cafe called "Castle Rock Cafe" is a cafe.
+  if (VENUE.some((v) => byName.has(v))) {
+    return [...byName].filter((k) => VENUE.includes(k)).slice(0, 2);
+  }
+
+  const kinds = new Set();
+  // A map "hotel" hint is ignored when the name clearly says something else (Sheosar Lake).
+  const hintOk = hint && !(VENUE.includes(hint) && byName.size > 0);
+  if (hintOk) kinds.add(hint);
+  if (!hintOk && !byName.size && AT[addresstype]) kinds.add(AT[addresstype]);
+  for (const k of byName) kinds.add(k);
   if (kinds.size === 0) kinds.add('landmark');
   // Drop overly broad companions when a specific kind exists.
-  if (kinds.has('castle') && kinds.has('palace') && /castle|château|chateau|fort/i.test(name)) kinds.delete('palace');
+  if (kinds.has('castle') && kinds.has('palace') && /castle|château|chateau|fort/i.test(head)) kinds.delete('palace');
   if (kinds.has('national park') && kinds.has('park')) kinds.delete('park');
-  if (kinds.has('lake') && kinds.has('hot spring') && !/spa|bath|hot spring|geothermal/i.test(name)) kinds.delete('hot spring');
+  if (kinds.has('lake') && kinds.has('hot spring') && !/spa|bath|hot spring|geothermal/i.test(head)) kinds.delete('hot spring');
   if (kinds.has('city') && kinds.size > 1) kinds.delete('city');
-  void hay;
+  if (kinds.has('region') && kinds.size > 1) kinds.delete('region');
+  if (kinds.has('landmark') && kinds.size > 1) kinds.delete('landmark');
   return [...kinds].slice(0, 4);
 }
 
@@ -268,31 +291,50 @@ function variants(e) {
   return [...new Set(out.filter((x) => x.length > 2 && x !== e.q))].slice(0, 3);
 }
 
+const areaCache = new Map();
+async function areaInfo(e) {
+  if (!e.region) return null;
+  const key = `${e.cc}|${e.region}`;
+  if (areaCache.has(key)) return areaCache.get(key);
+  const cc = e.cc.split(',')[0];
+  let r = await nominatim(e.region, cc);
+  if (!r?.length) r = await nominatim(e.region.replace(/\b(District|Province|County|Region|State|Department)\b/gi, '').replace(/\s+/g, ' ').trim(), cc);
+  const h = r?.[0];
+  let info = null;
+  if (h) {
+    const bb = (h.boundingbox ?? []).map(Number);
+    const diag = bb.length === 4 ? km({ lat: bb[0], lng: bb[2] }, { lat: bb[1], lng: bb[3] }) : 0;
+    info = { hit: h, center: { lat: Number(h.lat), lng: Number(h.lon) }, limit: Math.max(60, diag * 0.6 + 30) };
+  }
+  areaCache.set(key, info);
+  return info;
+}
+
 async function resolve(e, i, n) {
   const cc = e.cc.split(',')[0];
   let hit = null;
   if (e.coords) {
     hit = { lat: String(e.coords.lat), lon: String(e.coords.lng), category: 'historic', type: 'ruins', address: {}, extratags: {}, display_name: e.name };
   } else {
-    let results = await nominatim(e.q, cc);
-    if (!results?.length && e.q !== e.name) results = await nominatim(e.name, cc);
-    if (!results?.length) results = await nominatim(e.q, '');
+    // The heading the place was listed under tells us roughly where it must be. A hit far outside that
+    // area is a same-named place somewhere else (a different Springfield) and is rejected.
+    const area = await areaInfo(e);
+    const pick = (list) => (list ?? []).find((h) => !area || km(area.center, { lat: Number(h.lat), lng: Number(h.lon) }) <= area.limit) ?? null;
+    hit = pick(await nominatim(e.q, cc));
+    if (!hit && e.q !== e.name) hit = pick(await nominatim(e.name, cc));
+    if (!hit) hit = pick(await nominatim(e.q, ''));
     // OpenStreetMap often names things differently ("Saimaa", not "Lake Saimaa"): try simpler wordings.
-    if (!results?.length) {
+    if (!hit) {
       for (const v of variants(e)) {
-        results = await nominatim(v, cc);
-        if (results?.length) break;
+        hit = pick(await nominatim(v, cc));
+        if (hit) break;
       }
     }
-    hit = results?.[0] ?? null;
     // Last resort: pin the area the list put it under, and say so.
-    if (!hit && e.region) {
-      const area = await nominatim(e.region.replace(/\b(District|Province|County|Region|State|Department)\b/gi, '').replace(/\s+/g, ' ').trim(), cc);
-      if (area?.length) {
-        hit = area[0];
-        e.approx = true;
-        e.note = [e.note, `Exact spot not found: the pin marks ${e.region}.`].filter(Boolean).join(' ');
-      }
+    if (!hit && area) {
+      hit = area.hit;
+      e.approx = true;
+      e.note = [e.note, `Exact spot not found: the pin marks ${e.region}.`].filter(Boolean).join(' ');
     }
   }
   if (!hit) return { ...e, status: 'not-found' };
