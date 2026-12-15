@@ -157,7 +157,9 @@
  "ie-rover-lab": {
   "text": "Rover Coffee Lab, a specialty coffee shop on O'Connell Street in Sligo town, with espresso, filter and cold brew, vegan options and outdoor seating.",
   "url": "https://www.caffeatlas.com/rover-coffee-lab-sligo",
-  "source": "Caffe Atlas"
+  "source": "Caffe Atlas",
+  "city": "Sligo",
+  "approx": false
  },
  "ie-tosta": {
   "text": "A small café on Bridge Street in Sligo town known for its toasted sandwiches, with bistro tables inside and out.",
