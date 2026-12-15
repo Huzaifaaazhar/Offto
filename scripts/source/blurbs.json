@@ -601,5 +601,13 @@
   "text": "A museum built around the hot spring and Roman bathing complex at the heart of Bath, with the Great Bath, the sacred spring and a collection of finds, right beside Bath Abbey. The official site showed 9am to 6pm with last entry at 5pm on the day it was checked, but hours change by season and over Christmas, so check before you go.",
   "url": "https://www.romanbaths.co.uk/",
   "source": "Roman Baths (official site)"
+ },
+ "us-alchemy-asheville": {
+  "text": "A small tented entrance leads into Alchemy, one of seven rental spaces that make up the Earth and Sky Dwellings in the hills near Asheville. Expect a queen bed, a pull-out futon, a kitchenette and big windows over the mountains, with a fire pit outside. Pin is approximate, so check the booking page for the exact address.",
+  "url": "https://matadornetwork.com/read/add-magical-asheville-airbnb-bucket-list-airbnb-stays",
+  "source": "Matador Network",
+  "kinds": [
+   "hotel"
+  ]
  }
 }

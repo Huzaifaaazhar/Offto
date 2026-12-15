@@ -43,6 +43,18 @@ const LOCAL: Record<string, number[]> = {
   'gb-eng-58th-street-country-club-london': [
     require('../../assets/places/58th-street-1.jpg'),
   ],
+  'us-alchemy-asheville': [
+    require('../../assets/places/alchemy-asheville-1.jpg'),
+    require('../../assets/places/alchemy-asheville-2.jpg'),
+    require('../../assets/places/alchemy-asheville-3.jpg'),
+    require('../../assets/places/alchemy-asheville-4.jpg'),
+  ],
+  'gr-ropoto-trikala': [
+    require('../../assets/places/ropoto-trikala-1.jpg'),
+    require('../../assets/places/ropoto-trikala-2.jpg'),
+    require('../../assets/places/ropoto-trikala-3.jpg'),
+    require('../../assets/places/ropoto-trikala-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
