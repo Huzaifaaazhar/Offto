@@ -44,7 +44,7 @@ same with taps. Below the local results, **From the map** searches beyond the ca
 otherwise OpenStreetMap.
 
 ## Importing more
-You → Settings → **Places in the app** → paste a JSON array (fields in `src/data/types.ts`; `id`, `name`, `lat`, `lng` are required).
+Menu button (top left) → drawer → **Places in the app** → paste a JSON array (fields in `src/data/types.ts`; `id`, `name`, `lat`, `lng` are required).
 
 ## Google Places
 Create `.env` with `EXPO_PUBLIC_GOOGLE_PLACES_KEY=…` (Places API (New) enabled).

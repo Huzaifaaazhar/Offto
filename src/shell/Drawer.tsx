@@ -1,0 +1,184 @@
+import React, { useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ThemeOverride, dark, radius, space, useTheme } from '@/theme';
+import { useApp } from '@/store';
+import { useUI } from '@/store/ui';
+import { useSettings } from '@/store/settings';
+import { CURRENCIES } from '@/lib/format';
+import { hasGoogle } from '@/lib/places';
+import { drawerP, setDrawer } from '@/lib/chrome';
+import { Button, Chip, Input, Segmented, Text } from '@/components/ui';
+import { DRAWER_FRACTION } from './Pager';
+
+/**
+ * The push-over drawer. The whole app slides aside and shrinks back like a card on a table,
+ * and the drawer is revealed underneath it instead of floating on top. It is always ink-dark,
+ * which makes the pushed app read clearly as the thing in front.
+ */
+export function DrawerContent() {
+  const win = useWindowDimensions();
+  const insets = useSafeAreaInsets();
+  const style = useAnimatedStyle(() => ({
+    opacity: interpolate(drawerP.value, [0, 0.6, 1], [0, 0.5, 1]),
+    transform: [{ translateX: interpolate(drawerP.value, [0, 1], [-48, 0]) }],
+  }));
+  return (
+    <ThemeOverride palette={{ ...dark, bg: '#14120F', surfaceAlt: '#26231E', surface: '#1E1C17' }} mode="dark">
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#14120F' }]}>
+        <Animated.View style={[{ width: win.width * DRAWER_FRACTION, flex: 1, paddingTop: insets.top + space.lg }, style]}>
+          <Inner />
+        </Animated.View>
+      </View>
+    </ThemeOverride>
+  );
+}
+
+function Inner() {
+  const { c } = useTheme();
+  const insets = useSafeAreaInsets();
+  const places = useApp((s) => s.places);
+  const marks = useApp((s) => s.marks);
+  const importPlaces = useApp((s) => s.importPlaces);
+  const resetAll = useApp((s) => s.resetAll);
+  const theme = useSettings((s) => s.theme);
+  const setTheme = useSettings((s) => s.setTheme);
+  const currency = useSettings((s) => s.currency);
+  const setCurrency = useSettings((s) => s.setCurrency);
+  const toast = useUI((s) => s.showToast);
+  const [json, setJson] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [confirmReset, setConfirmReset] = useState(false);
+
+  const all = Object.values(places);
+  const visited = all.filter((p) => marks[p.id]?.visited);
+  const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
+  const wishlist = all.filter((p) => marks[p.id]?.wishlist).length;
+
+  const doImport = () => {
+    try {
+      const parsed = JSON.parse(json);
+      const list = Array.isArray(parsed) ? parsed : parsed.places;
+      const n = importPlaces(list ?? []);
+      toast(n ? `Imported ${n} places` : 'No valid places found');
+      if (n) { setJson(''); setImporting(false); }
+    } catch {
+      toast('That is not valid JSON');
+    }
+  };
+
+  return (
+    <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 60, gap: space.xl }} showsVerticalScrollIndicator={false} bounces>
+      <View style={{ gap: 2 }}>
+        <Text variant="tiny" faint>YOUR PASSPORT</Text>
+        <Text variant="display" style={{ fontSize: 52, lineHeight: 54 }}>Offto<Text variant="display" color={c.accent} style={{ fontSize: 52, lineHeight: 54 }}>.</Text></Text>
+      </View>
+
+      <View style={{ flexDirection: 'row', gap: space.lg }}>
+        {[{ n: visited.length, l: 'VISITED' }, { n: countries, l: 'COUNTRIES' }, { n: wishlist, l: 'WISHLIST' }].map((s) => (
+          <View key={s.l} style={{ gap: 2 }}>
+            <Text variant="title" style={{ fontSize: 34, lineHeight: 36 }}>{s.n}</Text>
+            <Text variant="tiny" faint>{s.l}</Text>
+          </View>
+        ))}
+      </View>
+
+      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border }} />
+
+      <View style={{ gap: space.sm }}>
+        <Text variant="tiny" faint>APPEARANCE</Text>
+        <Segmented value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'Auto' }]} />
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Text variant="tiny" faint>CURRENCY FOR NEW TRIPS</Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+          {CURRENCIES.map((cur) => <Chip key={cur.code} label={cur.code} active={currency === cur.code} onPress={() => setCurrency(cur.code)} />)}
+        </View>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Text variant="tiny" faint>{`PLACES IN THE APP · ${all.length}`}</Text>
+        {importing ? (
+          <View style={{ gap: space.sm }}>
+            <Input value={json} onChangeText={setJson} placeholder='[{"id":"…","name":"…","lat":0,"lng":0}]' multiline autoCapitalize="none" autoCorrect={false}
+              style={{ minHeight: 96, paddingTop: 12, textAlignVertical: 'top', fontFamily: 'Courier' }} />
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <Button label="Import" size="md" onPress={doImport} disabled={!json.trim()} style={{ flex: 1 }} />
+              <Button label="Cancel" size="md" kind="soft" onPress={() => setImporting(false)} style={{ flex: 1 }} />
+            </View>
+          </View>
+        ) : (
+          <Button label="Import places (JSON)" icon="download-outline" kind="soft" size="md" onPress={() => setImporting(true)} full />
+        )}
+        <Text variant="small" faint>
+          {hasGoogle ? 'Search, photos, ratings and hours come from Google.' : 'Add EXPO_PUBLIC_GOOGLE_PLACES_KEY to search any place with live photos, ratings and hours.'}
+        </Text>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        {confirmReset ? (
+          <Button label="Tap again to erase everything" kind="danger" size="md" onPress={() => { resetAll(); setConfirmReset(false); setDrawer(false); toast('All data reset'); }} full />
+        ) : (
+          <Button label="Reset app data" kind="ghost" size="md" onPress={() => setConfirmReset(true)} full />
+        )}
+      </View>
+    </ScrollView>
+  );
+}
+
+/**
+ * Wraps the live app. It slides right and shrinks as the drawer opens, and while it is pushed aside
+ * a tap or a left drag anywhere on it brings it back.
+ */
+export function PushedApp({ children }: { children: React.ReactNode }) {
+  const win = useWindowDimensions();
+  const { c } = useTheme();
+  const W = win.width * DRAWER_FRACTION;
+  const [open, setOpen] = useState(false);
+
+  const style = useAnimatedStyle(() => {
+    const p = drawerP.value;
+    return {
+      borderRadius: interpolate(p, [0, 1], [0, 34]),
+      transform: [{ translateX: p * W }, { scale: interpolate(p, [0, 1], [1, 0.9]) }],
+    };
+  });
+  const dim = useAnimatedStyle(() => ({ opacity: interpolate(drawerP.value, [0, 1], [0, 0.35]) }));
+  const hitStyle = useAnimatedStyle(() => ({ display: drawerP.value > 0.02 ? 'flex' : 'none' }));
+
+  const pan = usePanGesture({
+    activeOffsetX: [-10, 10],
+    failOffsetY: [-20, 20],
+    onUpdate: (e) => {
+      'worklet';
+      drawerP.value = Math.max(0, Math.min(1, 1 + e.translationX / W));
+    },
+    onDeactivate: (e) => {
+      'worklet';
+      setDrawerSettle(e.velocityX);
+    },
+  });
+  void open; void setOpen;
+
+  return (
+    <Animated.View style={[{ flex: 1, overflow: 'hidden', backgroundColor: c.bg, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: -10, height: 0 } }, style]}>
+      {children}
+      <GestureDetector gesture={pan} touchAction="pan-y">
+        <Animated.View style={[StyleSheet.absoluteFill, hitStyle]}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setDrawer(false)} accessibilityLabel="Close menu" />
+          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }, dim]} />
+        </Animated.View>
+      </GestureDetector>
+    </Animated.View>
+  );
+}
+
+function setDrawerSettle(vx: number) {
+  'worklet';
+  const open = drawerP.value > 0.6 && vx > -600;
+  drawerP.value = withSpring(open ? 1 : 0, { damping: 26, stiffness: 240, mass: 0.9, velocity: vx / (1000) });
+}
+void radius;

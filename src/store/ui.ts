@@ -18,6 +18,15 @@ interface UIState {
   newTrip: boolean;
   addToTrip: { placeId: string } | null;
   fabRect: Rect | null;
+  /** Index of the visible tab: 0 Feed, 1 Explore, 2 Trips, 3 You. */
+  tab: number;
+  setTab: (i: number) => void;
+  /** The "+" has grown into its menu. */
+  menuOpen: boolean;
+  setMenuOpen: (v: boolean) => void;
+  /** Bumped to ask Explore to focus its bottom search field. */
+  searchFocus: number;
+  focusSearch: () => void;
   toast: { id: number; text: string } | null;
   /** Set by feed chips; the Explore tab applies it once and clears it. */
   exploreIntent: { iso?: string[]; region?: string; kinds?: string[]; query?: string } | null;
@@ -49,6 +58,12 @@ export const useUI = create<UIState>((set) => ({
   newTrip: false,
   addToTrip: null,
   fabRect: null,
+  tab: 0,
+  setTab: (tab) => set({ tab }),
+  menuOpen: false,
+  setMenuOpen: (menuOpen) => set({ menuOpen }),
+  searchFocus: 0,
+  focusSearch: () => set((s) => ({ tab: 1, searchFocus: s.searchFocus + 1 })),
   toast: null,
   exploreIntent: null,
   setExploreIntent: (exploreIntent) => set({ exploreIntent }),

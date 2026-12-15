@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { FlatList, ScrollView, View } from 'react-native';
-import { useFocusEffect } from 'expo-router';
+import { FlatList, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { space, useTheme } from '@/theme';
@@ -14,7 +14,11 @@ import { MapCanvas } from '@/components/MapCanvas';
 import { SnapSheet } from '@/components/SnapSheet';
 import { PlaceRow } from '@/components/PlaceCard';
 import { FilterSheet, NO_FILTERS, filterCount, type Filters } from '@/components/FilterSheet';
-import { Chip, EmptyState, Input, Skeleton, Tap, Text } from '@/components/ui';
+import { Chip, EmptyState, Skeleton, Tap, Text } from '@/components/ui';
+import { MenuButton } from '@/shell/MenuButton';
+import { pillHidden } from '@/lib/chrome';
+import { useKeyboardHeight } from '@/hooks/useKeyboard';
+import { CrossfadeIcon, ease } from '@/components/motion';
 import type { Place } from '@/data/types';
 
 type Mode = 'all' | 'wishlist' | 'visited';
@@ -22,6 +26,7 @@ type Mode = 'all' | 'wishlist' | 'visited';
 export default function Explore() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
+  const restBottom = insets.bottom + 12 + 64 + 10;
   const places = useApp((s) => s.places);
   const marks = useApp((s) => s.marks);
   const upsertPlace = useApp((s) => s.upsertPlace);
@@ -39,16 +44,32 @@ export default function Explore() {
   const [liveBusy, setLiveBusy] = useState(false);
 
   // Feed chips ("Scotland", "Castles") land here with an intent; apply it once.
-  useFocusEffect(
-    React.useCallback(() => {
-      if (!intent) return;
-      setFilters({ iso: intent.iso ?? [], region: intent.region, kinds: intent.kinds ?? [] });
-      setQuery(intent.query ?? '');
-      setMode('all');
-      setSnap(2);
-      setIntent(null);
-    }, [intent, setIntent]),
-  );
+  useEffect(() => {
+    if (!intent) return;
+    setFilters({ iso: intent.iso ?? [], region: intent.region, kinds: intent.kinds ?? [] });
+    setQuery(intent.query ?? '');
+    setMode('all');
+    setSnap(2);
+    setIntent(null);
+  }, [intent, setIntent]);
+
+  // "Find a place" in the + menu lands here and puts the cursor in the bottom search.
+  const searchFocus = useUI((s) => s.searchFocus);
+  const inputRef = useRef<React.ComponentRef<typeof TextInput>>(null);
+  useEffect(() => {
+    if (!searchFocus) return;
+    const t = setTimeout(() => inputRef.current?.focus(), 380);
+    return () => clearTimeout(t);
+  }, [searchFocus]);
+
+  // Search lives at the bottom, in thumb reach. Focusing it hides the pill and docks the bar above the keyboard.
+  const focusP = useSharedValue(0);
+  const kb = useKeyboardHeight();
+  const barStyle = useAnimatedStyle(() => ({ bottom: interpolate(focusP.value, [0, 1], [restBottom, insets.bottom + 10]) + kb.value * focusP.value - (kb.value > 0 ? insets.bottom * focusP.value : 0) }));
+  const [focused, setFocused] = useState(false);
+  const onFocus = () => { setFocused(true); focusP.value = withTiming(1, { duration: 240, easing: ease }); pillHidden.value = withTiming(1, { duration: 200 }); setSnap(2); };
+  const onBlur = () => { setFocused(false); focusP.value = withTiming(0, { duration: 220, easing: ease }); pillHidden.value = withTiming(0, { duration: 240 }); if (!query.trim()) setSnap((v) => (v === 2 ? 1 : v)); };
+  useEffect(() => () => { pillHidden.value = 0; }, []);
 
   const all = useMemo(() => Object.values(places), [places]);
   const base = useMemo(() => (mode === 'all' ? all : all.filter((p) => marks[p.id]?.[mode])), [all, marks, mode]);
@@ -88,7 +109,7 @@ export default function Explore() {
   );
   const mapPlaces = useMemo(() => [...local, ...live], [local, live]);
   const stateOf = (id: string) => (marks[id]?.visited ? 'visited' : marks[id]?.wishlist ? 'wishlist' : 'none');
-  const heights = h ? [150, Math.round(h * 0.5), Math.round(h * 0.86)] : [150, 300, 500];
+  const heights = h ? [restBottom + 52 + 74, Math.round(h * 0.5), Math.round(h * 0.86)] : [restBottom + 126, 300, 500];
   const nFilters = filterCount(filters);
 
   const chips: { key: string; label: string; onRemove: () => void }[] = [
@@ -108,13 +129,14 @@ export default function Explore() {
         bottomInset={heights[1]}
         onPressPlace={(id) => { setSelected(id); setSnap(1); }}
       />
-      {/* Four controls on the map (Hick's law): the three lists and Filters. */}
-      <View style={{ position: 'absolute', top: insets.top + space.md, left: space.lg, right: space.lg, flexDirection: 'row', gap: space.sm }}>
+      {/* Few controls on the map (Hick's law): the menu and the three lists. Search and Filters live at the bottom, in thumb reach. */}
+      <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.md, right: space.lg, flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+        <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+          <MenuButton center />
+        </View>
         <Chip label="All" active={mode === 'all'} onPress={() => setMode('all')} />
         <Chip label="Wishlist" icon="bookmark" active={mode === 'wishlist'} onPress={() => setMode('wishlist')} />
         <Chip label="Visited" icon="checkmark-circle" active={mode === 'visited'} onPress={() => setMode('visited')} tint={c.visited} />
-        <View style={{ flex: 1 }} />
-        <Chip label={nFilters ? `Filters · ${nFilters}` : 'Filters'} icon="options" active={nFilters > 0} onPress={() => setFilterOpen(true)} tint={c.text} />
       </View>
 
       {h > 0 && (
@@ -122,10 +144,9 @@ export default function Explore() {
           heights={heights} index={snap} onIndexChange={setSnap} containerHeight={h}
           header={
             <View style={{ gap: space.sm }}>
-              <Input
-                value={query} onChangeText={(t) => { setQuery(t); if (t && snap === 0) setSnap(1); }}
-                placeholder="Try “castles in Scotland” or “lakes in Skardu”" autoCorrect={false} returnKeyType="search"
-              />
+              <Text variant="tiny" faint>
+                {`${shownLocal.length} ${shownLocal.length === 1 ? 'PLACE' : 'PLACES'}${mode !== 'all' ? ` · ${mode.toUpperCase()}` : ''}`}
+              </Text>
               {(chips.length > 0 || understood) && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
                   {understood ? (
@@ -171,11 +192,6 @@ export default function Explore() {
                 />
               )
             }
-            ListHeaderComponent={
-              <Text variant="small" muted style={{ marginBottom: space.sm }}>
-                {shownLocal.length} {shownLocal.length === 1 ? 'place' : 'places'}
-              </Text>
-            }
             ListFooterComponent={
               mode === 'all' && query.trim().length >= 3 ? (
                 <View style={{ gap: space.sm, marginTop: space.lg }}>
@@ -191,6 +207,49 @@ export default function Explore() {
           />
         </SnapSheet>
       )}
+
+      <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, height: 52, flexDirection: 'row', gap: space.sm }, barStyle]}>
+        <View
+          style={{
+            flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: space.lg, paddingRight: 6,
+            backgroundColor: c.surface, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
+            shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 6,
+          }}
+        >
+          <Tap onPress={() => (focused ? inputRef.current?.blur() : inputRef.current?.focus())} accessibilityLabel={focused ? 'Close search' : 'Search'} minSize={false} style={{ width: 28, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+            <CrossfadeIcon name={focused ? 'chevron-down' : 'search'} size={20} color={c.textMuted} />
+          </Tap>
+          <TextInput
+            ref={inputRef}
+            value={query}
+            onChangeText={(t) => { setQuery(t); if (t && snap === 0) setSnap(1); }}
+            onFocus={onFocus}
+            onBlur={onBlur}
+            placeholder="Castles in Scotland, lakes in Skardu…"
+            placeholderTextColor={c.textFaint}
+            autoCorrect={false}
+            returnKeyType="search"
+            style={[{ flex: 1, height: 52, color: c.text, fontSize: 15, fontFamily: 'DMSans_400Regular' }, ({ outlineStyle: 'none' } as any)]}
+            accessibilityLabel="Search places"
+          />
+          {query ? (
+            <Tap onPress={() => setQuery('')} accessibilityLabel="Clear search" style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="close-circle" size={20} color={c.textFaint} />
+            </Tap>
+          ) : null}
+        </View>
+        <Tap
+          onPress={() => setFilterOpen(true)} accessibilityLabel={nFilters ? `Filters, ${nFilters} on` : 'Filters'}
+          style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: nFilters ? c.accent : c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}
+        >
+          <Ionicons name="options-outline" size={22} color={nFilters ? c.onAccent : c.text} />
+          {nFilters > 0 && (
+            <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+              <Text variant="tiny" color={c.bg} style={{ fontSize: 9, lineHeight: 12 }}>{nFilters}</Text>
+            </View>
+          )}
+        </Tap>
+      </Animated.View>
 
       <FilterSheet
         open={filterOpen} onClose={() => setFilterOpen(false)} all={all} value={filters} onChange={setFilters}

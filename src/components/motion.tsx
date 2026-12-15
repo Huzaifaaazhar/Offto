@@ -126,7 +126,9 @@ export function MaskReveal({
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const p = useSharedValue(active ? 0 : 1);
   const onLayout = (e: LayoutChangeEvent) => {
-    if (!size) setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height });
+    // Pages that mount while off-screen report 0x0; wait for a real size.
+    const { width, height } = e.nativeEvent.layout;
+    if (!size && width > 0 && height > 0) setSize({ w: width, h: height });
   };
   useEffect(() => {
     if (size && active) p.value = withDelay(delay, withTiming(1, { duration, easing: ease }));

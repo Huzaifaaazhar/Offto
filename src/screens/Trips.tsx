@@ -17,7 +17,7 @@ export default function Trips() {
   const setNewTrip = useUI((s) => s.setNewTrip);
 
   return (
-    <Screen title="Trips" subtitle="Plan days, times and costs in one place.">
+    <Screen title="Trips" kicker="DAYS · TIMES · COSTS">
       <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
         <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
         {trips.length === 0 && (

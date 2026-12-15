@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, View } from 'react-native';
-import { router } from 'expo-router';
+import { Linking, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -29,21 +28,18 @@ export default function You() {
   const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
 
   return (
-    <Screen
-      title="You"
-      right={<IconButton name="settings-outline" label="Settings" tone="filled" onPress={() => router.push('/settings')} />}
-    >
+    <Screen title="You" kicker="YOUR PASSPORT">
       <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
-        <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
           {[
-            { n: visited.length, l: 'Visited', col: c.visited },
-            { n: countries, l: 'Countries', col: c.text },
-            { n: wishlist.length, l: 'Wishlist', col: c.accent },
-          ].map((s) => (
-            <Card key={s.l} style={{ flex: 1, padding: space.lg, alignItems: 'center' }}>
-              <Text variant="display" color={s.col}>{s.n}</Text>
-              <Text variant="tiny" faint>{s.l.toUpperCase()}</Text>
-            </Card>
+            { n: visited.length, l: 'VISITED', col: c.visited },
+            { n: countries, l: 'COUNTRIES', col: c.text },
+            { n: wishlist.length, l: 'WISHLIST', col: c.accent },
+          ].map((s, i) => (
+            <View key={s.l} style={{ flex: 1, paddingVertical: space.lg, alignItems: 'center', borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderLeftColor: c.border }}>
+              <Text variant="display" color={s.col} style={{ fontSize: 54, lineHeight: 56 }}>{s.n}</Text>
+              <Text variant="tiny" faint>{s.l}</Text>
+            </View>
           ))}
         </View>
 

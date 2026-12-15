@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Linking, ScrollView, View, useWindowDimensions } from 'react-native';
+import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -20,11 +21,17 @@ import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
 import { monthRanges } from '@/components/PlacePreview';
 import { MaskReveal } from '@/components/motion';
+import { SwipeBack } from '@/components/SwipeBack';
+import { carouselLock } from '@/lib/chrome';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
 
 type Filter = 'all' | 'tip' | 'timing' | 'review';
 
 export default function PlacePage() {
+  return <SwipeBack><PlaceBody /></SwipeBack>;
+}
+
+function PlaceBody() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -37,6 +44,29 @@ export default function PlacePage() {
   const openAddToTrip = useUI((s) => s.openAddToTrip);
   const patchPlace = useApp((s) => s.patchPlace);
   const [filter, setFilter] = useState<Filter>('all');
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({ onScroll: (e) => { y.value = e.contentOffset.y; } });
+  const heroH = 400;
+  const barH = insets.top + 56;
+  const heroStyle = useAnimatedStyle(() => ({
+    // Shrink on scroll: the hero collapses into a slim bar. Pulled past the top it stretches instead (rubber band).
+    height: interpolate(y.value, [-200, 0, heroH - barH], [heroH + 200, heroH, barH], Extrapolation.CLAMP),
+    borderBottomLeftRadius: interpolate(y.value, [0, heroH - barH], [30, 0], Extrapolation.CLAMP),
+    borderBottomRightRadius: interpolate(y.value, [0, heroH - barH], [30, 0], Extrapolation.CLAMP),
+  }));
+  const heroImg = useAnimatedStyle(() => ({
+    transform: [{ translateY: interpolate(y.value, [0, heroH], [0, -heroH * 0.18], Extrapolation.CLAMP) }, { scale: interpolate(y.value, [-200, 0], [1.25, 1], Extrapolation.CLAMP) }],
+  }));
+  const bigTitle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [0, (heroH - barH) * 0.55], [1, 0], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(y.value, [0, heroH - barH], [0, -30], Extrapolation.CLAMP) }],
+  }));
+  const barTitle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [heroH - barH - 50, heroH - barH - 6], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(y.value, [heroH - barH - 50, heroH - barH - 6], [10, 0], Extrapolation.CLAMP) }],
+  }));
+  const veil = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [heroH * 0.35, heroH - barH], [0, 0.55], Extrapolation.CLAMP) }));
+
 
   // Places found on the map arrive without a description or photo; fetch them from Wikipedia once.
   useEffect(() => {
@@ -59,29 +89,19 @@ export default function PlacePage() {
   const best = bestMonthLabelIndexes(votes);
   const shown = mine.filter((p) => (filter === 'all' ? p.type !== 'best_time' : p.type === filter));
   const reels = saves.filter((s) => s.placeId === id);
-  const heroH = 340;
-
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always" contentContainerStyle={{ paddingBottom: 140 }}>
-        <MaskReveal mode="wipe" duration={420}>
-          <PlaceArt place={place} style={{ width: win.width, height: heroH }} iconSize={96}>
-            <LinearGradient colors={['rgba(0,0,0,0.35)', 'transparent', 'rgba(0,0,0,0.65)']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-            <View style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl, gap: 4 }}>
-              <Text variant="tiny" color="rgba(255,255,255,0.85)">{CATEGORY[place.category].label.toUpperCase()}</Text>
-              <MaskReveal mode="rise" delay={260}>
-                <Text variant="display" color="#fff" numberOfLines={2} style={{ maxWidth: win.width - 2 * space.lg }}>{place.name}</Text>
-              </MaskReveal>
-              <Text variant="body" color="rgba(255,255,255,0.9)">{whereLine(place)}</Text>
-            </View>
-          </PlaceArt>
-        </MaskReveal>
-
+      <Animated.ScrollView
+        onScroll={onScroll} scrollEventThrottle={16}
+        showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always"
+        contentContainerStyle={{ paddingTop: heroH, paddingBottom: 150 }}
+      >
+        <View style={{ backgroundColor: c.bg, minHeight: win.height }}>
         <View style={{ padding: space.lg, gap: space.xl }}>
           <PlaceActions placeId={id} name={place.name} />
 
           {place.photos && place.photos.length > 1 && (
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces contentContainerStyle={{ gap: space.sm }} style={{ marginHorizontal: -space.lg }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces {...carouselLock} contentContainerStyle={{ gap: space.sm }} style={{ marginHorizontal: -space.lg }}>
               <View style={{ width: space.lg - space.sm }} />
               {place.photos.map((u) => (
                 <Image key={u} source={{ uri: u }} style={{ width: 160, height: 120, borderRadius: radius.md }} contentFit="cover" transition={200} />
@@ -100,7 +120,7 @@ export default function PlacePage() {
             {place.kinds && place.kinds.length > 0 && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                 {place.kinds.map((k) => (
-                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.accentSoft, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
+                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
                     <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accent} />
                     <Text variant="tiny" color={c.accent}>{(KIND_BY_KEY[k]?.label ?? k).toUpperCase()}</Text>
                   </View>
@@ -130,7 +150,7 @@ export default function PlacePage() {
               <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.approx ? ' · approximate pin' : ''}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
-              <Button label="Open in Maps" icon="location" kind="soft" size="md" onPress={() => Linking.openURL(googleMapsUrl(place))} style={{ flex: 1 }} />
+              <Button label="Open map" icon="location" kind="soft" size="md" onPress={() => Linking.openURL(googleMapsUrl(place))} style={{ flex: 1 }} />
               <Button label="Directions" icon="navigate" kind="soft" size="md" onPress={() => Linking.openURL(googleDirectionsUrl(place))} style={{ flex: 1 }} />
             </View>
           </Card>
@@ -179,16 +199,44 @@ export default function PlacePage() {
             )}
           </View>
         </View>
-      </ScrollView>
+        </View>
+      </Animated.ScrollView>
+
+      <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, overflow: 'hidden' }, heroStyle]}>
+        <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, height: heroH }, heroImg]}>
+          <PlaceArt place={place} style={{ width: win.width, height: heroH }} />
+        </Animated.View>
+        <LinearGradient colors={['rgba(0,0,0,0.42)', 'transparent', 'rgba(8,6,3,0.78)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#0A0806' }, veil]} />
+        <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl + 24, gap: 6 }, bigTitle]} pointerEvents="none">
+          <Text variant="tiny" color="rgba(255,255,255,0.9)">{(place.kinds?.[0] ? (KIND_BY_KEY[place.kinds[0]]?.label ?? CATEGORY[place.category].label) : CATEGORY[place.category].label).toUpperCase()}</Text>
+          <MaskReveal mode="rise" delay={160}>
+            <Text variant="display" color="#fff" numberOfLines={3} style={{ maxWidth: win.width - 2 * space.lg }}>{place.name}</Text>
+          </MaskReveal>
+          <Text variant="body" color="rgba(255,255,255,0.9)">{whereLine(place)}</Text>
+        </Animated.View>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, bottom: 0, height: 56, alignItems: 'center', justifyContent: 'center' }, barTitle]}>
+          <Text variant="serifSm" color="#fff" numberOfLines={1}>{place.name}</Text>
+        </Animated.View>
+      </Animated.View>
+
 
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.sm }}>
         <IconButton name="chevron-back" label="Back" color="#1B1A17" onPress={() => router.back()} style={{ backgroundColor: 'rgba(255,255,255,0.92)' }} />
       </View>
 
-      {/* Primary actions pinned at the bottom edge, inside the thumb zone. */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: space.sm, padding: space.lg, paddingBottom: insets.bottom + space.md, backgroundColor: c.tabBar, borderTopWidth: 0.5, borderTopColor: c.border }}>
-        <Button label="Add to trip" kind="soft" icon="map-outline" onPress={() => openAddToTrip(id)} style={{ flex: 1 }} />
-        <Button label="Write a post" icon="create-outline" onPress={() => openCompose(id)} style={{ flex: 1.2 }} />
+      {/* Primary actions float at the bottom edge, in the thumb zone, in the same ink pill as the tab bar. */}
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + 12 }}>
+        <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: 36, backgroundColor: c.pill, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
+          <Tap onPress={() => openAddToTrip(id)} accessibilityRole="button" accessibilityLabel="Add to trip" style={{ flex: 1, height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <Ionicons name="map-outline" size={20} color={c.onPill} />
+            <Text variant="bodyStrong" color={c.onPill}>Add to trip</Text>
+          </Tap>
+          <Tap onPress={() => openCompose(id)} accessibilityRole="button" accessibilityLabel="Write a post" style={{ flex: 1.2, height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.accent }}>
+            <Ionicons name="create-outline" size={20} color={c.onAccent} />
+            <Text variant="bodyStrong" color={c.onAccent}>Write a post</Text>
+          </Tap>
+        </View>
       </View>
       {void mark}
     </View>
@@ -198,7 +246,7 @@ export default function PlacePage() {
 function Fact({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surfaceAlt, paddingHorizontal: 12, height: 34, borderRadius: radius.pill }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, paddingHorizontal: 12, height: 34, borderRadius: radius.pill }}>
       <Ionicons name={icon} size={14} color={c.textMuted} />
       <Text variant="small">{text}</Text>
     </View>

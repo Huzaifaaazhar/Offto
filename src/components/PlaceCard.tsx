@@ -1,12 +1,12 @@
 import React, { useRef } from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
 import type { Place } from '@/data/types';
 import { radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { fmtDistance } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
+import { KIND_BY_KEY } from '@/lib/kinds';
 import { CATEGORY, PlaceArt } from './PlaceArt';
 import { MarkButton } from './MarkButtons';
 import { Tap, Text } from './ui';
@@ -27,34 +27,32 @@ export function useExpandFrom(placeId: string, borderRadius: number, beforeOpen?
 
 const isBestNow = (p: Place) => p.bestMonths.includes(new Date().getMonth() + 1);
 
+const primaryKind = (p: Place) => (p.kinds?.[0] ? (KIND_BY_KEY[p.kinds[0]]?.label ?? p.kinds[0]) : CATEGORY[p.category].label);
+
+/** An editorial list row: no box around it, a hairline under it, the place name set in serif. */
 export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; distanceKm?: number; beforeOpen?: () => void }) {
   const { c } = useTheme();
   const { ref, press } = useExpandFrom(place.id, radius.lg, beforeOpen);
   return (
-    <View
-      ref={ref}
-      collapsable={false}
-      style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 0.5, borderColor: c.border, overflow: 'hidden' }}
-    >
+    <View ref={ref} collapsable={false} style={{ borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }}>
       <Tap
         onPress={press}
         scaleTo={0.985}
         accessibilityRole="button"
         accessibilityLabel={`${place.name}, ${whereLine(place, false)}`}
-        style={{ flexDirection: 'row', alignItems: 'center', padding: space.sm, gap: space.md }}
+        style={{ flexDirection: 'row', alignItems: 'center', paddingVertical: space.md, gap: space.md }}
       >
-        <PlaceArt place={place} style={{ width: 72, height: 72, borderRadius: radius.md }} iconSize={28} />
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text variant="heading" numberOfLines={1}>{place.name}</Text>
-          <Text variant="small" muted numberOfLines={1}>
-            {whereLine(place)}
-            {distanceKm !== undefined ? `  ·  ${fmtDistance(distanceKm)} away` : ''}
+        <PlaceArt place={place} style={{ width: 76, height: 76, borderRadius: radius.md }} />
+        <View style={{ flex: 1, gap: 3 }}>
+          <Text variant="tiny" faint numberOfLines={1}>
+            {`${primaryKind(place).toUpperCase()}${distanceKm !== undefined ? `  ·  ${fmtDistance(distanceKm)}` : ''}`}
           </Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
-            <Text variant="tiny" faint>{CATEGORY[place.category].label.toUpperCase()}</Text>
+          <Text variant="serifSm" numberOfLines={2}>{place.name}</Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>{whereLine(place)}</Text>
             {isBestNow(place) && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, backgroundColor: c.visitedSoft, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6 }}>
-                <Ionicons name="sunny" size={10} color={c.visited} />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.visited }} />
                 <Text variant="tiny" color={c.visited}>BEST NOW</Text>
               </View>
             )}
@@ -66,16 +64,21 @@ export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; dist
   );
 }
 
-export function PlaceTile({ place, width = 220, height = 280 }: { place: Place; width?: number; height?: number }) {
+/** A tall, photo-first card. The title sits on the picture; the mono line is the ticket stub. */
+export function PlaceTile({ place, width = 220, height = 290 }: { place: Place; width?: number; height?: number }) {
   const { ref, press } = useExpandFrom(place.id, radius.xl);
   return (
-    <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.xl, overflow: 'hidden' }}>
+    <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.lg, overflow: 'hidden' }}>
       <Tap onPress={press} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${place.name}, ${whereLine(place, false)}`} style={{ width, height }}>
-        <PlaceArt place={place} style={{ width, height }} iconSize={64} />
-        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.7)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.6 }} />
-        <View style={{ position: 'absolute', left: space.lg, right: 64, bottom: space.lg, gap: 2 }}>
-          <Text variant="heading" color="#fff" numberOfLines={2}>{place.name}</Text>
-          <Text variant="small" color="rgba(255,255,255,0.85)" numberOfLines={1}>{whereLine(place)}</Text>
+        <PlaceArt place={place} style={{ width, height }} />
+        <LinearGradient colors={['rgba(0,0,0,0.38)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 80 }} />
+        <LinearGradient colors={['transparent', 'rgba(8,6,3,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.62 }} />
+        <View style={{ position: 'absolute', left: space.md, top: space.md, right: space.md }}>
+          <Text variant="tiny" color="rgba(255,255,255,0.92)" numberOfLines={1}>{`${primaryKind(place).toUpperCase()}`}</Text>
+        </View>
+        <View style={{ position: 'absolute', left: space.md, right: 58, bottom: space.md, gap: 3 }}>
+          <Text variant="title" color="#fff" numberOfLines={3} style={{ fontSize: width > 200 ? 28 : 24, lineHeight: width > 200 ? 30 : 26 }}>{place.name}</Text>
+          <Text variant="small" color="rgba(255,255,255,0.86)" numberOfLines={1}>{whereLine(place)}</Text>
         </View>
       </Tap>
       <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>

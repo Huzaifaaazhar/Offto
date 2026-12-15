@@ -1,52 +1,100 @@
 import React from 'react';
-import { ScrollView, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useTheme } from '@/theme';
+import { carouselLock, usePageScroll } from '@/lib/chrome';
+import { MenuButton } from '@/shell/MenuButton';
 import { MaskReveal } from './motion';
 import { Text } from './ui';
 
-/** Large title that is uncovered by a mask on mount, over a bouncing scroll area. */
+const BAR = 52;
+const TITLE_H = 64;
+
+/**
+ * A page with a collapsing title. The big serif title scrolls away with the content while a slim bar
+ * fades in with the same words, so you always know where you are without a fixed header eating screen.
+ * Pulling past the top stretches the title (the scroll view bounces; the title follows).
+ */
 export function Screen({
-  title, subtitle, right, children, contentStyle, scroll = true,
+  title, kicker, right, children, contentStyle, scroll = true,
 }: {
-  title: string; subtitle?: string; right?: React.ReactNode; children: React.ReactNode;
+  title: string; kicker?: string; right?: React.ReactNode; children: React.ReactNode;
   contentStyle?: StyleProp<ViewStyle>; scroll?: boolean;
 }) {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
-  const header = (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: space.lg, paddingTop: insets.top + space.md, paddingBottom: space.lg }}>
-      <View style={{ flex: 1, gap: 2 }}>
+  const { y, handler } = usePageScroll();
+  const top = insets.top;
+
+  const barBg = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [TITLE_H - 24, TITLE_H + 6], [0, 1], Extrapolation.CLAMP) }));
+  const barTitle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [TITLE_H - 8, TITLE_H + 14], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(y.value, [TITLE_H - 8, TITLE_H + 14], [8, 0], Extrapolation.CLAMP) }],
+  }));
+  const bigTitle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [0, TITLE_H - 8], [1, 0.0], Extrapolation.CLAMP),
+    transform: [
+      { translateY: interpolate(y.value, [-120, 0, TITLE_H], [10, 0, 6], Extrapolation.CLAMP) },
+      { scale: interpolate(y.value, [-160, 0], [1.18, 1], Extrapolation.CLAMP) },
+    ],
+  }));
+  const blur: any = Platform.OS === 'web' ? { backdropFilter: 'blur(18px)' } : null;
+
+  const head = (
+    <View style={{ paddingTop: top + BAR, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
+      {kicker ? <Text variant="tiny" faint style={{ marginBottom: 4 }}>{kicker}</Text> : null}
+      <Animated.View style={[{ transformOrigin: 'left center' } as any, bigTitle]}>
         <MaskReveal mode="rise">
           <Text variant="display">{title}</Text>
         </MaskReveal>
-        {subtitle ? <Text variant="body" muted>{subtitle}</Text> : null}
-      </View>
-      {right}
+      </Animated.View>
     </View>
   );
+
+  const bar = (
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: top + BAR }}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.tabBar, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }, blur, barBg]} />
+      <View style={{ position: 'absolute', left: space.sm, right: space.sm, top, height: BAR, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <MenuButton />
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, alignItems: 'center' }, barTitle]}>
+          <Text variant="serifSm" numberOfLines={1}>{title}</Text>
+        </Animated.View>
+        <View style={{ minWidth: 48, alignItems: 'flex-end' }}>{right}</View>
+      </View>
+    </View>
+  );
+
   if (!scroll) {
-    return <View style={{ flex: 1, backgroundColor: c.bg }}>{header}<View style={[{ flex: 1 }, contentStyle]}>{children}</View></View>;
+    return <View style={{ flex: 1, backgroundColor: c.bg }}>{head}<View style={[{ flex: 1 }, contentStyle]}>{children}</View>{bar}</View>;
   }
   return (
-    <ScrollView
-      style={{ flex: 1, backgroundColor: c.bg }}
-      contentContainerStyle={[{ paddingBottom: space.xxl * 2 }, contentStyle]}
-      showsVerticalScrollIndicator={false}
-      bounces
-      alwaysBounceVertical
-      overScrollMode="always"
-    >
-      {header}
-      {children}
-    </ScrollView>
+    <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Animated.ScrollView
+        onScroll={handler}
+        scrollEventThrottle={16}
+        style={{ flex: 1 }}
+        contentContainerStyle={[{ paddingBottom: insets.bottom + 120 }, contentStyle]}
+        showsVerticalScrollIndicator={false}
+        bounces
+        alwaysBounceVertical
+        overScrollMode="always"
+      >
+        {head}
+        {children}
+      </Animated.ScrollView>
+      {bar}
+    </View>
   );
 }
 
 export function HScroll({ children, gap = space.md }: { children: React.ReactNode; gap?: number }) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces alwaysBounceHorizontal overScrollMode="always"
-      contentContainerStyle={{ paddingHorizontal: space.lg, gap }}>
+    <ScrollView
+      horizontal showsHorizontalScrollIndicator={false} bounces alwaysBounceHorizontal overScrollMode="always"
+      contentContainerStyle={{ paddingHorizontal: space.lg, gap }}
+      {...carouselLock}
+    >
       {children}
     </ScrollView>
   );

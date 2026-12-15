@@ -1,0 +1,187 @@
+import React, { useMemo } from 'react';
+import { StyleSheet, View, useWindowDimensions } from 'react-native';
+import Animated from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import { radius, space, useTheme } from '@/theme';
+import { useApp } from '@/store';
+import { useUI } from '@/store/ui';
+import { useGeo } from '@/hooks/useGeo';
+import { distanceKm } from '@/lib/format';
+import { flagEmoji } from '@/lib/flags';
+import { KIND_BY_KEY } from '@/lib/kinds';
+import { buildFacets } from '@/lib/search';
+import { HScroll, Screen } from '@/components/Screen';
+import { PlaceRow, PlaceTile } from '@/components/PlaceCard';
+import { PostCard } from '@/components/PostCard';
+import { Button, EmptyState, SectionHeader, Tap, Text } from '@/components/ui';
+import { useStagger } from '@/components/motion';
+
+const Reveal = ({ i, children }: { i: number; children: React.ReactNode }) => {
+  const s = useStagger(i);
+  return <Animated.View style={s}>{children}</Animated.View>;
+};
+
+const MONTH = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+
+export default function Feed() {
+  const { c } = useTheme();
+  const win = useWindowDimensions();
+  const places = useApp((s) => s.places);
+  const marks = useApp((s) => s.marks);
+  const saves = useApp((s) => s.saves);
+  const posts = useApp((s) => s.posts);
+  const openSave = useUI((s) => s.openSave);
+  const setIntent = useUI((s) => s.setExploreIntent);
+  const setTab = useUI((s) => s.setTab);
+  const geo = useGeo();
+
+  const all = useMemo(() => Object.values(places), [places]);
+  const wishlist = useMemo(
+    () => all.filter((p) => marks[p.id]?.wishlist).sort((a, b) => (marks[b.id]?.updatedAt ?? 0) - (marks[a.id]?.updatedAt ?? 0)),
+    [all, marks],
+  );
+  const facets = useMemo(() => buildFacets(all), [all]);
+  const topCountries = useMemo(() => [...facets.countries].sort((a, b) => b.count - a.count).slice(0, 14), [facets]);
+  const goExplore = (intent: NonNullable<ReturnType<typeof useUI.getState>['exploreIntent']>) => {
+    setIntent(intent);
+    setTab(1);
+  };
+  const month = new Date().getMonth() + 1;
+  const goodNow = useMemo(() => all.filter((p) => p.bestMonths.includes(month) && !marks[p.id]?.visited && p.photoUrl), [all, marks, month]);
+  const waitingReels = saves.filter((s) => !s.placeId).length;
+  const near = useMemo(() => {
+    if (!geo.pos) return [];
+    return wishlist.map((p) => ({ p, d: distanceKm(geo.pos!, p) })).sort((a, b) => a.d - b.d).slice(0, 3);
+  }, [wishlist, geo.pos]);
+
+  const hero = goodNow[Math.floor((new Date().getDate() * 7) % Math.max(1, goodNow.length))];
+  let i = 0;
+  return (
+    <Screen title="Where to next?" kicker={`${MONTH[month - 1]}  ·  ${wishlist.length} SAVED`}>
+      {wishlist.length === 0 && (
+        <Reveal i={i++}>
+          <View style={{ marginHorizontal: space.lg, marginBottom: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+            <EmptyState
+              title="Nothing saved yet." body="Share a reel, pick the place, and it lives on your map instead of rotting in your saves."
+              action="Save your first place" onAction={() => openSave()}
+            />
+          </View>
+        </Reveal>
+      )}
+
+      {waitingReels > 0 && (
+        <Reveal i={i++}>
+          <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>
+            <Tap
+              onPress={() => setTab(3)}
+              style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.lg, padding: space.lg, minHeight: 72, backgroundColor: c.accent }}
+            >
+              <Text variant="display" color={c.onAccent} style={{ fontSize: 44, lineHeight: 46 }}>{waitingReels}</Text>
+              <View style={{ flex: 1 }}>
+                <Text variant="tiny" color={c.onAccent} style={{ opacity: 0.8 }}>{waitingReels === 1 ? 'REEL' : 'REELS'} WAITING</Text>
+                <Text variant="bodyStrong" color={c.onAccent}>Give {waitingReels === 1 ? 'it' : 'them'} a place so you can find {waitingReels === 1 ? 'it' : 'them'} on the map.</Text>
+              </View>
+              <Ionicons name="arrow-forward" size={20} color={c.onAccent} />
+            </Tap>
+          </View>
+        </Reveal>
+      )}
+
+      {wishlist.length > 0 && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title="Waiting for you" action="See all" onAction={() => setTab(3)} />
+            <HScroll>{wishlist.slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} />)}</HScroll>
+          </View>
+        </Reveal>
+      )}
+
+      {hero && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title={`Best in ${MONTH[month - 1].charAt(0) + MONTH[month - 1].slice(1).toLowerCase()}`} />
+            <View style={{ paddingHorizontal: space.lg }}>
+              <PlaceTile place={hero} width={win.width - space.lg * 2} height={Math.round((win.width - space.lg * 2) * 1.12)} />
+            </View>
+          </View>
+        </Reveal>
+      )}
+
+      <Reveal i={i++}>
+        <View style={{ marginBottom: space.xl }}>
+          <SectionHeader title="Near you" />
+          <View style={{ paddingHorizontal: space.lg }}>
+            {near.length > 0 ? (
+              near.map(({ p, d }) => <PlaceRow key={p.id} place={p} distanceKm={d} />)
+            ) : (
+              <Button
+                label={geo.status === 'asking' ? 'Finding you…' : geo.status === 'denied' ? 'Location is off. Allow it in Settings' : 'Show saved places near me'}
+                icon="navigate" kind="soft" onPress={() => geo.request()} full
+              />
+            )}
+          </View>
+        </View>
+      </Reveal>
+
+      {facets.countries.length > 0 && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title="By country" action="Map" onAction={() => goExplore({})} />
+            <HScroll gap={0}>
+              {topCountries.map((x) => (
+                <Tap
+                  key={x.iso} onPress={() => goExplore({ iso: [x.iso] })} accessibilityLabel={`${x.name}, ${x.count} places`}
+                  style={{ paddingRight: space.lg, marginRight: space.lg, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.border, flexDirection: 'row', alignItems: 'center', gap: 8, height: 56 }}
+                >
+                  <Text variant="title" style={{ fontSize: 30, lineHeight: 34 }}>{flagEmoji(x.iso)}</Text>
+                  <View>
+                    <Text variant="serifSm" numberOfLines={1}>{x.name}</Text>
+                    <Text variant="tiny" faint>{`${x.count} PLACES`}</Text>
+                  </View>
+                </Tap>
+              ))}
+            </HScroll>
+          </View>
+        </Reveal>
+      )}
+
+      {facets.kinds.length > 0 && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title="Find by what you love" />
+            <View style={{ paddingHorizontal: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {facets.kinds.slice(0, 8).map((k) => (
+                <Tap
+                  key={k.key} onPress={() => goExplore({ kinds: [k.key] })} accessibilityLabel={`${KIND_BY_KEY[k.key]?.label}, ${k.count} places`}
+                  style={{ height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: c.text }}
+                >
+                  <Ionicons name={KIND_BY_KEY[k.key]?.icon ?? 'location-outline'} size={16} color={c.text} />
+                  <Text variant="small" style={{ fontWeight: '600' }}>{KIND_BY_KEY[k.key]?.label ?? k.key}</Text>
+                </Tap>
+              ))}
+            </View>
+          </View>
+        </Reveal>
+      )}
+
+      {goodNow.length > 1 && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title="Also good right now" />
+            <HScroll>{goodNow.filter((p) => p.id !== hero?.id).slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} width={170} height={220} />)}</HScroll>
+          </View>
+        </Reveal>
+      )}
+
+      <Reveal i={i++}>
+        <View>
+          <SectionHeader title="From travellers" />
+          <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
+            {posts.slice(0, 12).map((p) => <PostCard key={p.id} post={p} />)}
+            {posts.length === 0 && <Text variant="body" muted>No posts yet. Open a place and share what you know.</Text>}
+          </View>
+        </View>
+      </Reveal>
+    </Screen>
+  );
+}

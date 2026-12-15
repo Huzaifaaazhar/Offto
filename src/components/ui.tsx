@@ -7,7 +7,7 @@ import Animated, {
   interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { hit, radius, space, type, useTheme } from '@/theme';
+import { fonts, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
 
@@ -20,10 +20,12 @@ export function Text({
   variant = 'body', muted, faint, color, style, ...rest
 }: TextProps & { variant?: Variant; muted?: boolean; faint?: boolean; color?: string; style?: StyleProp<TextStyle> }) {
   const { c } = useTheme();
+  const flat = (StyleSheet.flatten([type[variant], style]) ?? {}) as TextStyle;
+  const { fontWeight, ...clean } = flat;
   return (
     <RNText
       {...rest}
-      style={[type[variant], { color: color ?? (faint ? c.textFaint : muted ? c.textMuted : c.text) }, style]}
+      style={[clean, { fontFamily: resolveFontFamily(flat.fontFamily, fontWeight), color: color ?? (faint ? c.textFaint : muted ? c.textMuted : c.text) }]}
     />
   );
 }
@@ -96,7 +98,7 @@ export function Button({
   size?: 'md' | 'lg'; disabled?: boolean; style?: StyleProp<ViewStyle>; full?: boolean;
 }) {
   const { c } = useTheme();
-  const bg = kind === 'primary' ? c.accent : kind === 'danger' ? c.favoriteSoft : kind === 'soft' ? c.surfaceAlt : 'transparent';
+  const bg = kind === 'primary' ? c.accent : kind === 'danger' ? c.favoriteSoft : kind === 'soft' ? c.surface : 'transparent';
   const fg = kind === 'primary' ? c.onAccent : kind === 'danger' ? c.favorite : c.text;
   return (
     <Tap
@@ -108,6 +110,7 @@ export function Button({
           height: size === 'lg' ? hit.primary : hit.min, borderRadius: radius.pill, backgroundColor: bg,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm,
           paddingHorizontal: space.xl, opacity: disabled ? 0.45 : 1, alignSelf: full ? 'stretch' : 'auto',
+          borderWidth: kind === 'soft' ? StyleSheet.hairlineWidth : 0, borderColor: c.border,
         },
         style,
       ]}
@@ -144,7 +147,8 @@ export function Chip({
   label, active, onPress, icon, tint,
 }: { label: string; active?: boolean; onPress?: () => void; icon?: IconName; tint?: string }) {
   const { c } = useTheme();
-  const on = tint ?? c.accent;
+  const on = tint ?? c.text;
+  const fg = active ? (tint ? c.onAccent : c.bg) : c.text;
   return (
     <Tap
       onPress={onPress}
@@ -152,11 +156,12 @@ export function Chip({
       accessibilityState={{ selected: !!active }}
       style={{
         height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row',
-        alignItems: 'center', gap: 6, backgroundColor: active ? on : c.surfaceAlt,
+        alignItems: 'center', gap: 6, backgroundColor: active ? on : c.surface,
+        borderWidth: StyleSheet.hairlineWidth, borderColor: active ? on : c.border,
       }}
     >
-      {icon && <Ionicons name={icon} size={16} color={active ? c.onAccent : c.textMuted} />}
-      <Text variant="small" color={active ? c.onAccent : c.text} style={{ fontWeight: '600' }}>{label}</Text>
+      {icon && <Ionicons name={icon} size={16} color={active ? fg : c.textMuted} />}
+      <Text variant="small" color={fg} style={{ fontWeight: '600' }}>{label}</Text>
     </Tap>
   );
 }
@@ -201,18 +206,9 @@ export function Segmented<T extends string>({
 /* ---------------------------------- Layout -------------------------------- */
 
 export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  const { c, mode } = useTheme();
+  const { c } = useTheme();
   return (
-    <View
-      style={[
-        {
-          backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
-          shadowColor: c.shadow, shadowOpacity: mode === 'light' ? 0.06 : 0, shadowRadius: 14, shadowOffset: { width: 0, height: 6 },
-          elevation: mode === 'light' ? 2 : 0,
-        },
-        style,
-      ]}
-    >
+    <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }, style]}>
       {children}
     </View>
   );
@@ -221,26 +217,25 @@ export function Card({ children, style }: { children: React.ReactNode; style?: S
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: space.sm }}>
-      <Text variant="heading">{title}</Text>
+    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: space.md }}>
+      <Text variant="title">{title}</Text>
       {action && (
         <Tap onPress={onAction} style={{ minHeight: hit.min, justifyContent: 'center' }}>
-          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{action}</Text>
+          <Text variant="tiny" color={c.accent}>{`${action.toUpperCase()} →`}</Text>
         </Tap>
       )}
     </View>
   );
 }
 
-export function EmptyState({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+/** No icon in a circle. An empty place says one thing in serif and offers one way forward. */
+export function EmptyState({ title, body, action, onAction }: { icon?: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ alignItems: 'center', padding: space.xxl, gap: space.sm }}>
-      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-        <Ionicons name={icon} size={28} color={c.accent} />
-      </View>
-      <Text variant="heading" style={{ textAlign: 'center' }}>{title}</Text>
-      <Text variant="body" muted style={{ textAlign: 'center', maxWidth: 300 }}>{body}</Text>
+    <View style={{ padding: space.xl, gap: space.sm, alignItems: 'flex-start' }}>
+      <View style={{ width: 28, height: 2, backgroundColor: c.accent, marginBottom: space.xs }} />
+      <Text variant="title" style={{ fontFamily: fonts.serifItalic }}>{title}</Text>
+      <Text variant="body" muted style={{ maxWidth: 320 }}>{body}</Text>
       {action && <Button label={action} onPress={onAction} size="md" style={{ marginTop: space.md }} />}
     </View>
   );

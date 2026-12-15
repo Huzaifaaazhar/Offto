@@ -1,5 +1,8 @@
 import React, { useMemo, useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import { carouselLock } from '@/lib/chrome';
+import { SwipeBack } from '@/components/SwipeBack';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -26,6 +29,10 @@ const CAT: Record<StopCategory, { label: string; icon: React.ComponentProps<type
 };
 
 export default function TripPage() {
+  return <SwipeBack><TripBody /></SwipeBack>;
+}
+
+function TripBody() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -42,6 +49,13 @@ export default function TripPage() {
   const [dayIdx, setDayIdx] = useState(0);
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const y = useSharedValue(0);
+  const onScroll = useAnimatedScrollHandler({ onScroll: (e) => { y.value = e.contentOffset.y; } });
+  const barBg = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [50, 90], [0, 1], Extrapolation.CLAMP) }));
+  const barTitle = useAnimatedStyle(() => ({
+    opacity: interpolate(y.value, [70, 100], [0, 1], Extrapolation.CLAMP),
+    transform: [{ translateY: interpolate(y.value, [70, 100], [8, 0], Extrapolation.CLAMP) }],
+  }));
 
   const wishlist = useMemo(
     () => Object.values(places).filter((p) => marks[p.id]?.wishlist),
@@ -75,10 +89,8 @@ export default function TripPage() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <ScrollView showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always" contentContainerStyle={{ paddingBottom: 150 }}>
-        <View style={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.sm }}>
-          <IconButton name="chevron-back" label="Back" onPress={() => router.back()} tone="filled" />
-        </View>
+      <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always" contentContainerStyle={{ paddingBottom: 150 }}>
+        <View style={{ paddingTop: insets.top + 56 }} />
         <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: 2 }}>
           <MaskReveal mode="rise"><Text variant="display" numberOfLines={2}>{trip.title}</Text></MaskReveal>
           <Text variant="body" muted>{fmtDay(trip.days[0].date)} → {fmtDay(trip.days[trip.days.length - 1].date)} · {trip.days.length} days</Text>
@@ -122,7 +134,7 @@ export default function TripPage() {
         </View>
 
         {/* Days */}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: space.lg, gap: space.sm }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces {...carouselLock} contentContainerStyle={{ paddingHorizontal: space.lg, paddingVertical: space.lg, gap: space.sm }}>
           {trip.days.map((d, i) => (
             <Chip key={d.id} label={`Day ${i + 1}`} active={i === dayIdx} onPress={() => setDayIdx(i)} />
           ))}
@@ -185,7 +197,7 @@ export default function TripPage() {
         {wishlist.length > 0 && (
           <View style={{ marginTop: space.xl, gap: space.sm }}>
             <Text variant="heading" style={{ paddingHorizontal: space.lg }}>Add from your wishlist</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm }}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces {...carouselLock} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.sm }}>
               {wishlist.filter((p) => !inTrip.has(p.id)).map((p) => (
                 <Chip key={p.id} label={p.name} icon="add" onPress={() => quickAdd(p.id)} />
               ))}
@@ -215,7 +227,17 @@ export default function TripPage() {
             <Button label="Delete trip" kind="ghost" size="md" onPress={() => setConfirmDelete(true)} full />
           )}
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
+
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: insets.top + 56 }}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.tabBar, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }, Platform.OS === 'web' ? ({ backdropFilter: 'blur(18px)' } as any) : null, barBg]} />
+        <View style={{ position: 'absolute', left: space.sm, right: space.sm, top: insets.top + 4, height: 48, flexDirection: 'row', alignItems: 'center' }}>
+          <IconButton name="chevron-back" label="Back" onPress={() => router.back()} />
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, alignItems: 'center' }, barTitle]}>
+            <Text variant="serifSm" numberOfLines={1}>{trip.title}</Text>
+          </Animated.View>
+        </View>
+      </View>
 
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, flexDirection: 'row', gap: space.sm, padding: space.lg, paddingBottom: insets.bottom + space.md, backgroundColor: c.tabBar, borderTopWidth: 0.5, borderTopColor: c.border }}>
         <Button label="Expense" kind="soft" icon="receipt-outline" onPress={() => setExpenseOpen(true)} style={{ flex: 1 }} />
