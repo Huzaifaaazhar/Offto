@@ -64,8 +64,9 @@ async function nominatim(q, cc) {
     if (wait > 0) await sleep(wait);
     lastNominatim = Date.now();
     const url = `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}${cc ? `&countrycodes=${cc}` : ''}&format=jsonv2&addressdetails=1&extratags=1&limit=5&accept-language=en`;
-    const { body } = curl(url);
-    try { return body ? JSON.parse(body) : []; } catch { return []; }
+    const { code, body } = curl(url);
+    if (code !== 200) return undefined; // rate limited / network: do not cache, retried on the next run
+    try { return body ? JSON.parse(body) : []; } catch { return undefined; }
   });
 }
 
