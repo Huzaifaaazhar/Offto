@@ -34,6 +34,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/playerbox-3.jpg'),
     require('../../assets/places/playerbox-1.jpg'),
   ],
+  'jp-ninenzaka-and-sannenzaka-higashiyama-kyoto': [
+    require('../../assets/places/ninenzaka-2.jpg'),
+    require('../../assets/places/ninenzaka-1.jpg'),
+    require('../../assets/places/ninenzaka-3.jpg'),
+    require('../../assets/places/ninenzaka-4.jpg'),
+  ],
   'gb-eng-58th-street-country-club-london': [
     require('../../assets/places/58th-street-1.jpg'),
   ],
