@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useEffect, useLayoutEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { motion, radius, space, useTheme } from '@/theme';
 import { IconButton, Text } from './ui';
-import { Scrim, ease, rubberBand } from './motion';
+import { Scrim, ease, easeExit, rubberBand } from './motion';
 
 const FooterCtx = createContext<(n: React.ReactNode) => void>(() => {});
 
@@ -44,7 +44,7 @@ export function RubberSheet({
       drag.value = 0;
       p.value = withTiming(1, { duration: motion.slow, easing: ease });
     } else if (mounted) {
-      p.value = withTiming(0, { duration: motion.base, easing: ease }, (done) => {
+      p.value = withTiming(0, { duration: Math.round(motion.slow * motion.exit), easing: easeExit }, (done) => {
         if (done) { scheduleOnRN(setMounted, false); if (onClosed) scheduleOnRN(onClosed); }
       });
     }
@@ -52,6 +52,7 @@ export function RubberSheet({
 
   const pan = usePanGesture({
     activeOffsetY: [-8, 8],
+    onBegin: () => { 'worklet'; cancelAnimation(drag); },
     onUpdate: (e) => {
       'worklet';
       drag.value = e.translationY < 0 ? -rubberBand(-e.translationY, 200, 0.5) : e.translationY;

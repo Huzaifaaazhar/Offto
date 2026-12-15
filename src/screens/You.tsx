@@ -7,6 +7,7 @@ import { useUI } from '@/store/ui';
 import { Screen } from '@/components/Screen';
 import { PlaceRow } from '@/components/PlaceCard';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
+import { PopNumber, Stagger } from '@/components/motion';
 import { timeAgo } from '@/lib/format';
 
 type Tab = 'wishlist' | 'visited' | 'reels';
@@ -32,12 +33,14 @@ export default function You() {
       <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
         <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
           {[
+            // Von Restorff: of the three numbers only the one that is the point of the passport (places you have
+            // actually been) is coloured, so the eye lands on it first; the other two are plain ink.
             { n: visited.length, l: 'VISITED', col: c.visited },
             { n: countries, l: 'COUNTRIES', col: c.text },
-            { n: wishlist.length, l: 'WISHLIST', col: c.accent },
+            { n: wishlist.length, l: 'WISHLIST', col: c.text },
           ].map((s, i) => (
             <View key={s.l} style={{ flex: 1, paddingVertical: space.lg, alignItems: 'center', borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderLeftColor: c.border }}>
-              <Text variant="display" color={s.col} style={{ fontSize: 54, lineHeight: 56 }}>{s.n}</Text>
+              <PopNumber value={s.n}><Text variant="display" color={s.col} style={{ fontSize: 54, lineHeight: 56 }}>{s.n}</Text></PopNumber>
               <Text variant="tiny" faint>{s.l}</Text>
             </View>
           ))}
@@ -54,7 +57,7 @@ export default function You() {
 
         {tab !== 'reels' && (
           <View style={{ gap: space.sm }}>
-            {(tab === 'wishlist' ? wishlist : visited).map((p) => <PlaceRow key={p.id} place={p} />)}
+            {(tab === 'wishlist' ? wishlist : visited).map((p, i) => <Stagger key={`${tab}-${p.id}`} i={i}><PlaceRow place={p} /></Stagger>)}
             {(tab === 'wishlist' ? wishlist : visited).length === 0 && (
               <Card>
                 <EmptyState

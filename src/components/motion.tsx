@@ -14,7 +14,22 @@ type IconName = React.ComponentProps<typeof Ionicons>['name'];
 export const blurStyle = (px: number): any =>
   Platform.OS === 'web' ? { filter: `blur(${px}px)` } : Platform.OS === 'android' ? { filter: [{ blur: px }] } : {};
 
+/** Arriving: starts fast, slows into place (slow in, slow out: the slow-out half). */
 export const ease = Easing.bezier(0.2, 0.8, 0.2, 1);
+/** Leaving: starts slow, speeds up and is gone. Exits use this at 70% of the enter time. */
+export const easeExit = Easing.bezier(0.4, 0, 1, 1);
+/** Travelling from A to B: eases out of A and into B, so both ends are slow (slow in, slow out). */
+export const easeMove = Easing.bezier(0.65, 0, 0.35, 1);
+
+/**
+ * Springs by how heavy the thing is. `settle` is for big surfaces and never overshoots;
+ * `follow` overshoots once and settles (follow through); `bouncy` is for small, light objects (exaggeration).
+ */
+export const springs = {
+  settle: { damping: 24, stiffness: 240 },
+  follow: { damping: 12, stiffness: 260, mass: 0.8 },
+  bouncy: { damping: 7, stiffness: 320, mass: 0.7 },
+} as const;
 
 /* -------------------------------------------------------------------------- */
 /* Crossfade icons with a blur                                                */
@@ -98,12 +113,31 @@ export function PulseRing({
   );
 }
 
-/** Scale bump for the element itself, in step with the ring. */
+/**
+ * Squash and stretch for the element itself, in step with the ring. The press already squashed it (anticipation);
+ * on success it stretches tall, lands squashed wide, then springs back past rest and settles (follow through).
+ * `k` exaggerates it (a favourite heart is bigger than a wishlist bar); `wobble` adds a tilt in degrees.
+ * Volume is kept: wider means shorter, so it feels like a soft object, not a resizing rectangle.
+ */
 export function useBump() {
-  const s = useSharedValue(1);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
-  const bump = () => {
-    s.value = withSequence(withTiming(1.14, { duration: 110 }), withSpring(1, { damping: 9, stiffness: 220 }));
+  const sx = useSharedValue(1);
+  const sy = useSharedValue(1);
+  const rot = useSharedValue(0);
+  const style = useAnimatedStyle(() => ({
+    transform: [{ rotate: `${rot.value}deg` }, { scaleX: sx.value }, { scaleY: sy.value }],
+  }));
+  const bump = (k = 1, wobble = 0) => {
+    sx.value = withSequence(
+      withTiming(1 - 0.08 * k, { duration: 80, easing: Easing.out(Easing.quad) }),
+      withTiming(1 + 0.1 * k, { duration: 90, easing: Easing.inOut(Easing.quad) }),
+      withSpring(1, springs.bouncy),
+    );
+    sy.value = withSequence(
+      withTiming(1 + 0.16 * k, { duration: 80, easing: Easing.out(Easing.quad) }),
+      withTiming(1 - 0.1 * k, { duration: 90, easing: Easing.inOut(Easing.quad) }),
+      withSpring(1, springs.bouncy),
+    );
+    if (wobble) rot.value = withSequence(withTiming(wobble, { duration: 90 }), withSpring(0, springs.bouncy));
   };
   return { style, bump };
 }
@@ -176,7 +210,7 @@ export function Scrim({
   progress: SharedValue<number>; color: string; onPress?: () => void;
   hole?: { x: number; y: number; width: number; height: number; radius?: number };
 }) {
-  const style = useAnimatedStyle(() => ({ opacity: progress.value }));
+  const style = useAnimatedStyle(() => ({ opacity: Math.max(0, Math.min(1, progress.value)) }));
   if (hole) {
     const { x, y, width, height, radius = 28 } = hole;
     const cx = x + width / 2, cy = y + height / 2, r = Math.max(width, height) / 2 + 6;
@@ -214,11 +248,33 @@ export function rubberBand(offset: number, dimension = 300, c = 0.55) {
   return (1 - 1 / ((offset * c) / dimension + 1)) * dimension;
 }
 
-/** Staggered entrance: item i appears i * step ms after mount. */
+/**
+ * Staggering: items arrive one after another, not all at once, so the eye is led down the list.
+ * The step is short (35-45ms) and capped at 8 items, so the last row is never more than ~320ms late.
+ */
 export function useStagger(i: number, step = 40) {
   const p = useSharedValue(0);
   useEffect(() => {
     p.value = withDelay(Math.min(i, 8) * step, withTiming(1, { duration: motion.base, easing: ease }));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  return useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: (1 - p.value) * 10 }] }));
+  return useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: (1 - p.value) * 14 }] }));
+}
+
+export function Stagger({ i, step, children, style }: { i: number; step?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const s = useStagger(i, step);
+  return <Animated.View style={[style, s]}>{children}</Animated.View>;
+}
+
+/**
+ * A number that pops (squash and stretch) when it changes, so you notice the thing you just did
+ * land on the screen where it is counted. It skips the first render.
+ */
+export function PopNumber({ value, children }: { value: number; children: React.ReactNode }) {
+  const { style, bump } = useBump();
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    bump(1.4);
+  }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  return <Animated.View style={style}>{children}</Animated.View>;
 }

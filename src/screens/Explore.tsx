@@ -18,7 +18,7 @@ import { Chip, EmptyState, Skeleton, Tap, Text } from '@/components/ui';
 import { MenuButton } from '@/shell/MenuButton';
 import { pillHidden } from '@/lib/chrome';
 import { useKeyboardHeight } from '@/hooks/useKeyboard';
-import { CrossfadeIcon, ease } from '@/components/motion';
+import { CrossfadeIcon, Stagger, ease } from '@/components/motion';
 import type { Place } from '@/data/types';
 
 type Mode = 'all' | 'wishlist' | 'visited';
@@ -178,7 +178,7 @@ export default function Explore() {
           <FlatList
             data={shownLocal}
             keyExtractor={(p) => p.id}
-            renderItem={({ item }) => <PlaceRow place={item} />}
+            renderItem={({ item, index }) => <Stagger i={index < 8 ? index : 0}><PlaceRow place={item} /></Stagger>}
             contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 260, gap: space.sm }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"

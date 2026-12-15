@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeOverride, dark, radius, space, useTheme } from '@/theme';
@@ -143,7 +143,9 @@ export function PushedApp({ children }: { children: React.ReactNode }) {
     const p = drawerP.value;
     return {
       borderRadius: interpolate(p, [0, 1], [0, 34]),
-      transform: [{ translateX: p * W }, { scale: interpolate(p, [0, 1], [1, 0.9]) }],
+      // Solid drawing: a little perspective and a turn away from the viewer, so the app reads as a card with
+      // thickness sitting on a table, lit from one side (its shadow always falls to the left, like every other surface).
+      transform: [{ perspective: 1200 }, { translateX: p * W }, { rotateY: `${interpolate(p, [0, 1], [0, -7])}deg` }, { scale: interpolate(p, [0, 1], [1, 0.9]) }],
     };
   });
   const dim = useAnimatedStyle(() => ({ opacity: interpolate(drawerP.value, [0, 1], [0, 0.35]) }));
@@ -152,6 +154,7 @@ export function PushedApp({ children }: { children: React.ReactNode }) {
   const pan = usePanGesture({
     activeOffsetX: [-10, 10],
     failOffsetY: [-20, 20],
+    onBegin: () => { 'worklet'; cancelAnimation(drawerP); },
     onUpdate: (e) => {
       'worklet';
       drawerP.value = Math.max(0, Math.min(1, 1 + e.translationX / W));

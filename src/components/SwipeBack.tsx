@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
-import Animated, { interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, interpolate, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useTheme } from '@/theme';
@@ -25,7 +25,7 @@ export function SwipeBack({ children }: { children: React.ReactNode }) {
     activeOffsetX: 14,
     failOffsetX: -14,
     failOffsetY: [-16, 16],
-    onBegin: () => { 'worklet'; ignore.value = hLock.value; },
+    onBegin: () => { 'worklet'; ignore.value = hLock.value; cancelAnimation(x); },
     onUpdate: (e) => {
       'worklet';
       if (ignore.value) return;

@@ -4,7 +4,7 @@ import {
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Animated, {
-  interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
+  Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { fonts, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
@@ -60,7 +60,7 @@ const OUTER_KEYS = new Set([
 ]);
 
 export function Tap({
-  children, style, onPress, haptic = true, scaleTo = 0.96, minSize = true, ...rest
+  children, style, onPress, haptic = true, scaleTo = 0.94, minSize = true, ...rest
 }: Omit<PressableProps, 'style' | 'children'> & {
   children: React.ReactNode; style?: StyleProp<ViewStyle>; haptic?: boolean; scaleTo?: number; minSize?: boolean;
 }) {
@@ -79,8 +79,10 @@ export function Tap({
     <Pressable
       {...rest}
       style={outer}
-      onPressIn={() => { s.value = withTiming(scaleTo, { duration: 80 }); }}
-      onPressOut={() => { s.value = withSpring(1, { damping: 14, stiffness: 260 }); }}
+      // Anticipation: the press winds the control back a little (fast, no overshoot)...
+      onPressIn={() => { s.value = withTiming(scaleTo, { duration: 80, easing: Easing.out(Easing.quad) }); }}
+      // ...and releasing springs it past rest and back (follow through). A new press re-targets from wherever it is.
+      onPressOut={() => { s.value = withSpring(1, { damping: 9, stiffness: 300, mass: 0.8 }); }}
       onPress={(e) => { if (haptic) tick(); onPress?.(e); }}
       hitSlop={minSize ? 8 : 0}
     >

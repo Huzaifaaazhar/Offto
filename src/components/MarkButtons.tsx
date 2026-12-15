@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef } from 'react';
 import { View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { hit, radius, space, useTheme } from '@/theme';
@@ -13,6 +13,25 @@ import { CrossfadeIcon, PulseRing, useBump, usePulse } from './motion';
 type Kind = 'wishlist' | 'visited' | 'favorite';
 
 /**
+ * The tail of a successful mark. Origin awareness: wishlist and favourite fly from the exact button you pressed
+ * to the tab that now holds them. Peak-end: marking a place visited throws the passport stamp.
+ * Both run after the state is already saved, ignore touches, and never delay the next tap.
+ */
+function celebrate(
+  kind: Kind, ref: React.RefObject<any>,
+  ui: { flyFrom: (r: { x: number; y: number; width: number; height: number }, color: string, icon?: 'bookmark' | 'heart' | 'checkmark-circle', toTab?: number) => void; showStamp: (v: { name: string; iso?: string; date: string }) => void },
+  c: ReturnType<typeof useTheme>['c'], place: { name: string; iso?: string },
+) {
+  if (kind === 'visited') {
+    ui.showStamp({ name: place.name, iso: place.iso, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() });
+    return;
+  }
+  ref.current?.measureInWindow((x: number, y: number, width: number, height: number) => {
+    if (width) ui.flyFrom({ x, y, width, height }, kind === 'favorite' ? c.favorite : c.accent, kind === 'favorite' ? 'heart' : 'bookmark', 3);
+  });
+}
+
+/**
  * One tap, instant response. The icon crossfades with a blur, the button bumps once and a ring
  * pulses out of it to confirm success. State is already saved by the time the ring appears.
  */
@@ -25,6 +44,10 @@ export function MarkButton({
   const toast = useUI((s) => s.showToast);
   const { tick, fire } = usePulse();
   const { style, bump } = useBump();
+  const ref = useRef<any>(null);
+  const flyFrom = useUI((s) => s.flyFrom);
+  const showStamp = useUI((s) => s.showStamp);
+  const place = useApp((s) => s.places[placeId]);
   const on = mark[kind];
 
   const cfg = {
@@ -35,13 +58,16 @@ export function MarkButton({
 
   const press = () => {
     const next = toggle(placeId);
-    if (next) { fire(); bump(); success(); }
+    if (next) {
+      fire(); bump(kind === 'favorite' ? 1.5 : 1, kind === 'favorite' ? 10 : 0); success();
+      celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso });
+    }
     toast(`${next ? cfg.msg[0] : cfg.msg[1]}${name ? ` · ${name}` : ''}`);
   };
 
   const size = compact ? hit.min : hit.primary;
   return (
-    <Animated.View style={style}>
+    <Animated.View ref={ref} collapsable={false} style={style}>
       <Tap
         onPress={press}
         accessibilityRole="button"
@@ -67,7 +93,11 @@ export function MarkButton({
 
 const GOLD = '#F5A524';
 
-function useToggleKind(placeId: string, kind: Kind, name?: string) {
+function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, name?: string) {
+  const { c } = useTheme();
+  const flyFrom = useUI((s) => s.flyFrom);
+  const showStamp = useUI((s) => s.showStamp);
+  const place = useApp((s) => s.places[placeId]);
   const mark = useApp((s) => s.marks[placeId]) ?? EMPTY_MARK;
   const toggle = useApp((s) => (kind === 'wishlist' ? s.toggleWishlist : kind === 'visited' ? s.toggleVisited : s.toggleFavorite));
   const toast = useUI((s) => s.showToast);
@@ -80,7 +110,11 @@ function useToggleKind(placeId: string, kind: Kind, name?: string) {
   }[kind];
   const press = () => {
     const next = toggle(placeId);
-    if (next) { fire(); bump(); success(); }
+    if (next) {
+      // Exaggeration: the heart is the smallest target, so it gets the biggest, tilted bump.
+      fire(); bump(kind === 'favorite' ? 1.6 : kind === 'visited' ? 1.2 : 1, kind === 'favorite' ? 12 : 0); success();
+      celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso });
+    }
     toast(`${next ? msg[0] : msg[1]}${name ? ` · ${name}` : ''}`);
   };
   return { mark, on: mark[kind], press, tick, style };
@@ -95,9 +129,13 @@ function useToggleKind(placeId: string, kind: Kind, name?: string) {
  */
 export function PlaceActions({ placeId, name }: { placeId: string; name?: string }) {
   const { c } = useTheme();
-  const wish = useToggleKind(placeId, 'wishlist', name);
-  const seen = useToggleKind(placeId, 'visited', name);
-  const fav = useToggleKind(placeId, 'favorite', name);
+  // Each button keeps its own ref so a flight or stamp can start from the exact element that was pressed.
+  const wishRef = useRef<any>(null);
+  const seenRef = useRef<any>(null);
+  const favRef = useRef<any>(null);
+  const wish = useToggleKind(placeId, 'wishlist', wishRef, name);
+  const seen = useToggleKind(placeId, 'visited', seenRef, name);
+  const fav = useToggleKind(placeId, 'favorite', favRef, name);
   const posts = useApp((s) => s.posts);
   const openRate = useUI((s) => s.openRate);
   const avg = ratingOf(placeId, posts);
@@ -109,7 +147,7 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
 
   return (
     <View style={{ gap: space.sm }}>
-      <Animated.View style={wish.style}>
+      <Animated.View ref={wishRef} collapsable={false} style={wish.style}>
         <Tap
           onPress={wish.press}
           accessibilityRole="button"
@@ -130,7 +168,7 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
         </Tap>
       </Animated.View>
 
-      <Animated.View style={seen.style}>
+      <Animated.View ref={seenRef} collapsable={false} style={seen.style}>
         <Tap
           onPress={seen.press}
           accessibilityRole="button"
@@ -182,7 +220,7 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
           )}
         </Tap>
 
-        <Animated.View style={[{ flex: 1 }, fav.style]}>
+        <Animated.View ref={favRef} collapsable={false} style={[{ flex: 1 }, fav.style]}>
           <Tap
             onPress={fav.press} accessibilityRole="button" accessibilityState={{ selected: fav.on }}
             accessibilityLabel={fav.on ? 'Favorite, tap to remove' : 'Add to favorites'}

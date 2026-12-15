@@ -91,7 +91,32 @@ export const hit = { min: 48, primary: 56 } as const;
  * Doherty threshold: every animation finishes well inside 400ms so the UI always
  * feels like it responds as fast as the user thinks.
  */
-export const motion = { fast: 140, base: 220, slow: 320 } as const;
+export const motion = {
+  /** Press feedback: the wind-up before a tap lands. */
+  tap: 80,
+  /** Small things: icons, chips, toggles. */
+  fast: 140,
+  /** Default: sheets, menus, lists. */
+  base: 220,
+  /** Big surfaces: expanding panels, pages. */
+  slow: 320,
+  /** The longest anything the user is waiting on may take. */
+  page: 380,
+  /** Leaving is faster than arriving: exits run at this share of the enter time. */
+  exit: 0.7,
+} as const;
+
+/**
+ * Solid drawing: one light source (top, slightly left) for the whole app, so every surface
+ * casts its shadow the same way and the layers read as real depth. Higher level = closer to the viewer.
+ */
+export const elevation = (level: 1 | 2 | 3 | 4, dark = false) => ({
+  shadowColor: '#000',
+  shadowOpacity: (dark ? 0.55 : 0.12) + level * (dark ? 0.04 : 0.03),
+  shadowRadius: 4 + level * 6,
+  shadowOffset: { width: 0, height: 1 + level * 3 },
+  elevation: level * 3,
+});
 
 /** Font families. Loaded once in the root layout; the names match the useFonts keys. */
 export const fonts = {

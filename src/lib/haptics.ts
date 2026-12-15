@@ -12,3 +12,8 @@ export const tick = () => {
 export const success = () => {
   if (on) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
 };
+
+/** A heavy single thud, for the moment something lands with weight (the Visited stamp). */
+export const thud = () => {
+  if (on) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+};

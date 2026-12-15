@@ -28,6 +28,12 @@ interface UIState {
   searchFocus: number;
   focusSearch: () => void;
   toast: { id: number; text: string } | null;
+  /** A dot that flies from the button you pressed to the tab where the thing now lives. */
+  flight: { id: number; from: Rect; color: string; icon: 'bookmark' | 'heart' | 'checkmark-circle'; toTab: number } | null;
+  flyFrom: (from: Rect, color: string, icon?: 'bookmark' | 'heart' | 'checkmark-circle', toTab?: number) => void;
+  /** The "Visited" stamp that slams onto the screen, the peak of marking a place visited. */
+  stamp: { id: number; name: string; iso?: string; date: string } | null;
+  showStamp: (v: { name: string; iso?: string; date: string }) => void;
   /** Set by feed chips; the Explore tab applies it once and clears it. */
   exploreIntent: { iso?: string[]; region?: string; kinds?: string[]; query?: string } | null;
   setExploreIntent: (v: UIState['exploreIntent']) => void;
@@ -65,6 +71,10 @@ export const useUI = create<UIState>((set) => ({
   searchFocus: 0,
   focusSearch: () => set((s) => ({ tab: 1, searchFocus: s.searchFocus + 1 })),
   toast: null,
+  flight: null,
+  flyFrom: (from, color, icon = 'bookmark', toTab = 3) => set({ flight: { id: Date.now(), from, color, icon, toTab } }),
+  stamp: null,
+  showStamp: (v) => set({ stamp: { id: Date.now(), ...v } }),
   exploreIntent: null,
   setExploreIntent: (exploreIntent) => set({ exploreIntent }),
   openSave: (origin, seed) =>

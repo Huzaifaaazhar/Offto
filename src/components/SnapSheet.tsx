@@ -1,6 +1,6 @@
 import React, { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { radius, space, useTheme } from '@/theme';
@@ -25,6 +25,8 @@ export function SnapSheet({
 
   const pan = usePanGesture({
     activeOffsetY: [-6, 6],
+    // Interruptible: a touch freezes a sheet that is still settling, and the drag continues from where it is.
+    onBegin: () => { 'worklet'; cancelAnimation(y); },
     onActivate: () => { 'worklet'; start.value = y.value; },
     onUpdate: (e) => {
       'worklet';

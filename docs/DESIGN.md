@@ -16,6 +16,35 @@ the drawer (menu button, top left). Every colour is a token in `src/theme/index.
 | **Hick's law** | Few choices per screen: 4 tabs plus `+`, 3 map filters, 3 segments per list, 4 post types, 4 stop types, 4 time presets. Optional fields (caption, notes, budget) are collapsed or last. | `Segmented`, `screens/Explore.tsx`, `Sheets.tsx` |
 | **Doherty threshold (<400ms)** | All state is local-first and updates synchronously, so taps respond instantly. Animations are 140–320ms. Local search results show immediately while Google results stream in behind a skeleton. | `motion` in `theme`, `store/index.ts`, `Skeleton` in `ui.tsx`, `SaveSheet.tsx` |
 
+## Motion language
+
+The second round of principles. They are one system, not nineteen effects: each rule below is applied by a shared helper in
+`components/motion.tsx`, so a new screen gets them by using the helper instead of writing its own animation.
+
+| Principle | What it means in Offto | Where |
+|---|---|---|
+| **Timing** | Duration follows the size of the thing: press 80ms, icons and chips 140ms, sheets and menus 220ms, big surfaces 320ms, never past 380ms. Leaving takes 70% of the time arriving does. | `motion` in `theme/index.tsx` |
+| **Slow in, slow out** | Three curves. `ease` (decelerate) for things arriving, `easeExit` (accelerate) for things leaving, `easeMove` (slow at both ends) for anything travelling from A to B, such as the flight to the tab. Nothing moves at constant speed. | `ease`, `easeExit`, `easeMove` in `motion.tsx` |
+| **Anticipation** | A control winds back before it acts. Every `Tap` squeezes to 94% on press-down. The `+` dips below its resting size for 70ms before it springs open into the menu. | `Tap` in `ui.tsx`; menu open in `PillBar.tsx` (`menuP` goes to -0.1 first) |
+| **Follow through** | Things overshoot and settle instead of stopping dead. Tap release springs past 1.0, the menu opens past its full size, the toast rises past its resting place, the stamp bounces after landing. Springs are chosen by weight: `settle` (big, no overshoot), `follow`, `bouncy` (small and light). | `springs` in `motion.tsx`; `Tap`, `PillBar`, `Toast`, `Flight` |
+| **Squash and stretch** | Success bumps stretch the element tall, land it squashed wide, then spring back, keeping its volume. The pill's capsule gets longer and thinner while it travels between tabs and rests at its normal shape. Counts pop when they change. | `useBump`, `PopNumber` in `motion.tsx`; `capsule` in `PillBar.tsx`; `screens/You.tsx` |
+| **Exaggeration** | The smaller or more emotional the target, the bigger the response. A favourite heart bumps 1.6x with a 12 degree tilt, a wishlist bar bumps 1x, the visited stamp starts at 2.6x its size. | `bump(k, wobble)` in `MarkButtons.tsx`; `StampHost` in `Flight.tsx` |
+| **Arcs** | Nothing moves in a straight line. The `+` menu rows rise out of the `+` on a curve (y runs ahead, x lags squared). The flight to the tab is a straight line plus a hump of up to 160pt. | `MenuRow` in `PillBar.tsx`; `FlightHost` in `Flight.tsx` |
+| **Secondary action** | A smaller movement goes with the main one. The `+` glyph turns a quarter as the menu opens; a shock ring spreads from the stamp as it lands; when a saved place lands in a tab, that tab icon hops and the counts on the passport pop. | `glyphBox` in `PillBar.tsx`; `StampHost`; `bumpTab` in `lib/chrome.ts`; `Slot` in `PillBar.tsx` |
+| **Staggering** | Lists arrive one row after another, 40ms apart, capped at 8 so the last row is never more than about 320ms late. Rows beyond the first screen skip the delay so scrolling never waits. | `useStagger`, `Stagger` in `motion.tsx`; Explore, Trips, You, Feed, the menu rows |
+| **Origin awareness** | Things start from and return to where they came from. Cards expand into previews and collapse back, the `+` grows into its menu, the flight leaves the exact button you pressed and arrives at the tab that now holds the place, the drawer opens from the menu button. | `ExpandPanel`, `FlightHost`, `useExpandFrom` |
+| **Interruptible motion** | Any animation can be grabbed or reversed mid-flight and carries on from where it is. Every spring and timing re-targets from its current value (never restarts), and every drag begins with `cancelAnimation`. Tap the `+` while it is still opening and it turns round. | `onBegin` in `SnapSheet`, `RubberSheet`, `ExpandPanel`, `SwipeBack`, `Drawer`; the `menuOpen` effect |
+| **Rubber banding** | Unchanged: sheets, the pager, the hero and the previews resist past their edge and spring back. | `rubberBand()` in `motion.tsx` |
+| **Solid drawing** | Depth is drawn with one rule. Things that float above the page (the pill, the toast) take their shadow from `elevation()`, which always falls straight down and grows with height; full-screen pages (swipe back, the drawer) cast sideways onto what is behind them. The pushed-aside app also turns away in perspective like a card with thickness. Cards in lists stay flat on purpose. | `elevation` in `theme/index.tsx` (used by the pill and the toast); `PushedApp` in `Drawer.tsx` |
+| **Von Restorff** | One loud thing per screen. The `+` is the only vermilion element on the tab screens (the active-tab capsule is a quiet white tint). On the passport only the Visited count is coloured. Each place page has one accent, taken from its own photo. | `capsule` in `PillBar.tsx`; `screens/You.tsx`; `lib/placeTheme.ts` |
+| **Peak-end rule** | The peak of the app is marking a place visited: a passport stamp slams onto the screen with a heavy haptic. The end of a save is the dot flying into your passport and the tab hopping. Both play after the state is saved, ignore touches and never delay the next tap. | `StampHost`, `FlightHost` in `Flight.tsx`; `celebrate()` in `MarkButtons.tsx` |
+
+Doherty threshold, Fitts's law, Hick's law and frequency of use are covered in the table above. The new motion respects them: the response to a tap
+is instant, and the celebrations are secondary, so the 400ms budget applies to the part the user waits on, not to the flourish.
+
+Honest limits: the springs, haptics and the Android blur are checked only in the web build; on a phone the feel will differ.
+Mid-flight reversal of the `+` menu is built to work, but I have not scripted a tap during the 70ms wind-up to prove it.
+
 ## Look and feel: why it should not look generated
 
 The first version used a cream background, a coral accent, system type, white cards with soft shadows and an icon

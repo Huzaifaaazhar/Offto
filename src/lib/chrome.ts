@@ -1,4 +1,4 @@
-import { makeMutable, useAnimatedScrollHandler, useSharedValue, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
+import { makeMutable, useAnimatedScrollHandler, useSharedValue, withSequence, withSpring, withTiming, type SharedValue } from 'react-native-reanimated';
 import { ease } from '@/components/motion';
 
 /**
@@ -17,6 +17,12 @@ export const pillHidden = makeMutable(0);
 export const drawerP = makeMutable(0);
 /** Continuous tab position in page units, 0..3. Drives the pill's indicator while you drag. */
 export const tabPos = makeMutable(0);
+
+/** One impulse per tab icon, 0 at rest. `bumpTab(i)` makes that icon pop: the secondary action when something lands there. */
+export const tabBump = [makeMutable(0), makeMutable(0), makeMutable(0), makeMutable(0)];
+export function bumpTab(i: number) {
+  tabBump[i].value = withSequence(withTiming(1, { duration: 90, easing: ease }), withSpring(0, { damping: 6, stiffness: 300, mass: 0.7 }));
+}
 
 /** Push the app aside to reveal the drawer, or bring it back. */
 export function setDrawer(open: boolean) {

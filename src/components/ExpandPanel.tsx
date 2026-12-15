@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
-  interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming,
+  cancelAnimation, interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { motion, radius, useTheme } from '@/theme';
 import type { Rect } from '@/store/ui';
-import { Scrim, ease, rubberBand } from './motion';
+import { Scrim, ease, easeExit, rubberBand } from './motion';
 
 /**
  * "Expand the same element so the eye never loses it."
@@ -42,7 +42,7 @@ export function ExpandPanel({
       drag.value = 0;
       p.value = withTiming(1, { duration: motion.slow, easing: ease });
     } else if (mounted) {
-      p.value = withTiming(0, { duration: motion.base, easing: ease }, (done) => {
+      p.value = withTiming(0, { duration: Math.round(motion.slow * motion.exit), easing: easeExit }, (done) => {
         if (done) { scheduleOnRN(setMounted, false); scheduleOnRN(onClosed); }
       });
     }
@@ -52,6 +52,7 @@ export function ExpandPanel({
     enabled: dragToClose,
     activeOffsetY: [-12, 12],
     failOffsetX: [-24, 24],
+    onBegin: () => { 'worklet'; cancelAnimation(drag); },
     onUpdate: (e) => {
       'worklet';
       drag.value = e.translationY < 0 ? -rubberBand(-e.translationY, 260, 0.5) : e.translationY * 0.9;

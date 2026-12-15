@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '@/theme';
+import { elevation, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { Text } from './ui';
-import { ease } from './motion';
+import { easeExit, springs } from './motion';
 
 /** Small, non-blocking confirmation that sits above the tab bar. Auto-dismisses. */
 export function ToastHost() {
@@ -14,22 +14,25 @@ export function ToastHost() {
   const toast = useUI((s) => s.toast);
   const [text, setText] = useState('');
   const p = useSharedValue(0);
+  const y = useSharedValue(0);
 
   useEffect(() => {
     if (!toast) return;
     setText(toast.text);
-    p.value = 0;
-    p.value = withTiming(1, { duration: 180, easing: ease }, () => {
-      p.value = withDelay(1500, withTiming(0, { duration: 220 }));
+    // Enters with a spring that rises past its resting place and settles (follow through); leaves faster than it came (ease-in).
+    p.value = withTiming(1, { duration: 120 }, () => {
+      p.value = withDelay(1500, withTiming(0, { duration: 150, easing: easeExit }));
     });
+    y.value = 26;
+    y.value = withSpring(0, springs.follow);
   }, [toast?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const style = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: (1 - p.value) * 14 }] }));
+  const style = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ translateY: y.value + interpolate(p.value, [0, 1], [10, 0]) }] }));
   return (
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', alignItems: 'center', paddingBottom: insets.bottom + 96 }]}>
       <Animated.View
         style={[
-          { backgroundColor: mode === 'light' ? '#16130F' : '#F4F1EC', paddingHorizontal: space.lg, minHeight: 44, borderRadius: radius.pill, justifyContent: 'center', maxWidth: '90%' },
+          { ...elevation(3, mode === 'dark'), backgroundColor: mode === 'light' ? '#16130F' : '#F4F1EC', paddingHorizontal: space.lg, minHeight: 44, borderRadius: radius.pill, justifyContent: 'center', maxWidth: '90%' },
           style,
         ]}
       >

@@ -10,6 +10,7 @@ import { fmtDay, money } from '@/lib/format';
 import { Screen } from '@/components/Screen';
 import { BudgetBar } from '@/components/BudgetBar';
 import { Button, Card, EmptyState, Tap, Text } from '@/components/ui';
+import { Stagger } from '@/components/motion';
 
 export default function Trips() {
   const { c } = useTheme();
@@ -25,11 +26,12 @@ export default function Trips() {
             <EmptyState icon="map-outline" title="No trips yet" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
           </Card>
         )}
-        {trips.map((t) => {
+        {trips.map((t, ti) => {
           const { total } = tripSpent(t);
           const stops = t.days.reduce((n, d) => n + d.stops.length, 0);
           return (
-            <Tap key={t.id} onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} scaleTo={0.985} accessibilityRole="button">
+            <Stagger key={t.id} i={ti}>
+            <Tap onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} scaleTo={0.985} accessibilityRole="button">
               <Card style={{ padding: space.lg, gap: space.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                   <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
@@ -48,6 +50,7 @@ export default function Trips() {
                 {t.budget > 0 && <BudgetBar spent={total} budget={t.budget} />}
               </Card>
             </Tap>
+            </Stagger>
           );
         })}
       </View>

@@ -1,15 +1,15 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, {
-  Extrapolation, interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withTiming, type SharedValue,
+  Easing, Extrapolation, interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { radius, space, useTheme } from '@/theme';
+import { elevation, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
-import { tabPos, pillHidden, pillShrink, setPillShrunk } from '@/lib/chrome';
+import { tabBump, tabPos, pillHidden, pillShrink, setPillShrunk } from '@/lib/chrome';
 import { tick } from '@/lib/haptics';
-import { CrossfadeIcon, Scrim, ease } from '@/components/motion';
+import { CrossfadeIcon, Scrim, easeExit } from '@/components/motion';
 import { Text } from '@/components/ui';
 import { TabIcon, type TabKind } from './TabIcon';
 
@@ -42,6 +42,11 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
   }));
   const labelColor = useAnimatedStyle(() => ({ opacity: 0.55 + 0.45 * a.value }));
   const width = useAnimatedStyle(() => ({ width: pillW.value / 4 }));
+  // Secondary action: when a saved place lands in this tab, its icon pops (squash and stretch) and hops.
+  const pop = useAnimatedStyle(() => {
+    const b = tabBump[index].value;
+    return { transform: [{ translateY: -5 * b }, { scaleX: 1 - 0.12 * b }, { scaleY: 1 + 0.3 * b }] };
+  });
   return (
     <Animated.View style={[{ alignItems: 'center', justifyContent: 'center' }, width]}>
     <Pressable
@@ -50,7 +55,7 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
       accessibilityLabel={label.charAt(0) + label.slice(1).toLowerCase()}
       style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
     >
-      <TabIcon kind={kind} a={a} off={c.onPillMuted} on="#FFFFFF" />
+      <Animated.View style={pop}><TabIcon kind={kind} a={a} off={c.onPillMuted} on="#FFFFFF" /></Animated.View>
       <Animated.View style={[{ overflow: 'hidden', alignItems: 'center' }, labelStyle]}>
         <Animated.View style={labelColor}>
           <Text variant="tiny" color="#FFFFFF" numberOfLines={1} style={{ fontSize: 9, letterSpacing: 0.8 }}>{label}</Text>
@@ -91,10 +96,16 @@ export function PillBar() {
     if (menuOpen) {
       setMenuMounted(true);
       setPillShrunk(false);
-      menuP.value = withTiming(1, { duration: 300, easing: ease });
+      // Anticipation: the "+" first winds back a touch (the value dips below 0, so the circle squeezes), then springs open
+      // past its full size and settles (follow through). Both phases re-target from wherever it is if you tap again mid-way.
+      menuP.value = withSequence(
+        withTiming(-0.1, { duration: 70, easing: Easing.out(Easing.quad) }),
+        withSpring(1, { damping: 14, stiffness: 200, mass: 0.9 }),
+      );
     } else {
-      menuP.value = withTiming(0, { duration: 220, easing: ease });
-      const t = setTimeout(() => setMenuMounted(false), 240);
+      // Leaving is quicker than arriving and accelerates (ease-in), so the menu doesn't linger.
+      menuP.value = withTiming(0, { duration: 160, easing: easeExit });
+      const t = setTimeout(() => setMenuMounted(false), 180);
       return () => clearTimeout(t);
     }
   }, [menuOpen]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -119,7 +130,14 @@ export function PillBar() {
   const capsule = useAnimatedStyle(() => {
     const slot = pillW.value / 4;
     const h = interpolate(pillShrink.value, [0, 1], [PILL_H, PILL_H_SMALL]) - 12;
-    return { width: slot - 8, height: h, borderRadius: h / 2, transform: [{ translateX: 4 + tabPos.value * slot }] };
+    // Squash and stretch: the further the capsule is from a resting tab (0 at rest, 0.5 half-way), the longer and
+    // thinner it gets, so it reads as a soft blob travelling between tabs, not a box sliding.
+    const d = Math.abs(tabPos.value - Math.round(tabPos.value));
+    const stretch = d * slot * 0.9;
+    return {
+      width: slot - 8 + stretch, height: h - d * 10, borderRadius: (h - d * 10) / 2,
+      transform: [{ translateX: 4 + tabPos.value * slot - stretch / 2 }, { translateY: d * 5 }],
+    };
   });
 
   // The "+" / menu: one element. Closed it is a circle at the pill's right; open it has grown up and left.
@@ -140,7 +158,8 @@ export function PillBar() {
   });
   const glyphBox = useAnimatedStyle(() => {
     const s = interpolate(menuP.value, [0, 1], [plusSize.value, PLUS]);
-    return { width: s, height: s };
+    // Secondary action: the glyph turns a quarter as the menu opens, so the plus visibly becomes the close mark.
+    return { width: s, height: s, transform: [{ rotate: `${interpolate(menuP.value, [0, 1], [0, 90])}deg` }] };
   });
 
   const go = (i: number) => { tick(); setMenuOpen(false); setTab(i); };
@@ -160,13 +179,13 @@ export function PillBar() {
           style={[
             {
               position: 'absolute', backgroundColor: c.pill, flexDirection: 'row', alignItems: 'center', overflow: 'hidden',
-              shadowColor: '#000', shadowOpacity: 0.28, shadowRadius: 22, shadowOffset: { width: 0, height: 10 },
+              ...elevation(4, true),
               borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)',
             },
             pillStyle, pillPos,
           ]}
         >
-          <Animated.View style={[{ position: 'absolute', left: 0, top: 6, backgroundColor: c.accent }, capsule]} />
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 6, backgroundColor: 'rgba(255,255,255,0.16)' }, capsule]} />
           {TABS.map((t, i) => (
             <Slot key={t.key} index={i} kind={t.key} label={t.label} pillW={pillW} onPress={() => go(i)} />
           ))}
@@ -207,7 +226,12 @@ function MenuRow({ i, progress, icon, label, onPress }: { i: number; progress: a
   const { c } = useTheme();
   const st = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.3 + (2 - i) * 0.08, 0.75 + (2 - i) * 0.06], [0, 1], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(progress.value, [0.3, 1], [14 + (2 - i) * 6, 0], Extrapolation.CLAMP) }],
+    // Arcs: each row rises out of the "+" corner on a curve. Its y runs ahead and its x lags (squared), so the path bows
+    // instead of being a straight line, and the lower rows (nearer the "+") travel a shorter way than the upper ones.
+    transform: [
+      { translateY: interpolate(progress.value, [0.2, 1], [16 + (2 - i) * 10, 0]) },
+      { translateX: Math.pow(Math.max(0, 1 - progress.value), 2) * (26 + (2 - i) * 10) },
+    ],
   }));
   return (
     <Animated.View style={[{ position: 'absolute', left: 0, right: 0, bottom: PLUS + (MENU.length - 1 - i) * ROW_H, height: ROW_H }, st]}>
