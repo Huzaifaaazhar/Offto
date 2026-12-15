@@ -103,10 +103,11 @@ async function findPhoto(p) {
 
 const raw = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
 const places = Array.isArray(raw) ? raw : raw.places;
+const rejects = new Set(JSON.parse(fs.readFileSync(path.join(here, 'source/photo-rejects.json'), 'utf8'))); // matches checked by eye and found wrong
 const log = [];
 let n = 0, got = 0;
 for (const p of places) {
-  if (p.photoUrl) continue;
+  if (p.photoUrl || rejects.has(p.id)) continue;
   n++;
   const f = cacheFile(p.id);
   let r;
