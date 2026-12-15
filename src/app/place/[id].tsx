@@ -6,7 +6,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '@/theme';
+import { ThemeOverride, radius, space, useTheme } from '@/theme';
+import { usePlaceTheme, withAlpha } from '@/lib/placeTheme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { EMPTY_MARK, bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
@@ -29,10 +30,28 @@ import { photoSource } from '@/data/localPhotos';
 type Filter = 'all' | 'tip' | 'timing' | 'review';
 
 export default function PlacePage() {
-  return <SwipeBack><PlaceBody /></SwipeBack>;
+  return <SwipeBack><PlaceThemed /></SwipeBack>;
 }
 
-function PlaceBody() {
+/** Tints the whole page from the place's own photo: background, cards, accent, buttons and the action pill. */
+function PlaceThemed() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const { mode, c } = useTheme();
+  const place = useApp((s) => s.places[id]);
+  const theme = usePlaceTheme(place?.id, place?.category, mode);
+  const bg = theme?.palette.bg;
+  useEffect(() => {
+    // The browser's own background shows behind the rubber band, so it follows the place too.
+    if (typeof document === 'undefined' || !bg) return;
+    document.documentElement.style.backgroundColor = bg;
+    document.body.style.backgroundColor = bg;
+    return () => { document.documentElement.style.backgroundColor = c.bg; document.body.style.backgroundColor = c.bg; };
+  }, [bg, c.bg]);
+  if (!theme) return <PlaceBody shade="#0A0806" />;
+  return <ThemeOverride palette={theme.palette} mode={mode}><PlaceBody shade={theme.shade} /></ThemeOverride>;
+}
+
+function PlaceBody({ shade }: { shade: string }) {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
@@ -98,6 +117,8 @@ function PlaceBody() {
         contentContainerStyle={{ paddingTop: heroH, paddingBottom: 150 }}
       >
         <View style={{ backgroundColor: c.bg, minHeight: win.height }}>
+        {/* A wash of the photo's accent colour under the hero, fading into the page. */}
+        <LinearGradient colors={[c.accentSoft, withAlpha(c.accentSoft, 0)]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 360 }} pointerEvents="none" />
         <View style={{ padding: space.lg, gap: space.xl }}>
           <PlaceActions placeId={id} name={place.name} />
 
@@ -207,8 +228,8 @@ function PlaceBody() {
         <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, height: heroH }, heroImg]}>
           <PlaceArt place={place} style={{ width: win.width, height: heroH }} />
         </Animated.View>
-        <LinearGradient colors={['rgba(0,0,0,0.42)', 'transparent', 'rgba(8,6,3,0.78)']} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#0A0806' }, veil]} />
+        <LinearGradient colors={['rgba(0,0,0,0.42)', 'transparent', withAlpha(shade, 0.8)]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: shade }, veil]} />
         <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl + 24, gap: 6 }, bigTitle]} pointerEvents="none">
           <Text variant="tiny" color="rgba(255,255,255,0.9)">{(place.kinds?.[0] ? (KIND_BY_KEY[place.kinds[0]]?.label ?? CATEGORY[place.category].label) : CATEGORY[place.category].label).toUpperCase()}</Text>
           <MaskReveal mode="rise" delay={160}>
