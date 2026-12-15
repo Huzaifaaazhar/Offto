@@ -1,0 +1,56 @@
+import React from 'react';
+import { View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { radius, space, useTheme } from '@/theme';
+import { useApp } from '@/store';
+import { useUI } from '@/store/ui';
+import { tripSpent } from '@/store/selectors';
+import { fmtDay, money } from '@/lib/format';
+import { Screen } from '@/components/Screen';
+import { BudgetBar } from '@/components/BudgetBar';
+import { Button, Card, EmptyState, Tap, Text } from '@/components/ui';
+
+export default function Trips() {
+  const { c } = useTheme();
+  const trips = useApp((s) => s.trips);
+  const setNewTrip = useUI((s) => s.setNewTrip);
+
+  return (
+    <Screen title="Trips" subtitle="Plan days, times and costs in one place.">
+      <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
+        <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
+        {trips.length === 0 && (
+          <Card>
+            <EmptyState icon="map-outline" title="No trips yet" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
+          </Card>
+        )}
+        {trips.map((t) => {
+          const { total } = tripSpent(t);
+          const stops = t.days.reduce((n, d) => n + d.stops.length, 0);
+          return (
+            <Tap key={t.id} onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} scaleTo={0.985} accessibilityRole="button">
+              <Card style={{ padding: space.lg, gap: space.md }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                  <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                    <Ionicons name="airplane" size={22} color={c.accent} />
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text variant="heading" numberOfLines={1}>{t.title}</Text>
+                    <Text variant="small" muted>{fmtDay(t.days[0].date)} → {fmtDay(t.days[t.days.length - 1].date)}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={20} color={c.textFaint} />
+                </View>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text variant="small" muted>{t.days.length} days · {stops} {stops === 1 ? 'stop' : 'stops'}</Text>
+                  <Text variant="small" muted>{money(total, t.currency)}{t.budget ? ` of ${money(t.budget, t.currency)}` : ''}</Text>
+                </View>
+                {t.budget > 0 && <BudgetBar spent={total} budget={t.budget} />}
+              </Card>
+            </Tap>
+          );
+        })}
+      </View>
+    </Screen>
+  );
+}

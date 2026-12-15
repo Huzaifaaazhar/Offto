@@ -1,0 +1,258 @@
+import React, { useEffect } from 'react';
+import {
+  Pressable, StyleSheet, Text as RNText, TextInput as RNTextInput, View,
+  type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
+} from 'react-native';
+import Animated, {
+  interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
+} from 'react-native-reanimated';
+import { Ionicons } from '@expo/vector-icons';
+import { hit, radius, space, type, useTheme } from '@/theme';
+import { tick } from '@/lib/haptics';
+import { CrossfadeIcon } from './motion';
+
+export type IconName = React.ComponentProps<typeof Ionicons>['name'];
+
+/* ---------------------------------- Text ---------------------------------- */
+
+type Variant = keyof typeof type;
+export function Text({
+  variant = 'body', muted, faint, color, style, ...rest
+}: TextProps & { variant?: Variant; muted?: boolean; faint?: boolean; color?: string; style?: StyleProp<TextStyle> }) {
+  const { c } = useTheme();
+  return (
+    <RNText
+      {...rest}
+      style={[type[variant], { color: color ?? (faint ? c.textFaint : muted ? c.textMuted : c.text) }, style]}
+    />
+  );
+}
+
+export function Input({ style, ...rest }: TextInputProps) {
+  const { c } = useTheme();
+  return (
+    <RNTextInput
+      placeholderTextColor={c.textFaint}
+      {...rest}
+      style={[
+        type.body,
+        {
+          minHeight: hit.min, borderRadius: radius.md, paddingHorizontal: space.lg,
+          backgroundColor: c.surfaceAlt, color: c.text,
+        },
+        style,
+      ]}
+    />
+  );
+}
+
+/* ----------------------------------- Tap ---------------------------------- */
+
+/**
+ * Every tappable thing in Offto goes through Tap: instant press feedback (scale + haptic),
+ * and a hit area of at least 48pt (Fitts's law) even when the visual is smaller.
+ */
+const OUTER_KEYS = new Set([
+  'flex', 'flexGrow', 'flexShrink', 'flexBasis', 'alignSelf', 'position', 'top', 'left', 'right', 'bottom', 'zIndex',
+  'margin', 'marginTop', 'marginBottom', 'marginLeft', 'marginRight', 'marginHorizontal', 'marginVertical',
+]);
+
+export function Tap({
+  children, style, onPress, haptic = true, scaleTo = 0.96, minSize = true, ...rest
+}: Omit<PressableProps, 'style' | 'children'> & {
+  children: React.ReactNode; style?: StyleProp<ViewStyle>; haptic?: boolean; scaleTo?: number; minSize?: boolean;
+}) {
+  const s = useSharedValue(1);
+  const a = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
+  // Layout props (flex, margin, position…) belong on the outer Pressable so the pressable itself sizes
+  // correctly inside rows and columns; everything else styles the animated surface.
+  const flat = (StyleSheet.flatten(style) ?? {}) as Record<string, any>;
+  const outer: Record<string, any> = {};
+  const inner: Record<string, any> = {};
+  for (const k of Object.keys(flat)) {
+    if (OUTER_KEYS.has(k) || (k === 'width' && typeof flat[k] === 'string')) outer[k] = flat[k];
+    else inner[k] = flat[k];
+  }
+  return (
+    <Pressable
+      {...rest}
+      style={outer}
+      onPressIn={() => { s.value = withTiming(scaleTo, { duration: 80 }); }}
+      onPressOut={() => { s.value = withSpring(1, { damping: 14, stiffness: 260 }); }}
+      onPress={(e) => { if (haptic) tick(); onPress?.(e); }}
+      hitSlop={minSize ? 8 : 0}
+    >
+      <Animated.View style={[a, inner, outer.flex !== undefined || outer.width !== undefined ? { flexGrow: 1 } : null]}>{children}</Animated.View>
+    </Pressable>
+  );
+}
+
+/* --------------------------------- Button --------------------------------- */
+
+export function Button({
+  label, onPress, icon, kind = 'primary', size = 'lg', disabled, style, full,
+}: {
+  label: string; onPress?: () => void; icon?: IconName; kind?: 'primary' | 'soft' | 'ghost' | 'danger';
+  size?: 'md' | 'lg'; disabled?: boolean; style?: StyleProp<ViewStyle>; full?: boolean;
+}) {
+  const { c } = useTheme();
+  const bg = kind === 'primary' ? c.accent : kind === 'danger' ? c.favoriteSoft : kind === 'soft' ? c.surfaceAlt : 'transparent';
+  const fg = kind === 'primary' ? c.onAccent : kind === 'danger' ? c.favorite : c.text;
+  return (
+    <Tap
+      onPress={disabled ? undefined : onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[
+        {
+          height: size === 'lg' ? hit.primary : hit.min, borderRadius: radius.pill, backgroundColor: bg,
+          flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+          paddingHorizontal: space.xl, opacity: disabled ? 0.45 : 1, alignSelf: full ? 'stretch' : 'auto',
+        },
+        style,
+      ]}
+    >
+      {icon && <Ionicons name={icon} size={20} color={fg} />}
+      <Text variant="bodyStrong" color={fg}>{label}</Text>
+    </Tap>
+  );
+}
+
+export function IconButton({
+  name, onPress, label, size = 22, tone = 'plain', style,
+}: { name: IconName; onPress?: () => void; label: string; size?: number; tone?: 'plain' | 'filled'; style?: StyleProp<ViewStyle> }) {
+  const { c } = useTheme();
+  return (
+    <Tap
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={[
+        { width: hit.min, height: hit.min, borderRadius: hit.min / 2, alignItems: 'center', justifyContent: 'center' },
+        tone === 'filled' && { backgroundColor: c.surfaceAlt },
+        style,
+      ]}
+    >
+      <CrossfadeIcon name={name} size={size} color={c.text} />
+    </Tap>
+  );
+}
+
+/* ---------------------------------- Chips --------------------------------- */
+
+export function Chip({
+  label, active, onPress, icon, tint,
+}: { label: string; active?: boolean; onPress?: () => void; icon?: IconName; tint?: string }) {
+  const { c } = useTheme();
+  const on = tint ?? c.accent;
+  return (
+    <Tap
+      onPress={onPress}
+      accessibilityRole="button"
+      accessibilityState={{ selected: !!active }}
+      style={{
+        height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row',
+        alignItems: 'center', gap: 6, backgroundColor: active ? on : c.surfaceAlt,
+      }}
+    >
+      {icon && <Ionicons name={icon} size={16} color={active ? c.onAccent : c.textMuted} />}
+      <Text variant="small" color={active ? c.onAccent : c.text} style={{ fontWeight: '600' }}>{label}</Text>
+    </Tap>
+  );
+}
+
+/** Max 3-4 options keeps choices fast to scan (Hick's law). */
+export function Segmented<T extends string>({
+  options, value, onChange,
+}: { options: { value: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }) {
+  const { c } = useTheme();
+  const [w, setW] = React.useState(0);
+  const idx = Math.max(0, options.findIndex((o) => o.value === value));
+  const x = useSharedValue(idx);
+  useEffect(() => { x.value = withSpring(idx, { damping: 20, stiffness: 260 }); }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
+  const segW = w / options.length;
+  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * segW }], width: segW }));
+  return (
+    <View
+      onLayout={(e) => setW(e.nativeEvent.layout.width - 8)}
+      style={{ flexDirection: 'row', backgroundColor: c.surfaceAlt, borderRadius: radius.pill, padding: 4 }}
+    >
+      <Animated.View
+        style={[{ position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: radius.pill, backgroundColor: c.surface }, pill]}
+      />
+      {options.map((o) => (
+        <Tap
+          key={o.value}
+          onPress={() => onChange(o.value)}
+          haptic
+          scaleTo={0.98}
+          style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
+          accessibilityRole="tab"
+          accessibilityState={{ selected: o.value === value }}
+        >
+          <Text variant="small" color={o.value === value ? c.text : c.textMuted} style={{ fontWeight: '700' }}>{o.label}</Text>
+          {o.count !== undefined && <Text variant="tiny" faint>{o.count}</Text>}
+        </Tap>
+      ))}
+    </View>
+  );
+}
+
+/* ---------------------------------- Layout -------------------------------- */
+
+export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { c, mode } = useTheme();
+  return (
+    <View
+      style={[
+        {
+          backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
+          shadowColor: c.shadow, shadowOpacity: mode === 'light' ? 0.06 : 0, shadowRadius: 14, shadowOffset: { width: 0, height: 6 },
+          elevation: mode === 'light' ? 2 : 0,
+        },
+        style,
+      ]}
+    >
+      {children}
+    </View>
+  );
+}
+
+export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: space.sm }}>
+      <Text variant="heading">{title}</Text>
+      {action && (
+        <Tap onPress={onAction} style={{ minHeight: hit.min, justifyContent: 'center' }}>
+          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{action}</Text>
+        </Tap>
+      )}
+    </View>
+  );
+}
+
+export function EmptyState({ icon, title, body, action, onAction }: { icon: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ alignItems: 'center', padding: space.xxl, gap: space.sm }}>
+      <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={28} color={c.accent} />
+      </View>
+      <Text variant="heading" style={{ textAlign: 'center' }}>{title}</Text>
+      <Text variant="body" muted style={{ textAlign: 'center', maxWidth: 300 }}>{body}</Text>
+      {action && <Button label={action} onPress={onAction} size="md" style={{ marginTop: space.md }} />}
+    </View>
+  );
+}
+
+/* ---------------------------------- Skeleton ------------------------------ */
+
+/** Shown immediately while remote data loads so the UI never feels stalled (Doherty threshold). */
+export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { c } = useTheme();
+  const p = useSharedValue(0);
+  useEffect(() => { p.value = withRepeat(withTiming(1, { duration: 900 }), -1, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  const a = useAnimatedStyle(() => ({ opacity: interpolate(p.value, [0, 1], [0.5, 1]) }));
+  return <Animated.View style={[{ backgroundColor: c.surfaceAlt, borderRadius: radius.md }, a, style]} />;
+}

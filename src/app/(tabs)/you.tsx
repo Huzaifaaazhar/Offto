@@ -1,0 +1,113 @@
+import React, { useMemo, useState } from 'react';
+import { Linking, View } from 'react-native';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { radius, space, useTheme } from '@/theme';
+import { useApp } from '@/store';
+import { useUI } from '@/store/ui';
+import { Screen } from '@/components/Screen';
+import { PlaceRow } from '@/components/PlaceCard';
+import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
+import { timeAgo } from '@/lib/format';
+
+type Tab = 'wishlist' | 'visited' | 'reels';
+const PLATFORM = { instagram: 'logo-instagram', tiktok: 'logo-tiktok', youtube: 'logo-youtube', other: 'link' } as const;
+
+export default function You() {
+  const { c } = useTheme();
+  const places = useApp((s) => s.places);
+  const marks = useApp((s) => s.marks);
+  const saves = useApp((s) => s.saves);
+  const removeSave = useApp((s) => s.removeSave);
+  const openSave = useUI((s) => s.openSave);
+  const [tab, setTab] = useState<Tab>('wishlist');
+
+  const byState = (k: 'wishlist' | 'visited') =>
+    useMemo(
+      () => Object.values(places).filter((p) => marks[p.id]?.[k]).sort((a, b) => (marks[b.id]?.updatedAt ?? 0) - (marks[a.id]?.updatedAt ?? 0)),
+      [places, marks],
+    );
+  const wishlist = byState('wishlist');
+  const visited = byState('visited');
+  const countries = new Set(visited.map((p) => p.country).filter(Boolean)).size;
+
+  return (
+    <Screen
+      title="You"
+      right={<IconButton name="settings-outline" label="Settings" tone="filled" onPress={() => router.push('/settings')} />}
+    >
+      <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          {[
+            { n: visited.length, l: 'Visited', col: c.visited },
+            { n: countries, l: 'Countries', col: c.text },
+            { n: wishlist.length, l: 'Wishlist', col: c.accent },
+          ].map((s) => (
+            <Card key={s.l} style={{ flex: 1, padding: space.lg, alignItems: 'center' }}>
+              <Text variant="display" color={s.col}>{s.n}</Text>
+              <Text variant="tiny" faint>{s.l.toUpperCase()}</Text>
+            </Card>
+          ))}
+        </View>
+
+        <Segmented
+          value={tab} onChange={setTab}
+          options={[
+            { value: 'wishlist', label: 'Wishlist', count: wishlist.length },
+            { value: 'visited', label: 'Visited', count: visited.length },
+            { value: 'reels', label: 'Reels', count: saves.length },
+          ]}
+        />
+
+        {tab !== 'reels' && (
+          <View style={{ gap: space.sm }}>
+            {(tab === 'wishlist' ? wishlist : visited).map((p) => <PlaceRow key={p.id} place={p} />)}
+            {(tab === 'wishlist' ? wishlist : visited).length === 0 && (
+              <Card>
+                <EmptyState
+                  icon={tab === 'wishlist' ? 'bookmark-outline' : 'checkmark-circle-outline'}
+                  title={tab === 'wishlist' ? 'Your wishlist is empty' : 'Nothing visited yet'}
+                  body={tab === 'wishlist' ? 'Tap the bookmark on any place, or hit + to save one from a reel.' : 'Mark places as visited and they show up here, with your country count.'}
+                  action={tab === 'wishlist' ? 'Save a place' : undefined} onAction={() => openSave()}
+                />
+              </Card>
+            )}
+          </View>
+        )}
+
+        {tab === 'reels' && (
+          <View style={{ gap: space.sm }}>
+            {saves.map((r) => {
+              const p = r.placeId ? places[r.placeId] : undefined;
+              return (
+                <Card key={r.id} style={{ padding: space.md, gap: space.sm }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                    <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                      <Ionicons name={PLATFORM[r.platform]} size={22} color={c.text} />
+                    </View>
+                    <View style={{ flex: 1 }}>
+                      <Text variant="bodyStrong" numberOfLines={1}>{p ? p.name : 'No place linked'}</Text>
+                      <Text variant="small" muted numberOfLines={1}>{r.url.replace(/^https?:\/\/(www\.)?/, '')}</Text>
+                      <Text variant="tiny" faint>{timeAgo(r.createdAt)}</Text>
+                    </View>
+                    <IconButton name="open-outline" label="Open reel" onPress={() => Linking.openURL(r.url)} tone="filled" />
+                  </View>
+                  <View style={{ flexDirection: 'row', gap: space.sm }}>
+                    {!p && <Button label="Link a place" size="md" icon="location" onPress={() => openSave(undefined, { url: r.url, caption: r.caption, linkId: r.id })} style={{ flex: 1 }} />}
+                    <Button label="Remove" size="md" kind="soft" onPress={() => removeSave(r.id)} style={{ flex: p ? 1 : 0.6 }} />
+                  </View>
+                </Card>
+              );
+            })}
+            {saves.length === 0 && (
+              <Card>
+                <EmptyState icon="film-outline" title="No reels saved yet" body="Paste a reel link when you save a place and it's kept here, tied to the place." action="Save a reel" onAction={() => openSave()} />
+              </Card>
+            )}
+          </View>
+        )}
+      </View>
+    </Screen>
+  );
+}
+void Tap;
