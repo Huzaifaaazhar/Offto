@@ -169,7 +169,8 @@
  "ie-tempo-cafe-lunch": {
   "text": "A café in a listed building in Ballisodare village, just outside Sligo town, with a homemade menu that includes vegetarian, vegan and gluten-free options, and free parking.",
   "url": "https://www.discoverireland.ie/sligo/tempo-cafe",
-  "source": "Discover Ireland"
+  "source": "Discover Ireland",
+  "city": "Ballisodare"
  },
  "be-ghent-s-medieval-historic-center-and-canals": {
   "text": "The old centre of Ghent is arranged around the Graslei and Korenlei quays on the Leie, once the heart of the medieval grain trade. Many of the 'medieval' façades were rebuilt for the 1913 World Fair; canal boats run along the Leie and Scheldt.",
@@ -281,9 +282,9 @@
   "source": "Edinburgh Fringe"
  },
  "gb-sct-the-scotsman-picturehouse-north-bridge-edinburgh": {
-  "text": "A 48-seat boutique cinema inside The Scotsman Hotel, in the old newspaper headquarters on North Bridge, with Edwardian cornice work and velvet seating. One source reports an over-18s policy, so check before booking.",
-  "url": "https://www.visitscotland.com/info/see-do/the-scotsman-picturehouse-p3380381",
-  "source": "VisitScotland"
+  "text": "A small, adults-only cinema inside The Scotsman Hotel on North Bridge, with about 48 red leather armchairs, a table lamp at every seat and ornate cornice work overhead. The ticket board and sign sit on the steep close beside the hotel. Check the listings before you go, as screenings are limited.",
+  "url": "https://www.theskinny.co.uk/whats-on/edinburgh/cinemas/the-scotsman-picturehouse",
+  "source": "The Skinny"
  },
  "gb-sct-fairy-bridge-glen-creran-near-barcaldine": {
   "text": "A small old stone bridge in the forest of Glen Creran, thought to date from the 1500s and named the Fairy Bridge in the 1980s. It sits off the main trail with a steep drop nearby, and forest paths have been closed before, so check access first.",

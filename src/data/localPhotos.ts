@@ -64,6 +64,26 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/tosta-2.jpg'),
     require('../../assets/places/tosta-1.jpg'),
   ],
+  'cn-yuntaishan-unesco-global-geopark-xiuwu-county-jiaozuo': [
+    require('../../assets/places/yuntaishan-1.jpg'),
+    require('../../assets/places/yuntaishan-2.jpg'),
+    require('../../assets/places/yuntaishan-3.jpg'),
+  ],
+  'es-unvrs-ibiza': [
+    require('../../assets/places/unvrs-ibiza-1.jpg'),
+    require('../../assets/places/unvrs-ibiza-2.jpg'),
+    require('../../assets/places/unvrs-ibiza-3.jpg'),
+  ],
+  'ie-tempo-cafe-lunch': [
+    require('../../assets/places/tempo-cafe-1.jpg'),
+    require('../../assets/places/tempo-cafe-2.jpg'),
+    require('../../assets/places/tempo-cafe-3.jpg'),
+  ],
+  'gb-sct-the-scotsman-picturehouse-north-bridge-edinburgh': [
+    require('../../assets/places/scotsman-picturehouse-1.jpg'),
+    require('../../assets/places/scotsman-picturehouse-2.jpg'),
+    require('../../assets/places/scotsman-picturehouse-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
