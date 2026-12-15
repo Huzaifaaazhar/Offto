@@ -1,4 +1,5 @@
 import type { Category, Place } from '@/data/types';
+import { searchPlaces } from '@/lib/search';
 
 /**
  * Google Places (New) integration. Set EXPO_PUBLIC_GOOGLE_PLACES_KEY to get live search, real
@@ -64,21 +65,10 @@ export async function searchGoogle(query: string, signal?: AbortSignal): Promise
 
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 
-/** Instant, offline search over the places already in the app. */
+/** Instant, offline search over every place in the app. Understands "castles in scotland" style queries. */
 export function searchLocal(query: string, places: Place[], limit = 6): Place[] {
-  const q = norm(query.trim());
-  if (!q) return [];
-  return places
-    .map((p) => {
-      const hay = norm(`${p.name} ${p.city} ${p.country} ${p.tags.join(' ')} ${p.category}`);
-      const name = norm(p.name);
-      const score = name.startsWith(q) ? 3 : name.includes(q) ? 2 : hay.includes(q) ? 1 : 0;
-      return { p, score };
-    })
-    .filter((x) => x.score > 0)
-    .sort((a, b) => b.score - a.score)
-    .slice(0, limit)
-    .map((x) => x.p);
+  if (!query.trim()) return [];
+  return searchPlaces(query, places, {}, limit).results;
 }
 
 /** Looks through a pasted reel caption for place names we already know. */
@@ -89,3 +79,9 @@ export function suggestFromCaption(caption: string, places: Place[], limit = 3):
     .filter((p) => text.includes(norm(p.name)) || (p.city && text.includes(norm(p.city))))
     .slice(0, limit);
 }
+
+/** Opens the exact pin in Google Maps (app on phones, browser elsewhere). Needs no API key. */
+export const googleMapsUrl = (p: Pick<Place, 'lat' | 'lng' | 'name'>) =>
+  `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+export const googleDirectionsUrl = (p: Pick<Place, 'lat' | 'lng'>) =>
+  `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}`;

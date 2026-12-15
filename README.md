@@ -27,7 +27,7 @@ npm run typecheck
 
 ## Data
 The app is **local-first** and works fully offline: places, wishlist, reels, trips and posts are stored on the
-device. It ships with 9 sample places; add your own ([docs/PLACES.md](docs/PLACES.md)).
+device. It ships with a catalog of places with flags, descriptions and photos ([docs/PLACES.md](docs/PLACES.md)).
 
 - Google Places (search, photos, ratings, hours): set `EXPO_PUBLIC_GOOGLE_PLACES_KEY` (see `.env.example`).
 - Backend: `supabase/schema.sql` is ready (Postgres + PostGIS + row-level security). Sync is not wired up yet.

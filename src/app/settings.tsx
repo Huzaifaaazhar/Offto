@@ -20,11 +20,9 @@ export default function Settings() {
   const setTheme = useSettings((s) => s.setTheme);
   const currency = useSettings((s) => s.currency);
   const setCurrency = useSettings((s) => s.setCurrency);
-  const clearSamples = useApp((s) => s.clearSamples);
   const importPlaces = useApp((s) => s.importPlaces);
   const resetAll = useApp((s) => s.resetAll);
   const placeCount = useApp((s) => Object.keys(s.places).length);
-  const sampleCount = useApp((s) => Object.values(s.places).filter((p) => p.sample).length);
   const toast = useUI((s) => s.showToast);
   const [json, setJson] = useState('');
   const [confirmReset, setConfirmReset] = useState(false);
@@ -64,14 +62,11 @@ export default function Settings() {
           <Field label={`Places in the app (${placeCount})`}>
             <Card style={{ padding: space.lg, gap: space.md }}>
               <Text variant="small" muted>
-                Paste a JSON list of places to add them. Format and examples are in docs/PLACES.md.
+                Offto ships with a curated catalog of places. Paste a JSON list to add more. Format and examples are in docs/PLACES.md.
               </Text>
               <Input value={json} onChangeText={setJson} placeholder='[{"id":"…","name":"…","lat":0,"lng":0}]' multiline autoCapitalize="none" autoCorrect={false}
                 style={{ minHeight: 100, paddingTop: 12, textAlignVertical: 'top', fontFamily: 'Courier' }} />
               <Button label="Import places" icon="download-outline" onPress={doImport} disabled={!json.trim()} full />
-              {sampleCount > 0 && (
-                <Button label={`Remove ${sampleCount} sample places`} kind="soft" size="md" onPress={() => { clearSamples(); toast('Sample data removed'); }} full />
-              )}
             </Card>
           </Field>
 

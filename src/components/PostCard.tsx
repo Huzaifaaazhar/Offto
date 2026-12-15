@@ -11,6 +11,7 @@ import { CrossfadeIcon, PulseRing, useBump, usePulse } from './motion';
 import Animated from 'react-native-reanimated';
 import { success } from '@/lib/haptics';
 import { timeAgo } from '@/lib/format';
+import { whereLine } from '@/lib/flags';
 import { Stars } from './forms';
 
 const META = {
@@ -34,7 +35,7 @@ export function PostCard({ post, showPlace = true }: { post: Post; showPlace?: b
       {showPlace && place && (
         <Tap onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="location" size={14} color={c.accent} />
-          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name}, {place.city}</Text>
+          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name} · {whereLine(place)}</Text>
         </Tap>
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -43,12 +44,12 @@ export function PostCard({ post, showPlace = true }: { post: Post; showPlace?: b
           <Text variant="tiny" muted>{meta.label.toUpperCase()}</Text>
         </View>
         {post.type === 'review' && post.rating ? <Stars value={post.rating} size={14} /> : null}
-        <Text variant="small" faint>{post.author} · {timeAgo(post.createdAt)}{post.sample ? ' · sample' : ''}</Text>
+        <Text variant="small" faint>{post.author} · {timeAgo(post.createdAt)}</Text>
       </View>
       {post.type === 'best_time' && post.months?.length ? (
         <Text variant="heading">{monthRanges(post.months.map((m) => m - 1))}</Text>
       ) : null}
-      <Text variant="body">{post.body}</Text>
+      {post.body ? <Text variant="body">{post.body}</Text> : post.type === 'review' ? <Text variant="small" faint>Rated without a comment</Text> : null}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Animated.View style={style}>
           <Tap

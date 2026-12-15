@@ -22,14 +22,11 @@ export default function You() {
   const openSave = useUI((s) => s.openSave);
   const [tab, setTab] = useState<Tab>('wishlist');
 
-  const byState = (k: 'wishlist' | 'visited') =>
-    useMemo(
-      () => Object.values(places).filter((p) => marks[p.id]?.[k]).sort((a, b) => (marks[b.id]?.updatedAt ?? 0) - (marks[a.id]?.updatedAt ?? 0)),
-      [places, marks],
-    );
-  const wishlist = byState('wishlist');
-  const visited = byState('visited');
-  const countries = new Set(visited.map((p) => p.country).filter(Boolean)).size;
+  const byRecent = (k: 'wishlist' | 'visited') =>
+    Object.values(places).filter((p) => marks[p.id]?.[k]).sort((a, b) => (marks[b.id]?.updatedAt ?? 0) - (marks[a.id]?.updatedAt ?? 0));
+  const wishlist = useMemo(() => byRecent('wishlist'), [places, marks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const visited = useMemo(() => byRecent('visited'), [places, marks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
 
   return (
     <Screen

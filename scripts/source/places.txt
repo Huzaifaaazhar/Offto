@@ -1,0 +1,794 @@
+# Offto source list. One place per line.
+#   @ Country | ISO-3166 code | Nominatim country code(s) | display flag key
+#   # Region / district heading
+#   Name | q=search override | @lat,lng | note=... | alias=a;b | approx
+# Lines starting with "!!" are items we could not locate; they go to the unresolved report.
+
+@ Bolivia | BO | bo
+# Potosí Department
+Salar de Uyuni (Uyuni Salt Flats) | q=Salar de Uyuni | alias=Uyuni Salt Flats;Salt Flats
+Incahuasi Island, Salar de Uyuni | q=Isla Incahuasi
+
+@ Poland | PL | pl
+# Lesser Poland
+Kraków Old Town | q=Stare Miasto Kraków
+Kraków | q=Kraków
+
+@ Latvia | LV | lv
+# Riga
+Riga Old Town | q=Old Riga
+Riga | q=Riga
+
+@ Vietnam | VN | vn
+# Mộc Châu District, Sơn La Province
+Mộc Châu | q=Mộc Châu
+
+@ UAE | AE | ae
+# Abu Dhabi
+Dolphin Park Canopy Walkway | q=Dolphin Park Abu Dhabi | approx | note=Exact attraction name not matched confidently
+# Sharjah
+Buhais Geology Park | q=Buhais Geology Park
+Al Rafisah Dam, Khor Fakkan | q=Al Rafisah Dam
+# Umm Al Quwain
+Mangrove Eco Trail | q=Umm Al Quwain Mangrove
+# Dubai
+Riverland Dubai, Dubai Parks and Resorts | q=Riverland Dubai
+
+@ Estonia | EE | ee
+# Harju County
+Tallinn Old Town | q=Tallinn Old Town
+Tallinn | q=Tallinn
+Olde Hansa | q=Olde Hansa Tallinn | note=Medieval restaurant in Tallinn Old Town with candlelit interiors, costumed staff and 15th-century-inspired dishes.
+
+@ New Zealand | NZ | nz
+# Clarence, South Island
+Ellerton Glasshouse | q=Ellerton Glasshouse Clarence
+
+@ Australia | AU | au
+# Victoria
+Belgrave — Puffing Billy Railway | q=Puffing Billy Railway | alias=Puffing Billy
+Lake Tyrrell | q=Lake Tyrrell
+# South Australia
+Lake MacDonnell | q=Lake MacDonnell
+# Western Australia
+Wharton Beach | q=Wharton Beach Western Australia
+Lucky Bay, Cape Le Grand National Park | q=Lucky Bay Cape Le Grand
+Simpsons Beach (Nagulan Julan), Broome | q=Simpsons Beach Broome | alias=Nagulan Julan
+# Northern Territory
+Field of Light, near Uluru and Yulara | q=Field of Light Uluru | alias=Bruce Munro Field of Light
+# New South Wales
+Mungo National Park | q=Mungo National Park
+
+@ Sweden | SE | se
+# Stockholm
+Vasa Museum (Vasamuseet) | q=Vasamuseet
+
+@ Montenegro | ME | me
+# Bay of Kotor
+Bay of Kotor | q=Bay of Kotor
+Kotor Old Town | q=Old Town Kotor
+Perast | q=Perast
+Our Lady of the Rocks, near Perast | q=Our Lady of the Rocks Perast | alias=Gospa od Škrpjela
+# Budva Riviera
+Budva Old Town | q=Old Town Budva
+Sveti Stefan | q=Sveti Stefan
+Adriatic coastline and beaches | q=Budva Riviera | approx | note=Montenegrin Adriatic coast between Budva and Sveti Stefan
+# Prokletije National Park
+Grebaje Valley (Grbaja), near Gusinje | q=Grbaja Valley Gusinje | alias=Grbaja;Grebaje
+Volušnica viewpoint, accessible from Grebaje Valley | q=Volušnica
+# Durmitor National Park
+Durmitor National Park | q=Durmitor National Park
+Žabljak, mountain town and park gateway | q=Žabljak
+Black Lake (Crno Jezero), near Žabljak | q=Black Lake Žabljak | alias=Crno Jezero
+
+@ Thailand | TH | th
+# Pattaya, Chon Buri
+Sanctuary of Truth — the Wooden Castle | q=Sanctuary of Truth Pattaya | alias=Wooden Castle
+# Bangkok
+Playerbox, Siam Discovery | q=Siam Discovery Bangkok | note=Gaming and Mario Kart-style activities | alias=Mario Kart Mall
+Jurassic World: The Experience, Asiatique The Riverfront | q=Asiatique The Riverfront | alias=Jurassic Mall
+BRADBURY massage experience, 1221/6 Sukhumvit 61 | q=Sukhumvit 61 Bangkok | approx
+Harajuku Thailand — Japanese-themed mini village, Nong Chok | q=Harajuku Thailand Nong Chok
+# Kanchanaburi
+Rock Valley Hot Springs and Fish Spa, Sai Yok | q=Rock Valley Hot Spring Sai Yok | alias=Fish Spa Cafe
+# Chiang Mai Province
+Hinoki Land — Japanese-themed attraction, Chai Prakan | q=Hinoki Land Chai Prakan
+
+@ Uzbekistan | UZ | uz
+# Tashkent
+Tashkent | q=Tashkent
+# Samarkand
+Samarkand | q=Samarkand
+# Bukhara
+Bukhara | q=Bukhara
+# Tashkent Region
+Charvak Reservoir | q=Charvak Reservoir
+# Khorezm Region
+Khiva | q=Khiva
+
+@ Brazil | BR | br
+# Maranhão
+Lençóis Maranhenses National Park | q=Lençóis Maranhenses National Park
+Maranhenses sand dunes and lagoons | q=Lençóis Maranhenses | alias=Maranhenses dunes
+
+@ Malaysia | MY | my
+# Shah Alam, Selangor
+i-City Theme Park | q=i-City Shah Alam
+SkyCity, i-City | q=SkyCity i-City Shah Alam
+
+@ Azerbaijan | AZ | az
+# Qusar District
+Shahdag Mountain Resort | q=Shahdag Mountain Resort
+# Baku
+Baku City Circuit — scooter ride near the Formula 1 track | q=Baku City Circuit | alias=Baku F1 circuit
+
+@ Croatia | HR | hr
+# Dubrovnik-Neretva County
+Dubrovnik, historic Old Town | q=Old City of Dubrovnik
+Korčula Island | q=Korčula island
+Korčula Old Town | q=Korčula Old Town
+# Split-Dalmatia County
+Hvar Island | q=Hvar island
+Split, historic Old Town and Diocletian's Palace | q=Diocletian's Palace Split
+
+@ Palau | PW | pw
+# Rock Islands
+Milky Way Lagoon | q=Milky Way Palau
+Jellyfish Lake, Eil Malk Island | q=Jellyfish Lake Palau
+Rock Islands | q=Rock Islands Southern Lagoon
+Nikko Bay — canoe trip | q=Nikko Bay Palau
+# Kayangel State
+Kayangel Island | q=Kayangel
+# Ngardmau State
+Ngardmau Waterfall | q=Ngardmau Waterfall
+
+@ Guatemala | GT | gt
+# Antigua Guatemala
+Acatenango Volcano hike | q=Volcán de Acatenango
+Fuego Volcano viewpoint | q=Volcán de Fuego
+
+@ Indonesia | ID | id
+# East Nusa Tenggara
+Trekking in Komodo National Park | q=Komodo National Park
+# Bali
+Kelingking Beach, Nusa Penida | q=Kelingking Beach
+Ulaman Eco Luxury Resort, Tabanan, Bali | q=Ulaman Eco Luxury Resort
+
+@ Botswana | BW | bw
+# Nxai Pan National Park
+Baines' Baobabs | q=Baines' Baobabs
+Baines' Baobabs bush camping / campsite | q=Baines Baobabs Camp | approx
+
+@ Canada | CA | ca
+# Québec
+Parc national du Mont-Mégantic | q=Parc national du Mont-Mégantic
+Mont-Tremblant | q=Mont-Tremblant
+Québec City | q=Québec City
+# Alberta
+Little Beehive Trail, Lake Louise, Banff National Park | q=Little Beehive Lake Louise
+# Ontario
+Ellipse Aviation, 5195 Highway 26, Stayner | q=Ellipse Aviation Stayner
+
+@ Peru | PE | pe
+# Ica Region
+Huacachina Oasis | q=Huacachina
+Sandboarding / sand skiing on the Huacachina dunes | q=Huacachina | approx
+
+@ Pakistan | PK | pk
+# Swat
+Malam Jabba Ski Festival | q=Malam Jabba Ski Resort | alias=Malam Jabba
+# Astore District, Gilgit-Baltistan
+Minimarg Valley | q=Minimarg
+Domel Village | q=Domel Astore
+Rainbow Lake (Domel) | q=Rainbow Lake Domel | approx
+Crystal Lake, above Rainbow Lake | q=Crystal Lake Domel Astore | approx
+Burzil Pass | q=Burzil Pass
+Sheosar Lake | q=Sheosar Lake | alias=Shausar Lake
+Bara Pani Campsite, Deosai | q=Bara Pani Deosai | approx
+Deosai National Park / Deosai Plains | q=Deosai National Park | alias=Deosai Plains
+# Hunza and Nagar, Gilgit-Baltistan
+Karimabad, Hunza | q=Karimabad Hunza
+Attabad Lake | q=Attabad Lake
+Miacher Valley, Nagar | q=Miacher Nagar | approx
+Miacher Kho — viewpoint/area near Miacher | q=Miacher Nagar | approx
+Khun Meadows | q=Khun Nagar Hunza | approx | note=Exact map name may differ
+# Ghizer District, Gilgit-Baltistan
+Phander Valley | q=Phander Valley
+Shandur Pass / Shandur National Park | q=Shandur Pass
+# Ghanche District, Gilgit-Baltistan
+Snow Lake and Hispar La Trek — Karakoram | q=Snow Lake Biafo Hispar Karakoram | alias=Snow Lake;Hispar La
+# Rondu, Gilgit-Baltistan
+Bilamik | q=Bilamik Rondu | approx
+# Balochistan
+Siranda Eco Resorts, Winder, near Miani Hor | q=Siranda Resort Miani Hor | approx
+# To verify
+Khaltaro Valley | q=Khaltaro Gilgit-Baltistan | approx | note=Verify against the original source
+Khunjerab Pass | q=Khunjerab Pass | note=Verify against the original source
+
+@ Greece | GR | gr
+# Peloponnese
+Kalamata | q=Kalamata
+# Thessaly
+Ropoto, Trikala | q=Ropoto Trikala
+
+@ Norway | NO | no
+# Nordland
+Lofoten Islands | q=Lofoten
+# Bergen
+Bryggen Wharf | q=Bryggen Bergen
+
+@ Iceland | IS | is
+# Snæfellsnes Peninsula
+Kirkjufell Mountain, near Grundarfjörður | q=Kirkjufell
+# South Iceland
+Reykjadalur Hot Spring Thermal River, near Hveragerði | q=Reykjadalur
+Seljalandsfoss | q=Seljalandsfoss
+Skógafoss | q=Skógafoss
+Katla Ice Cave, near Vík | q=Katla ice cave | approx
+Reynisfjara Black Sand Beach, near Vík | q=Reynisfjara
+Fjaðrárgljúfur Canyon | q=Fjaðrárgljúfur
+Diamond Beach, near Jökulsárlón | q=Diamond Beach Iceland
+Stokksnes Peninsula, near Höfn | q=Stokksnes
+Svínafellsjökull Glacier | q=Svínafellsjökull
+# East Iceland
+Hengifoss | q=Hengifoss
+Stuðlagil Canyon | q=Stuðlagil
+# North Iceland
+Dettifoss | q=Dettifoss
+Hverir Geothermal Area, near Lake Mývatn | q=Hverir Námaskarð
+Mývatn Nature Baths | q=Mývatn Nature Baths
+Goðafoss | q=Goðafoss
+Lake Hóp, near Húnaþing vestra | q=Hóp lake Húnaþing vestra
+# Reykjanes Peninsula
+Blue Lagoon, Grindavík | q=Blue Lagoon Grindavík
+# Þingvellir National Park
+Silfra Fissure — snorkelling | q=Silfra
+
+@ Netherlands | NL | nl
+# Zaandam
+Zaanse Schans | q=Zaanse Schans
+# Utrecht
+Domkerk (Dom Church) | q=Domkerk Utrecht
+# Amsterdam
+Sluishuis | q=Sluishuis Amsterdam
+
+@ Northern Ireland | GB-NIR | gb
+# Northern Ireland
+Giant's Causeway | q=Giant's Causeway
+Linen Mill Studios, Banbridge | q=Linen Mill Studios Banbridge
+
+@ Ireland | IE | ie
+# County Sligo
+Strandhill | q=Strandhill Sligo | note=Seafood lunch spot area
+VOYA Seaweed Baths, Strandhill | q=VOYA Seaweed Baths Strandhill
+Knocknarea hike | q=Knocknarea
+Stoked — dinner | q=Stoked Strandhill | approx
+FOAM — coffee and food | q=FOAM Sligo | approx
+Kiwi Girl — boat trip from Mullaghmore | q=Mullaghmore Harbour | approx
+Dip at Bishop's Pool | q=Bishop's Pool Sligo | approx
+Pink Clover | q=Pink Clover Sligo | approx
+Vintage Lane | q=Vintage Lane Sligo | approx
+Benbulben Forest Walk | q=Benbulben Forest Walk
+Driftwood, Rosses Point — dinner | q=Driftwood Rosses Point | approx
+Rover Lab | q=Rover Lab Sligo | approx
+Milligram Coffee | q=Milligram Coffee Sligo | approx
+Tosta | q=Tosta Sligo | approx
+SUP & SO tour with North West Adventure Tours | q=North West Adventure Tours Sligo | approx
+Tempo Café — lunch | q=Tempo Café Sligo | approx
+Carrowmore Megalithic Cemetery | q=Carrowmore Megalithic Cemetery | note=Carrowmore and Carrowkeel for history
+Carrowkeel Passage Tomb Cemetery | q=Carrowkeel
+# County Clare
+Cliffs of Moher | q=Cliffs of Moher
+# Galway
+Galway | q=Galway | note=Pub stop in Galway
+
+@ Romania | RO | ro
+# Transylvania
+Transfăgărășan Highway, Southern Carpathians | q=Transfăgărășan
+Bran Castle, Bran, Brașov County | q=Bran Castle
+Transylvania region | q=Transylvania
+
+@ Faroe Islands | FO | fo
+# Vágar
+Sørvágsvatn (Leitisvatn), near Miðvágur | q=Sørvágsvatn | alias=Leitisvatn
+Trælanípa viewpoint | q=Trælanípan
+Bøsdalafossur Waterfall | q=Bøsdalafossur
+
+@ Bosnia and Herzegovina | BA | ba
+# Počitelj
+Počitelj | q=Počitelj
+
+@ Slovakia | SK | sk
+# High Tatras
+High Tatras | q=High Tatras
+
+@ Belgium | BE | be
+# Bruges
+Bruges | q=Bruges
+# Ghent
+Ghent | q=Ghent
+Gravensteen Castle | q=Gravensteen
+Graslei and Korenlei | q=Graslei
+Saint Michael's Bridge and nearby canal boat ride | q=Saint Michael's Bridge Ghent
+Belfry of Ghent | q=Belfry of Ghent
+Hotel d'Hane-Steenhuyse | q=Hotel d'Hane-Steenhuyse Ghent
+St. Bavo's Cathedral and the Ghent Altarpiece | q=Saint Bavo's Cathedral Ghent
+Graffiti Street | q=Werregarenstraat Ghent | alias=Graffiti Street
+De Dulle Griet — giant beer | q=Dulle Griet Ghent
+St. Nicholas' Church | q=Saint Nicholas' Church Ghent
+Ghent's medieval historic center and canals | q=Ghent historic centre | approx
+Ghent city glow at night | q=Ghent | approx | note=Best seen at night during the city's light displays
+
+@ Spain | ES | es
+# La Rioja
+Rioja | q=La Rioja
+# Basque Country
+Bizkaia | q=Biscay
+Gaztelugatxeko Doniene | q=San Juan de Gaztelugatxe | alias=Gaztelugatxe
+# Andalusia
+Sevilla | q=Seville
+Córdoba | q=Córdoba Andalusia
+Royal Alcázar of Sevilla | q=Real Alcázar de Sevilla
+# Catalonia
+Girona | q=Girona
+# Balearic Islands
+Ibiza | q=Ibiza island
+UNVRS, Ibiza | q=UNVRS Ibiza | approx
+# Aragón
+Parque Monasterio de Piedra | q=Monasterio de Piedra
+
+@ Austria | AT | at
+# Lech Zürs
+Lech Zürs | q=Lech am Arlberg
+# Innsbruck
+Innsbrucker Nordkettenbahnen | q=Nordkettenbahnen Innsbruck
+# Vienna
+Café Gloriette, Schönbrunn Palace Park | q=Gloriette Schönbrunn
+# Hallstatt
+Hallstatt | q=Hallstatt
+Living History Hotel | q=Hallstatt | approx | note=Hotel experience in Hallstatt; exact venue to confirm
+
+@ Slovenia | SI | si
+# Lake Bohinj
+Lake Bohinj | q=Lake Bohinj
+# Notranjska Region
+Predjama Castle, Predjama, near Postojna | q=Predjama Castle
+
+@ Egypt | EG | eg
+# Luxor
+Temple of Luxor | q=Luxor Temple
+# Fayoum
+Fayoum Desert | q=Faiyum Oasis | alias=Fayoum
+
+@ Finland | FI | fi
+# Lake Saimaa
+Lake Saimaa | q=Lake Saimaa
+# Lapland
+Riisitunturi | q=Riisitunturi
+Rovaniemi | q=Rovaniemi
+Santa Claus Village | q=Santa Claus Village Rovaniemi
+Husky safari | q=Rovaniemi | approx | note=Husky safaris run from Rovaniemi and across Lapland
+
+@ Switzerland | CH | ch
+# Zermatt
+Matterhorn | q=Matterhorn
+Zermatt in winter | q=Zermatt
+# Bernese Oberland
+Brienz | q=Brienz Bern
+Schloss Oberhofen, Lake Thun | q=Oberhofen Castle
+Lauterbrunnen | q=Lauterbrunnen
+
+@ Italy | IT | it
+# Venice
+Spezieria all'Ercole d'Oro, Strada Nova | q=Spezieria Ercole d'Oro Venice
+# Lake Garda
+Salò | q=Salò
+# Florence
+Piazza del Duomo, around 10 PM | q=Piazza del Duomo Florence | note=Around 10 PM
+# Tuscany
+Gladiator movie location | @43.0750516,11.6680555 | note=Gladiator movie filming location
+# Amalfi Coast
+Motorbiking along the Amalfi Coast | q=Amalfi Coast | alias=Amalfi
+# Rome
+Piazza Trilussa, Trastevere, around 8 PM | q=Piazza Trilussa Rome | note=Around 8 PM
+Parco degli Acquedotti | q=Parco degli Acquedotti
+# Basilicata
+Matera | q=Matera
+# Sicily
+Marzamemi | q=Marzamemi
+# Lake Como
+Varenna | q=Varenna
+
+@ United States | US | us
+# North Carolina
+Alchemy Asheville | q=Alchemy Asheville North Carolina | approx
+# Texas
+Cosm, Dallas | q=Cosm Dallas | approx
+Scarborough Renaissance Festival, Waxahachie | q=Scarborough Renaissance Festival
+# Nevada
+Sphere, Las Vegas | q=Sphere Las Vegas
+Omnia Club, Las Vegas | q=Omnia Nightclub Las Vegas
+# Arizona
+Lowell | q=Lowell Bisbee Arizona
+Route 66 | q=Route 66 Arizona | approx
+Seligman | q=Seligman Arizona
+Hackberry | q=Hackberry Arizona
+Kingman | q=Kingman Arizona
+Williams | q=Williams Arizona
+# New York
+Catskills, Phoenicia | q=Phoenicia New York
+Sinatra Saturdays at Carnegie Club, NYC | q=Carnegie Club New York
+Elevated Acre, Lower Manhattan | q=Elevated Acre New York
+Free rooftop at New York Public Library | q=New York Public Library Stephen A. Schwarzman Building
+Pier 57 rooftop | q=Pier 57 New York
+Forest Hills, Queens | q=Forest Hills Queens
+# Utah
+Bryce Canyon National Park | q=Bryce Canyon National Park
+St. George, Zion National Park | q=Zion National Park
+Zion–Mount Carmel Highway, Zion National Park | q=Zion-Mount Carmel Highway
+# California
+Yosemite National Park | q=Yosemite National Park
+Mist Trail, Yosemite National Park | q=Mist Trail Yosemite
+Vernal Falls, Yosemite National Park | q=Vernal Fall
+Cars Land, Anaheim | q=Cars Land Disney California Adventure
+# Alaska
+Kenai Fjords National Park | q=Kenai Fjords National Park
+# Oregon
+Silver Falls State Park | q=Silver Falls State Park
+# Colorado
+Vail | q=Vail Colorado
+Telluride | q=Telluride Colorado
+# Michigan
+Mackinac Island | q=Mackinac Island
+# Tennessee
+Ancient Lore Village, Knoxville | q=Ancient Lore Village Knoxville
+# Georgia — Stranger Things filming locations
+Mike Wheeler's House, East Point | q=2530 Piney Wood Ln, East Point, GA 30344 | note=Stranger Things filming location. Private residence: view from the road and respect the residents.
+Byers House, Fayetteville | q=149 Coastline Rd, Fayetteville, GA 30214 | note=Stranger Things filming location. Private residence: view from the road and respect the residents.
+Palace Arcade, Douglasville | q=6501 Church St, Douglasville, GA 30134 | note=Stranger Things filming location
+Starcourt Mall (Gwinnett Place Mall), Duluth | q=2100 Pleasant Hill Rd, Duluth, GA 30096 | note=Stranger Things filming location
+Hopper's Cabin (Sleepy Hollow Farm), Powder Springs | q=628 Sleepy Hollow Rd, Powder Springs, GA 30127 | note=Stranger Things filming location
+Hawkins National Laboratory (Emory Briarcliff Campus), Atlanta | q=1256 Briarcliff Rd NE, Atlanta, GA 30306 | note=Stranger Things filming location
+Downtown Hawkins (Jackson Square), Jackson | q=2 Oak St, Jackson, GA 30233 | note=Stranger Things filming location
+Merrill's Pumpkin Patch, Powder Springs | q=628 Sleepy Hollow Rd, Powder Springs, GA 30127 | note=Stranger Things filming location
+Creel House, Rome | q=906 E 2nd Ave, Rome, GA 30161 | note=Stranger Things filming location. Private residence: view from the road and respect the residents.
+Benny's Burgers (Tiffany's Kitchen), Lithia Springs | q=7413 Lee Rd, Lithia Springs, GA 30122 | note=Stranger Things filming location
+Billy's grave (Stone Mountain Cemetery) | q=1025 Silver Hill Rd, Stone Mountain, GA 30087 | note=Stranger Things filming location
+
+@ Türkiye | TR | tr
+# Istanbul
+Dolmabahçe Palace | q=Dolmabahçe Palace
+# Çanakkale
+Çanakkale | q=Çanakkale
+
+@ Portugal | PT | pt
+# Sintra
+Quinta da Regaleira, Forest of Sintra | q=Quinta da Regaleira
+# Óbidos
+Medieval Fair, Óbidos | q=Óbidos Castle | note=Annual medieval fair held in Óbidos
+
+@ France | FR | fr
+# Pays de la Loire
+Puy du Fou theme park | q=Puy du Fou
+# Centre-Val de Loire
+Château de Maintenon | q=Château de Maintenon
+# Paris
+Niwa | q=Niwa Paris | approx
+Caveau de la Huchette jazz bar | q=Caveau de la Huchette
+# Brittany
+Chapelle Sainte-Barbe, Le Faouët, Morbihan | q=Chapelle Sainte-Barbe Le Faouët
+Château de Kerjean | q=Château de Kerjean
+# Auvergne-Rhône-Alpes
+Chamonix | q=Chamonix
+# Lake Geneva
+Yvoire | q=Yvoire
+# Normandy
+Mont-Saint-Michel | q=Mont-Saint-Michel
+# Hauts-de-France
+Château de Pierrefonds, Picardy | q=Château de Pierrefonds
+# Alsace
+Colmar | q=Colmar
+# Provence-Alpes-Côte d'Azur
+Sanary-sur-Mer | q=Sanary-sur-Mer
+# Bordeaux
+Bordeaux | q=Bordeaux
+
+@ Scotland | GB-SCT | gb
+# Edinburgh
+Royal Mile, Old Town, Edinburgh | q=Royal Mile Edinburgh
+Victoria Street, Grassmarket, Edinburgh | q=Victoria Street Edinburgh
+Vennel Viewpoint, Heriot Place, Edinburgh | q=Vennel Edinburgh
+Princes Street, Edinburgh City Centre | q=Princes Street Edinburgh
+Scott Monument, East Princes Street Gardens, Edinburgh | q=Scott Monument
+New College, Mound Place, Edinburgh | q=New College Edinburgh
+The Milkman, Cockburn Street, Edinburgh | q=The Milkman Cockburn Street Edinburgh
+Stramash, Cowgate, Edinburgh | q=Stramash Cowgate Edinburgh
+The Scotsman Picturehouse, North Bridge, Edinburgh | q=Everyman Edinburgh North Bridge | alias=Scotsman Hotel
+Castle Rock Cafe, Johnston Terrace, Edinburgh | q=Castle Rock Cafe Johnston Terrace Edinburgh | approx
+Craigmillar Castle, Craigmillar Castle Road, Edinburgh | q=Craigmillar Castle
+# Glasgow & East Renfrewshire
+Rouken Glen Park, Giffnock, East Renfrewshire | q=Rouken Glen Park
+# Fife
+Culross, West Fife | q=Culross
+# Argyll & Bute
+Puck's Glen, Benmore, Cowal Peninsula | q=Puck's Glen
+St Conan's Kirk, Loch Awe, near Dalmally | q=St Conan's Kirk
+Kilmartin Glen, near Lochgilphead | q=Kilmartin Glen
+Fairy Bridge, Glen Creran, near Barcaldine | q=Fairy Bridge Glen Creran | approx
+# Glencoe & Lochaber
+Glencoe, Lochaber | q=Glen Coe
+Clachaig Gully, Glencoe | q=Clachaig Gully | approx
+Glenfinnan Viaduct, Glenfinnan | q=Glenfinnan Viaduct
+Eilean na Moine, Loch Eilt, near Glenfinnan | q=Eilean na Moine Loch Eilt | approx
+Loch Shiel, Glenfinnan | q=Loch Shiel
+Jacobite Steam Train, Fort William to Mallaig railway route | q=Fort William railway station | note=Jacobite steam train route, Fort William to Mallaig | alias=Harry Potter train
+# Inverness & Loch Ness
+Urquhart Castle, Drumnadrochit, Loch Ness | q=Urquhart Castle
+Clava Cairns, near Culloden, Inverness | q=Clava Cairns
+Fort Augustus Abbey, Fort Augustus, Loch Ness | q=Fort Augustus Abbey
+# Aviemore & Cairngorms
+Cairngorms National Park, Badenoch and Strathspey | q=Cairngorms National Park
+Cairngorm Mountain Funicular Railway, near Aviemore | q=Cairngorm Mountain Railway | alias=Cairngorm Funicular
+Ruthven Barracks, Kingussie, Badenoch | q=Ruthven Barracks
+# Perthshire
+The Hermitage, Craigvinean Forest, near Dunkeld | q=The Hermitage Dunkeld | alias=Ossian's Hall
+Elcho Castle, near Rhynd | q=Elcho Castle
+Elcho Doocot, Elcho Castle Estate | q=Elcho Castle | approx
+Finlarig Castle | q=Finlarig Castle Killin | note=Location confirmed as near Killin, Stirling
+# Angus
+Glamis Castle, near Forfar | q=Glamis Castle
+Lunan Bay, near Montrose | q=Lunan Bay
+# Aberdeenshire
+Slains Castle, Cruden Bay | q=Slains Castle
+Huntly Castle, Huntly | q=Huntly Castle
+Tolquhon Castle, near Tarves | q=Tolquhon Castle
+# Scottish Borders
+Hermitage Castle, near Newcastleton | q=Hermitage Castle Scotland
+St Abbs Head, near St Abbs, Berwickshire | q=St Abb's Head
+# Dumfries & Galloway
+Dunskey Castle, near Portpatrick | q=Dunskey Castle
+# Isle of Harris
+St Clement's Church, Rodel, Isle of Harris | q=St Clement's Church Rodel
+# Inner Hebrides
+Staffa Island, near Iona | q=Staffa
+# Fort William
+Fort William | q=Fort William Scotland
+
+@ Japan | JP | jp
+# Tokyo
+Hoshinoya Tokyo, Otemachi, Tokyo | q=Hoshinoya Tokyo
+Tsukiji Outer Market, Chuo, Tokyo | q=Tsukiji Outer Market
+Akihabara Claw Machines, Akihabara, Tokyo | q=Akihabara | alias=Claw machines;Gachapon
+Midnight Ramen at Ichiran, Tokyo | q=Ichiran Shibuya | approx | note=Ichiran ramen has several Tokyo branches
+Tokyo Station — Shinkansen to Kyoto | q=Tokyo Station | note=On the Tokyo → Kyoto Shinkansen, reserve a seat on the right side for views of Mount Fuji. | alias=Shinkansen Bullet Train
+# Osaka
+Mario Kart, Universal Studios Japan, Osaka | q=Universal Studios Japan | alias=Super Nintendo World
+# Kyoto
+Fushimi Inari Taisha, Kyoto | q=Fushimi Inari-taisha
+Kiyomizu-dera Temple, Higashiyama, Kyoto | q=Kiyomizu-dera
+Ippodo Kyoto / Koboku Tea Room, Kyoto | q=Ippodo Tea Kyoto Teramachi | approx
+Yasaka Pagoda, Higashiyama, Kyoto | q=Yasaka Pagoda | alias=Hokan-ji
+Ninenzaka and Sannenzaka, Higashiyama, Kyoto | q=Sannenzaka
+Arashiyama Bamboo Grove, Arashiyama, Kyoto | q=Arashiyama Bamboo Grove
+Tenryu-ji Temple, Arashiyama, Kyoto | q=Tenryū-ji
+Kinkaku-ji, Kyoto | q=Kinkaku-ji | alias=Golden Pavilion
+Nishiki Market, Central Kyoto | q=Nishiki Market
+Gion District, Kyoto | q=Gion Kyoto
+# Miyazaki
+Takachiho Gorge, Takachiho, Miyazaki Prefecture | q=Takachiho Gorge
+
+@ Cook Islands | CK | ck
+# Aitutaki
+Aitutaki | q=Aitutaki
+
+@ Ecuador | EC | ec
+# Baños, Tungurahua
+Andes region | q=Baños de Agua Santa | approx | note=Andes region around Baños
+Baños, Tungurahua | q=Baños de Agua Santa
+
+@ Germany | DE | de
+# Düsseldorf
+Düsseldorf, North Rhine-Westphalia | q=Düsseldorf
+# Bavaria
+Bavaria, Southern Germany | q=Bavaria
+Füssen, Bavaria | q=Füssen
+Hohenschwangau, near Füssen, Bavaria | q=Hohenschwangau
+Neuschwanstein Castle, Hohenschwangau, near Füssen, Bavaria | q=Neuschwanstein Castle
+Rothenburg ob der Tauber, Middle Franconia, Bavaria | q=Rothenburg ob der Tauber
+Bamberg, Upper Franconia, Bavaria | q=Bamberg
+# Lower Saxony
+Herrenhäuser Gärten, Hannover, Lower Saxony | q=Herrenhausen Gardens
+# Rhineland-Palatinate
+Rüdesheim am Rhein, Rheingau, Hesse | q=Rüdesheim am Rhein
+# Baden-Württemberg
+Heidelberg, Baden-Württemberg | q=Heidelberg
+# Hesse
+Idstein, Taunus, Hesse | q=Idstein
+
+@ China | CN | cn
+# Zhejiang
+Houtouwan, Shengshan Island, Shengsi County, Zhoushan | q=Houtouwan
+Fake Paris in China, Tianducheng, Hangzhou | q=Tianducheng | alias=Fake Paris
+# Chongqing
+Chongqing Huang Yuming Barbecue, Chongqing | q=Chongqing | approx
+Chongqing, mountain city and urban landscape | q=Chongqing
+# Jiangsu
+Maoshan Forest Jungle Rafting, Jintan District, Changzhou | q=Maoshan Jintan | approx
+# Shanghai
+TRON Lightcycle Power Run, Shanghai Disneyland, Pudong | q=Shanghai Disneyland
+# Sichuan
+Xingwen Stone Sea and Caves, Xingwen County, Yibin | q=Xingwen Stone Forest
+# Shaanxi
+Terracotta Army, Lintong District, Xi'an | q=Terracotta Army
+# Hunan
+Furong Town, Yongshun County, Xiangxi | q=Furong Town Yongshun
+# Tianjin
+Tianjin Binhai Library, Binhai New Area, Tianjin | q=Tianjin Binhai Library
+# Jiangxi
+Tiankeng Library, Xiangao City, Jiangxi Province | q=Tiankeng Library | approx
+# Guangxi
+LS Hotel, Guilin, Guangxi | q=Guilin | approx
+# Henan
+Yuntai Mountain, Xiuwu County, Jiaozuo | q=Yuntai Mountain Jiaozuo
+Yuntaishan UNESCO Global Geopark, Xiuwu County, Jiaozuo | q=Yuntaishan Geopark
+# Shanxi
+Wangxian Valley, Guangxin District, Shangrao | q=Wangxian Valley
+
+@ England | GB-ENG | gb
+# London
+The Ball of Undying Vows, Guildhall, City of London | q=Guildhall London | note=Event held at Guildhall
+King's Cross, Central London | q=King's Cross London
+Old Billingsgate, Lower Thames Street, City of London | q=Old Billingsgate | note=Event on 1 September
+Downstairs at 180, St John Street, Clerkenwell | q=Downstairs at 180 London | approx
+58th Street Country Club, London | q=58th Street Country Club London | approx
+Hyde Park Winter Wonderland, Hyde Park, Westminster | q=Hyde Park London | alias=Winter Wonderland
+# Kent
+Canterbury, Kent | q=Canterbury
+Canterbury Cathedral, Canterbury | q=Canterbury Cathedral
+Canterbury Tales, Canterbury | q=The Canterbury Tales Canterbury | approx
+Westgate Gardens, Canterbury | q=Westgate Gardens Canterbury
+The Goods Shed Market, Canterbury | q=Goods Shed Canterbury
+Margate, Kent | q=Margate
+Scotney Castle, Lamberhurst, near Tunbridge Wells | q=Scotney Castle
+# East Sussex
+Seven Sisters Cliffs, near Seaford and Eastbourne | q=Seven Sisters cliffs
+Rye, East Sussex | q=Rye East Sussex
+Bodiam Castle, near Robertsbridge, East Sussex | q=Bodiam Castle
+# West Sussex
+Wiston Estate, near Steyning, West Sussex | q=Wiston Estate
+# Oxfordshire
+Oxford, Oxfordshire | q=Oxford
+Great Tew, Cotswolds, Oxfordshire | q=Great Tew
+# Cambridgeshire
+Cambridge, Cambridgeshire | q=Cambridge England
+# Gloucestershire
+Bibury, Cotswolds | q=Bibury
+Bourton-on-the-Water, Cotswolds | q=Bourton-on-the-Water
+Puzzlewood, Forest of Dean, near Coleford | q=Puzzlewood
+Highgrove Gardens, Doughton, near Tetbury | q=Highgrove House
+# Cotswolds
+The Cotswolds | q=Cotswolds | note=Spans Gloucestershire, Oxfordshire, Warwickshire, Worcestershire and Wiltshire
+Naunton | q=Naunton Gloucestershire
+Eastleach | q=Eastleach
+Snowshill, near Broadway | q=Snowshill
+Coln St Aldwyns | q=Coln St Aldwyns
+Guiting Power | q=Guiting Power
+Blockley | q=Blockley
+Ebrington | q=Ebrington Gloucestershire
+Paxford | q=Paxford
+Upper Slaughter | q=Upper Slaughter
+# Somerset
+Bath, Somerset | q=Bath Somerset
+Roman Baths, Bath | q=Roman Baths Bath
+Royal Crescent, Bath | q=Royal Crescent Bath
+Prior Park Landscape Garden, Bath | q=Prior Park Landscape Garden
+Jane Austen Festival, Bath | q=Jane Austen Centre Bath | note=Annual festival held in Bath
+Wells, Somerset | q=Wells Somerset
+Iford Manor Gardens, near Bradford-on-Avon | q=Iford Manor
+Tyntesfield, near Wraxall, Bristol | q=Tyntesfield
+# Wiltshire
+Stourhead, Stourton, near Warminster | q=Stourhead
+Great Chalfield Manor, near Atworth, Melksham | q=Great Chalfield Manor
+Bowood House and Gardens, Derry Hill, near Calne | q=Bowood House
+Avebury Stone Circle, Avebury | q=Avebury
+Stonehenge, near Amesbury | q=Stonehenge
+Castle Combe, Wiltshire | q=Castle Combe
+# Dorset
+Corfe Castle, Isle of Purbeck, Dorset | q=Corfe Castle
+Gold Hill, Shaftesbury, Dorset | q=Gold Hill Shaftesbury
+Thomas Hardy's Cottage, Higher Bockhampton, near Dorchester | q=Hardy's Cottage
+# Devon
+Clovelly, North Devon | q=Clovelly
+# Cornwall
+St Michael's Mount, Marazion, Cornwall | q=St Michael's Mount
+Port Isaac, North Cornwall | q=Port Isaac
+Polperro, near Looe, Cornwall | q=Polperro
+# Hampshire
+Mottisfont, near Romsey, Hampshire | q=Mottisfont
+# Berkshire
+Basildon Park, Lower Basildon, near Reading, Berkshire | q=Basildon Park
+# Lincolnshire
+Burghley House, Stamford, Lincolnshire | q=Burghley House
+Stamford, Lincolnshire | q=Stamford Lincolnshire
+Lincoln Cathedral Quarter, Lincoln | q=Lincoln Cathedral
+Lincoln's Medieval Quarter, Lincoln | q=Steep Hill Lincoln | approx
+# Suffolk
+Lavenham, Suffolk | q=Lavenham
+# Derbyshire
+Chatsworth House, near Bakewell, Derbyshire | q=Chatsworth House
+Matlock, Derbyshire, Peak District | q=Matlock Derbyshire
+Derbyshire Dales, near Bakewell, Peak District | q=Derbyshire Dales
+1950s American Diner, Church Gresley, near Swadlincote, Derbyshire | q=Church Gresley | approx | note=American-style diner; exact venue to confirm
+Buxton, Derbyshire | q=Buxton Derbyshire
+# Shropshire
+Ludlow, Shropshire | q=Ludlow
+Ironbridge Gorge, Ironbridge, Shropshire | q=Ironbridge Gorge
+# Cheshire
+Chester, Cheshire | q=Chester Cheshire
+Chester's Roman Walls | q=Chester city walls
+The Rows, Chester | q=Chester Rows
+# West Midlands
+Bournville, Birmingham | q=Bournville
+# Merseyside
+Port Sunlight, Wirral, Merseyside | q=Port Sunlight
+# West Yorkshire
+Saltaire, Shipley, West Yorkshire | q=Saltaire
+Haworth, West Yorkshire | q=Haworth
+# North Yorkshire
+York, North Yorkshire | q=York North Yorkshire
+The Shambles, York | q=The Shambles York
+Knaresborough, North Yorkshire | q=Knaresborough
+Robin Hood's Bay, near Whitby, North Yorkshire | q=Robin Hood's Bay
+Staithes, North Yorkshire | q=Staithes
+Swinton Estate and Swinton Park Hotel, near Masham, North Yorkshire | q=Swinton Park
+# Northumberland
+Alnwick Castle, Alnwick, Northumberland | q=Alnwick Castle
+Alnwick Garden, Alnwick, Northumberland | q=Alnwick Garden
+Lilidorei, The Alnwick Garden, Alnwick, Northumberland | q=Lilidorei Alnwick
+Chillingham Castle, near Alnwick, Northumberland | q=Chillingham Castle
+Bamburgh Castle, Bamburgh, overlooking Bamburgh Beach | q=Bamburgh Castle
+Holy Island of Lindisfarne, near Berwick-upon-Tweed | q=Lindisfarne
+Farne Islands, off the Northumberland coast, near Seahouses | q=Farne Islands
+Dunstanburgh Castle, near Craster | q=Dunstanburgh Castle
+Warkworth Castle, Warkworth, near Amble | q=Warkworth Castle
+Druridge Bay, Northumberland coast | q=Druridge Bay
+Cragside, Rothbury, Northumberland | q=Cragside
+Wallington, near Cambo, Northumberland | q=Wallington Hall
+Kielder Water and Forest Park, near Kielder | q=Kielder Water
+Northumberland National Park | q=Northumberland National Park
+Hadrian's Wall, Northumberland section, including Housesteads Roman Fort | q=Housesteads Roman Fort | alias=Hadrian's Wall
+Vindolanda Roman archaeological site, near Bardon Mill | q=Vindolanda
+College Valley, near Wooler, Northumberland | q=College Valley
+Simonside Hills, near Rothbury | q=Simonside Hills
+# County Durham
+Durham Cathedral, Durham | q=Durham Cathedral
+Beamish, The Living Museum of the North, near Stanley, County Durham | q=Beamish Museum
+# Greater Manchester
+John Rylands Library, Manchester | q=John Rylands Library
+# Cumbria — Lake District
+Windermere, Lake District | q=Windermere
+Buttermere, Lake District | q=Buttermere lake
+Aira Force, near Ullswater, Lake District | q=Aira Force
+Hardknott Pass, Eskdale, Lake District | q=Hardknott Pass
+Lowther Castle and Gardens, near Penrith, Cumbria | q=Lowther Castle
+Slater's Bridge, Little Langdale, Lake District | q=Slater's Bridge Little Langdale
+Wray Castle, near Ambleside, Lake Windermere | q=Wray Castle
+Ennerdale Water, Western Lake District | q=Ennerdale Water
+Haweswater Reservoir, near Bampton, Cumbria | q=Haweswater Reservoir
+Crummock Water, near Buttermere, Lake District | q=Crummock Water
+Kirkstone Pass, between Ambleside and Patterdale, Lake District | q=Kirkstone Pass
+Blea Tarn, Great Langdale, Lake District | q=Blea Tarn Langdale
+Bowder Stone, Borrowdale, Lake District | q=Bowder Stone
+Bassenthwaite Lake, near Keswick, Lake District | q=Bassenthwaite Lake
+
+# Unresolved: no fixed venue or location to confirm. Reported to the owner, not pinned.
+!! Hobbit House (Texas) | Location to confirm
+!! Ball by Cercle de France (France) | Location to confirm
+!! Toy Train Cafe (Thailand) | Exact venue not reliably identified
+!! Natural Disaster Simulator (China) | Location to be confirmed
+!! 24-Hour Spa (China) | Location to be confirmed
+!! JDM Tour (Tokyo) | Experience with no fixed venue
+!! Overnight train from Paris to Florence (France/Italy) | Route, not a place
+!! Galway pub (Ireland) | No venue named
+!! Shells for lunch in Strandhill (Ireland) | Exact venue unclear
+!! Other volcano hikes (Guatemala) | Depends on route and difficulty

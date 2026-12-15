@@ -1,3 +1,4 @@
+import { whereLine } from '@/lib/flags';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -10,7 +11,7 @@ import { bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
 import { MONTHS, timeAgo } from '@/lib/format';
 import { ExpandPanel } from './ExpandPanel';
 import { CATEGORY, PlaceArt } from './PlaceArt';
-import { MarkBar } from './MarkButtons';
+import { PlaceActions } from './MarkButtons';
 import { BestTimeChart } from './BestTimeChart';
 import { Button, IconButton, Text } from './ui';
 import { MaskReveal } from './motion';
@@ -84,9 +85,9 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
             <MaskReveal mode="rise" delay={80}>
               <Text variant="display" numberOfLines={2}>{place.name}</Text>
             </MaskReveal>
-            <Text variant="body" muted>{[place.city, place.country].filter(Boolean).join(', ')}</Text>
+            <Text variant="body" muted>{whereLine(place)}</Text>
           </View>
-          <MarkBar placeId={placeId} name={place.name} />
+          <PlaceActions placeId={placeId} name={place.name} />
           {place.blurb ? <Text variant="body" muted>{place.blurb}</Text> : null}
           <View style={{ gap: space.sm, backgroundColor: c.surface, padding: space.lg, borderRadius: radius.lg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

@@ -8,6 +8,7 @@ import { useSettings } from '@/store/settings';
 import type { PostType, Stop, StopCategory } from '@/data/types';
 import { CURRENCIES, addDaysISO, fmtDay, fmtDuration, fmtTime, todayISO, uid } from '@/lib/format';
 import { success } from '@/lib/haptics';
+import { whereLine } from '@/lib/flags';
 import { RubberSheet, SheetFooter } from './RubberSheet';
 import { Button, Chip, Input, Tap, Text } from './ui';
 import { Field, MonthGrid, Stars, Stepper } from './forms';
@@ -19,7 +20,6 @@ const POST_TYPES: { value: PostType; label: string; icon: any; hint: string }[] 
   { value: 'tip', label: 'Tip', icon: 'bulb-outline', hint: 'What would you tell a friend going there?' },
   { value: 'timing', label: 'Timing', icon: 'time-outline', hint: 'Opening hours, crowd-free slots, how long to allow…' },
   { value: 'best_time', label: 'Best time', icon: 'calendar-outline', hint: 'Why these months?' },
-  { value: 'review', label: 'Review', icon: 'star-outline', hint: 'How was it?' },
 ];
 
 export function ComposeHost() {
@@ -43,12 +43,11 @@ function ComposeForm({ placeId }: { placeId: string }) {
   const [type, setType] = useState<PostType>('tip');
   const [body, setBody] = useState('');
   const [months, setMonths] = useState<number[]>([]);
-  const [rating, setRating] = useState(0);
   const { tick, fire } = usePulse();
 
-  const ok = body.trim().length > 2 && (type !== 'best_time' || months.length > 0) && (type !== 'review' || rating > 0);
+  const ok = body.trim().length > 2 && (type !== 'best_time' || months.length > 0);
   const post = () => {
-    addPost({ placeId, type, body: body.trim(), months: type === 'best_time' ? months : undefined, rating: type === 'review' ? rating : undefined });
+    addPost({ placeId, type, body: body.trim(), months: type === 'best_time' ? months : undefined });
     fire(); success(); toast('Posted');
     setTimeout(close, 240);
   };
@@ -60,7 +59,6 @@ function ComposeForm({ placeId }: { placeId: string }) {
         {POST_TYPES.map((t) => <Chip key={t.value} label={t.label} icon={t.icon} active={type === t.value} onPress={() => setType(t.value)} />)}
       </View>
       {type === 'best_time' && <Field label="Which months?"><MonthGrid value={months} onChange={setMonths} /></Field>}
-      {type === 'review' && <Field label="Your rating"><Stars value={rating} onChange={setRating} /></Field>}
       <Input
         value={body} onChangeText={setBody} multiline placeholder={POST_TYPES.find((t) => t.value === type)?.hint}
         style={{ minHeight: 110, paddingTop: 14, textAlignVertical: 'top' }}
@@ -69,6 +67,73 @@ function ComposeForm({ placeId }: { placeId: string }) {
         <View>
           <Button label="Post" icon="paper-plane" onPress={post} disabled={!ok} full />
           <PulseRing trigger={tick} color={c.accent} radius={radius.pill} />
+        </View>
+      </SheetFooter>
+    </>
+  );
+}
+
+/* ------------------------------ Rate a place ------------------------------ */
+
+const RATING_WORDS = ['', 'Not for me', 'Okay', 'Good', 'Great', 'Loved it'];
+
+export function RateHost() {
+  const rate = useUI((s) => s.rate);
+  const close = useUI((s) => s.closeRate);
+  const [shown, setShown] = useState<string | null>(null);
+  useEffect(() => { if (rate) setShown(rate.placeId); }, [rate]);
+  return (
+    <RubberSheet open={!!rate} onClose={close} onClosed={() => setShown(null)} title="Rate this place">
+      {shown && <RateForm key={shown} placeId={shown} />}
+    </RubberSheet>
+  );
+}
+
+function RateForm({ placeId }: { placeId: string }) {
+  const { c } = useTheme();
+  const place = useApp((s) => s.places[placeId]);
+  const existing = useApp((s) => s.posts.find((p) => p.mine && p.type === 'review' && p.placeId === placeId));
+  const visited = useApp((s) => !!s.marks[placeId]?.visited);
+  const ratePlace = useApp((s) => s.ratePlace);
+  const removeRating = useApp((s) => s.removeRating);
+  const close = useUI((s) => s.closeRate);
+  const toast = useUI((s) => s.showToast);
+  const [rating, setRating] = useState(existing?.rating ?? 0);
+  const [comment, setComment] = useState(existing?.body ?? '');
+  const { tick, fire } = usePulse();
+
+  const save = () => {
+    ratePlace(placeId, rating, comment);
+    fire(); success();
+    toast(`Rated ${rating}/5${visited ? '' : ' · marked as visited'}${place ? ` · ${place.name}` : ''}`);
+    setTimeout(close, 240);
+  };
+  const remove = () => {
+    removeRating(placeId);
+    toast('Rating removed');
+    close();
+  };
+
+  return (
+    <>
+      <Text variant="body" muted>{place?.name}{place ? ` · ${whereLine(place)}` : ''}</Text>
+      <View style={{ alignItems: 'center', gap: 4 }}>
+        <Stars value={rating} onChange={setRating} size={44} />
+        <Text variant="bodyStrong" color={rating ? c.accent : c.textFaint}>{rating ? RATING_WORDS[rating] : 'Tap a star'}</Text>
+      </View>
+      <Input
+        value={comment} onChangeText={setComment} multiline maxLength={600}
+        placeholder="What would you tell the next traveller? (optional)"
+        style={{ minHeight: 110, paddingTop: 14, textAlignVertical: 'top' }}
+      />
+      {!visited && <Text variant="small" faint>Rating a place also marks it as visited.</Text>}
+      <SheetFooter>
+        <View style={{ gap: space.sm }}>
+          <View>
+            <Button label={existing ? 'Update rating' : 'Save rating'} icon="star" onPress={save} disabled={rating === 0} full />
+            <PulseRing trigger={tick} color={c.accent} radius={radius.pill} />
+          </View>
+          {existing && <Button label="Remove my rating" kind="soft" size="md" onPress={remove} full />}
         </View>
       </SheetFooter>
     </>

@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { whereLine } from '@/lib/flags';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
@@ -156,7 +157,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
                 <PlaceArt place={p} style={{ width: 48, height: 48, borderRadius: radius.sm }} iconSize={20} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong" numberOfLines={1}>{p.name}</Text>
-                  <Text variant="small" muted numberOfLines={1}>{[p.city, p.country].filter(Boolean).join(', ')}</Text>
+                  <Text variant="small" muted numberOfLines={1}>{whereLine(p)}</Text>
                 </View>
                 {picked?.id === p.id && <Ionicons name="checkmark-circle" size={22} color={c.accent} />}
               </Tap>

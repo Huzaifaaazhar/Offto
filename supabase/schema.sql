@@ -13,6 +13,15 @@ create table places (
   google_place_id text unique,
   name text not null,
   city text, country text,
+  iso text,                                    -- 'PK', or 'GB-SCT' for UK nations; drives the flag
+  region text, district text, state text,
+  kinds text[] not null default '{}',          -- castle, lake, waterfall, old town ... (search + filters)
+  aliases text[] not null default '{}',
+  note text,
+  approx boolean not null default false,       -- pin is a best guess
+  source text not null default 'catalog',      -- catalog | google | osm | user
+  wikipedia text, osm text,
+  photo_credit text, source_url text,
   category text not null default 'landmark'
     check (category in ('landmark','nature','food','beach','culture','stay','adventure')),
   location geography(point, 4326) not null,
@@ -25,6 +34,8 @@ create table places (
   created_at timestamptz not null default now()
 );
 create index places_location_idx on places using gist (location);
+create index places_kinds_idx on places using gin (kinds);
+create index places_iso_idx on places (iso);
 
 -- The "IMDb layer": wishlist / visited / favorite per user and place.
 create table place_marks (

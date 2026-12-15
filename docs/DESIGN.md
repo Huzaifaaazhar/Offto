@@ -20,3 +20,17 @@ You → Settings. Every colour is a token in `src/theme/index.tsx` with a light 
 - Every `Tap` takes `accessibilityLabel`/`accessibilityRole`; selected states are exposed.
 - Colour is never the only signal: states also change icon and label.
 - Motion is short and non-looping except the skeleton shimmer.
+
+## Place page: wishlist, visited, rate
+The block follows the IMDb pattern: two full-width 56pt actions (Fitts) and a row of three numbers.
+
+| Control | Behaviour |
+|---|---|
+| **Add to wishlist** | Outlined, full width. On: the bookmark crossfades (with blur) into a check, the border and fill take the accent colour, a ring pulses out of it. |
+| **Mark as visited** | Tinted fill with an eye icon; on: eye → check-circle, shows the date. Marking visited removes the place from the wishlist. |
+| **★ rating / Rate this / ♡** | Average traveller rating, your own rating, favourite. "Rate this" opens a sheet: 5 big stars, an optional comment, one review per place. Rating a place also marks it visited so the three states never disagree. |
+
+Code: `PlaceActions` in `components/MarkButtons.tsx`, `RateHost` in `components/Sheets.tsx`, `ratePlace` / `removeRating` in `store/index.ts`.
+
+## Search and filters
+Frequency of use: search is the first thing in the Explore sheet; filters are one tap away and never block it. Hick's law: the filter sheet has two tabs (Where, What) and the screen shows four controls. The query is parsed in `lib/search.ts` into kinds, locations and free text; what was understood is shown back as chips so the result is never a mystery.

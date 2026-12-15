@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, View, useWindowDimensions } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
@@ -8,16 +8,19 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
-import { EMPTY_MARK, bestMonthLabelIndexes, monthVotes, ratingOf } from '@/store/selectors';
+import { EMPTY_MARK, bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
 import { fmtDuration } from '@/lib/format';
+import { whereLine } from '@/lib/flags';
+import { KIND_BY_KEY } from '@/lib/kinds';
+import { enrich } from '@/lib/discover';
+import { googleDirectionsUrl, googleMapsUrl } from '@/lib/places';
 import { CATEGORY, PlaceArt } from '@/components/PlaceArt';
-import { MarkBar } from '@/components/MarkButtons';
+import { PlaceActions } from '@/components/MarkButtons';
 import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
 import { monthRanges } from '@/components/PlacePreview';
-import { Stars } from '@/components/forms';
 import { MaskReveal } from '@/components/motion';
-import { Button, Card, EmptyState, IconButton, Segmented, Text } from '@/components/ui';
+import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
 
 type Filter = 'all' | 'tip' | 'timing' | 'review';
 
@@ -32,7 +35,16 @@ export default function PlacePage() {
   const mark = useApp((s) => s.marks[id]) ?? EMPTY_MARK;
   const openCompose = useUI((s) => s.openCompose);
   const openAddToTrip = useUI((s) => s.openAddToTrip);
+  const patchPlace = useApp((s) => s.patchPlace);
   const [filter, setFilter] = useState<Filter>('all');
+
+  // Places found on the map arrive without a description or photo; fetch them from Wikipedia once.
+  useEffect(() => {
+    if (!place || place.source === 'catalog' || place.blurb || !place.wikipedia) return;
+    const ctl = new AbortController();
+    enrich(place, ctl.signal).then((patch) => { if (patch) patchPlace(place.id, patch); });
+    return () => ctl.abort();
+  }, [place?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!place) {
     return (
@@ -45,7 +57,6 @@ export default function PlacePage() {
   const mine = posts.filter((p) => p.placeId === id);
   const votes = monthVotes(place, posts);
   const best = bestMonthLabelIndexes(votes);
-  const rating = ratingOf(id, posts);
   const shown = mine.filter((p) => (filter === 'all' ? p.type !== 'best_time' : p.type === filter));
   const reels = saves.filter((s) => s.placeId === id);
   const heroH = 340;
@@ -61,13 +72,13 @@ export default function PlacePage() {
               <MaskReveal mode="rise" delay={260}>
                 <Text variant="display" color="#fff" numberOfLines={2} style={{ maxWidth: win.width - 2 * space.lg }}>{place.name}</Text>
               </MaskReveal>
-              <Text variant="body" color="rgba(255,255,255,0.9)">{[place.city, place.country].filter(Boolean).join(', ')}</Text>
+              <Text variant="body" color="rgba(255,255,255,0.9)">{whereLine(place)}</Text>
             </View>
           </PlaceArt>
         </MaskReveal>
 
         <View style={{ padding: space.lg, gap: space.xl }}>
-          <MarkBar placeId={id} name={place.name} />
+          <PlaceActions placeId={id} name={place.name} />
 
           {place.photos && place.photos.length > 1 && (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces contentContainerStyle={{ gap: space.sm }} style={{ marginHorizontal: -space.lg }}>
@@ -86,6 +97,22 @@ export default function PlacePage() {
               {place.hours ? <Fact icon="calendar-outline" text={place.hours} /> : null}
             </View>
             {place.blurb ? <Text variant="body" muted>{place.blurb}</Text> : null}
+            {place.kinds && place.kinds.length > 0 && (
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {place.kinds.map((k) => (
+                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.accentSoft, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
+                    <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accent} />
+                    <Text variant="tiny" color={c.accent}>{(KIND_BY_KEY[k]?.label ?? k).toUpperCase()}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+            {place.note ? (
+              <View style={{ flexDirection: 'row', gap: space.sm, backgroundColor: c.surfaceAlt, padding: space.md, borderRadius: radius.md }}>
+                <Ionicons name="information-circle-outline" size={18} color={c.textMuted} />
+                <Text variant="small" muted style={{ flex: 1 }}>{place.note}</Text>
+              </View>
+            ) : null}
             <View style={{ flexDirection: 'row', gap: space.xl, marginTop: space.sm }}>
               {place.googleRating ? (
                 <View>
@@ -93,20 +120,20 @@ export default function PlacePage() {
                   <Text variant="title">{place.googleRating.toFixed(1)} <Text variant="small" faint>({place.googleRatingCount?.toLocaleString('en-US')})</Text></Text>
                 </View>
               ) : null}
-              <View>
-                <Text variant="tiny" faint>OFFTO TRAVELLERS</Text>
-                {rating ? (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <Text variant="title">{rating.avg.toFixed(1)}</Text>
-                    <Stars value={rating.avg} size={16} />
-                    <Text variant="small" faint>({rating.count})</Text>
-                  </View>
-                ) : (
-                  <Text variant="small" muted>No reviews yet</Text>
-                )}
-              </View>
             </View>
           </View>
+
+          <Card style={{ padding: space.lg, gap: space.md }}>
+            <View style={{ gap: 2 }}>
+              <Text variant="small" muted>Location</Text>
+              <Text variant="bodyStrong">{[place.district, place.region, place.state].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ') || whereLine(place, false)}</Text>
+              <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.approx ? ' · approximate pin' : ''}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: space.sm }}>
+              <Button label="Open in Maps" icon="location" kind="soft" size="md" onPress={() => Linking.openURL(googleMapsUrl(place))} style={{ flex: 1 }} />
+              <Button label="Directions" icon="navigate" kind="soft" size="md" onPress={() => Linking.openURL(googleDirectionsUrl(place))} style={{ flex: 1 }} />
+            </View>
+          </Card>
 
           <Card style={{ padding: space.lg, gap: space.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -131,6 +158,13 @@ export default function PlacePage() {
                 </Card>
               ))}
             </View>
+          )}
+
+          {(place.sourceUrl || place.photoCredit) && (
+            <Tap onPress={place.sourceUrl ? () => Linking.openURL(place.sourceUrl!) : undefined} minSize={false} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <Ionicons name="book-outline" size={14} color={c.textFaint} />
+              <Text variant="tiny" faint>{place.sourceUrl ? 'DESCRIPTION: WIKIPEDIA' : ''}{place.photoCredit ? `${place.sourceUrl ? ' · ' : ''}PHOTO: ${place.photoCredit.toUpperCase()}` : ''}</Text>
+            </Tap>
           )}
 
           <View style={{ gap: space.md }}>

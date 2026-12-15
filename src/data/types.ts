@@ -16,8 +16,6 @@ export interface Place {
   lat: number;
   lng: number;
   blurb: string;
-  /** Hero photo. Filled from Google Places photos when a key is configured, or from places.json. */
-  photoUrl?: string;
   photos?: string[];
   googlePlaceId?: string;
   googleRating?: number;
@@ -31,8 +29,27 @@ export interface Place {
   /** Months (1-12) that are generally best to visit. Community votes are added on top. */
   bestMonths: number[];
   tags: string[];
-  /** Placeholder data that ships with the app. Can be removed in Settings. */
-  sample?: boolean;
+  /** ISO 3166 code ("PK") or a UK nation key ("GB-SCT"). Drives the flag and country filters. */
+  iso?: string;
+  /** Region / district heading, e.g. "Astore District, Gilgit-Baltistan". */
+  region?: string;
+  district?: string;
+  state?: string;
+  /** Searchable types: castle, lake, waterfall, old town, ... */
+  kinds?: string[];
+  aliases?: string[];
+  note?: string;
+  /** Pin is a best guess (area or nearest match), not a verified venue. */
+  approx?: boolean;
+  photoUrl?: string;
+  photoCredit?: string;
+  /** Where the description and photo came from (Wikipedia article URL). */
+  sourceUrl?: string;
+  /** Where this place record came from. */
+  source?: 'catalog' | 'google' | 'osm' | 'user';
+  osm?: string;
+  /** Wikipedia article as "en:Title" (from OSM tags). Used to fetch a description and photo on demand. */
+  wikipedia?: string;
 }
 
 export interface Mark {
@@ -111,5 +128,4 @@ export interface Post {
   likedByMe?: boolean;
   mine?: boolean;
   createdAt: number;
-  sample?: boolean;
 }

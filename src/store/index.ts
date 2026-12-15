@@ -4,7 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
   Day, Expense, Mark, Place, Post, ReelSave, Stop, StopCategory, Trip,
 } from '@/data/types';
-import { SAMPLE_PLACES, SAMPLE_POSTS } from '@/data/sample';
+import { CATALOG } from '@/data/catalog';
 import { addDaysISO, platformFromUrl, todayISO, uid } from '@/lib/format';
 
 /**
@@ -21,7 +21,8 @@ interface AppState {
 
   upsertPlace: (p: Place) => void;
   importPlaces: (list: Partial<Place>[]) => number;
-  clearSamples: () => void;
+  /** Merge extra fields (photo, blurb...) into an existing place, e.g. after a lazy Wikipedia lookup. */
+  patchPlace: (id: string, patch: Partial<Place>) => void;
   resetAll: () => void;
 
   toggleWishlist: (placeId: string) => boolean;
@@ -45,11 +46,26 @@ interface AppState {
   removeExpense: (tripId: string, expenseId: string) => void;
 
   addPost: (p: Omit<Post, 'id' | 'createdAt' | 'likes' | 'mine' | 'author'>) => void;
+  /** Rate a place (1-5) with an optional comment. One review per place; rating it also marks it visited. */
+  ratePlace: (placeId: string, rating: number, comment: string) => void;
+  removeRating: (placeId: string) => void;
   toggleLike: (postId: string) => void;
   removePost: (postId: string) => void;
 }
 
 const indexPlaces = (list: Place[]) => Object.fromEntries(list.map((p) => [p.id, p]));
+const CATALOG_INDEX = indexPlaces(CATALOG);
+
+/** Places we keep on the device: anything that did not ship in the catalog and is actually used. */
+function usedExtras(s: Pick<AppState, 'places' | 'marks' | 'saves' | 'trips' | 'posts'>): Place[] {
+  const used = new Set<string>([
+    ...Object.keys(s.marks),
+    ...s.saves.map((x) => x.placeId).filter((x): x is string => !!x),
+    ...s.trips.flatMap((t) => t.days.flatMap((d) => d.stops.map((x) => x.placeId).filter((x): x is string => !!x))),
+    ...s.posts.filter((p) => p.mine).map((p) => p.placeId),
+  ]);
+  return Object.values(s.places).filter((p) => p.source !== 'catalog' && used.has(p.id));
+}
 
 const touchTrip = (t: Trip): Trip => ({ ...t, updatedAt: Date.now() });
 
@@ -61,11 +77,11 @@ const mapTrip = (trips: Trip[], id: string, fn: (t: Trip) => Trip) =>
 export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
-      places: indexPlaces(SAMPLE_PLACES),
+      places: CATALOG_INDEX,
       marks: {},
       saves: [],
       trips: [],
-      posts: SAMPLE_POSTS,
+      posts: [],
 
       upsertPlace: (p) => set((s) => ({ places: { ...s.places, [p.id]: { ...s.places[p.id], ...p } } })),
 
@@ -78,7 +94,7 @@ export const useApp = create<AppState>()(
               valid.map((p): Place => ({
                 ...p,
                 typicalMinutes: p.typicalMinutes ?? 120, bestMonths: p.bestMonths ?? [], tags: p.tags ?? [],
-                category: p.category ?? 'landmark', blurb: p.blurb ?? '', city: p.city ?? '', country: p.country ?? '', sample: false,
+                category: p.category ?? 'landmark', blurb: p.blurb ?? '', city: p.city ?? '', country: p.country ?? '', source: p.source ?? 'user',
               })),
             ),
           },
@@ -86,20 +102,10 @@ export const useApp = create<AppState>()(
         return valid.length;
       },
 
-      clearSamples: () =>
-        set((s) => {
-          const keep = Object.values(s.places).filter((p) => !p.sample);
-          const keepIds = new Set(keep.map((p) => p.id));
-          return {
-            places: indexPlaces(keep),
-            marks: Object.fromEntries(Object.entries(s.marks).filter(([id]) => keepIds.has(id))),
-            saves: s.saves.map((r) => (r.placeId && !keepIds.has(r.placeId) ? { ...r, placeId: undefined } : r)),
-            posts: s.posts.filter((p) => !p.sample && keepIds.has(p.placeId)),
-          };
-        }),
+      patchPlace: (id, patch) =>
+        set((s) => (s.places[id] ? { places: { ...s.places, [id]: { ...s.places[id], ...patch } } } : s)),
 
-      resetAll: () =>
-        set({ places: indexPlaces(SAMPLE_PLACES), marks: {}, saves: [], trips: [], posts: SAMPLE_POSTS }),
+      resetAll: () => set({ places: CATALOG_INDEX, marks: {}, saves: [], trips: [], posts: [] }),
 
       toggleWishlist: (placeId) => {
         const cur = get().marks[placeId] ?? blankMark();
@@ -196,6 +202,21 @@ export const useApp = create<AppState>()(
         set((s) => ({
           posts: [{ ...p, id: uid(), author: 'You', likes: 0, mine: true, createdAt: Date.now() }, ...s.posts],
         })),
+      ratePlace: (placeId, rating, comment) =>
+        set((s) => {
+          const body = comment.trim();
+          const existing = s.posts.find((p) => p.mine && p.type === 'review' && p.placeId === placeId);
+          const posts = existing
+            ? s.posts.map((p) => (p === existing ? { ...p, rating, body, createdAt: Date.now() } : p))
+            : [{ id: uid(), placeId, type: 'review' as const, author: 'You', body, rating, likes: 0, mine: true, createdAt: Date.now() }, ...s.posts];
+          const cur = s.marks[placeId] ?? blankMark();
+          const marks = cur.visited
+            ? s.marks
+            : { ...s.marks, [placeId]: { ...cur, visited: true, wishlist: false, visitedAt: Date.now(), updatedAt: Date.now() } };
+          return { posts, marks };
+        }),
+      removeRating: (placeId) =>
+        set((s) => ({ posts: s.posts.filter((p) => !(p.mine && p.type === 'review' && p.placeId === placeId)) })),
       toggleLike: (postId) =>
         set((s) => ({
           posts: s.posts.map((p) =>
@@ -204,7 +225,27 @@ export const useApp = create<AppState>()(
         })),
       removePost: (postId) => set((s) => ({ posts: s.posts.filter((p) => p.id !== postId) })),
     }),
-    { name: 'offto-data', version: 1, storage: createJSONStorage(() => AsyncStorage) },
+    {
+      name: 'offto-data',
+      version: 2,
+      storage: createJSONStorage(() => AsyncStorage),
+      // The catalog ships with the app, so only the user's own data and extra places are stored.
+      partialize: (s) => ({ marks: s.marks, saves: s.saves, trips: s.trips, posts: s.posts, extraPlaces: usedExtras(s) }),
+      // v1 stored sample places and sample posts; keep only what the traveller created.
+      migrate: (old: any, version) => {
+        if (version < 2) return { marks: old?.marks ?? {}, saves: old?.saves ?? [], trips: old?.trips ?? [], posts: (old?.posts ?? []).filter((p: Post) => p.mine), extraPlaces: [] };
+        return old;
+      },
+      merge: (persisted: any, current) => {
+        const extras: Place[] = persisted?.extraPlaces ?? [];
+        const places = { ...current.places, ...indexPlaces(extras) };
+        const marks = Object.fromEntries(Object.entries<Mark>(persisted?.marks ?? {}).filter(([id]) => places[id]));
+        return {
+          ...current, places, marks,
+          saves: persisted?.saves ?? [], trips: persisted?.trips ?? [], posts: (persisted?.posts ?? []).filter((p: Post) => p.mine || places[p.placeId]),
+        };
+      },
+    },
   ),
 );
 

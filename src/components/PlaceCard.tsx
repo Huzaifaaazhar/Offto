@@ -6,15 +6,17 @@ import type { Place } from '@/data/types';
 import { radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { fmtDistance } from '@/lib/format';
+import { whereLine } from '@/lib/flags';
 import { CATEGORY, PlaceArt } from './PlaceArt';
 import { MarkButton } from './MarkButtons';
 import { Tap, Text } from './ui';
 
 /** Measures the card on press so the preview can grow out of exactly this element. */
-export function useExpandFrom(placeId: string, borderRadius: number) {
+export function useExpandFrom(placeId: string, borderRadius: number, beforeOpen?: () => void) {
   const ref = useRef<any>(null);
   const open = useUI((s) => s.openPreview);
   const press = () => {
+    beforeOpen?.();
     ref.current?.measureInWindow((x: number, y: number, width: number, height: number) => {
       open(placeId, { x, y, width, height });
     });
@@ -25,9 +27,9 @@ export function useExpandFrom(placeId: string, borderRadius: number) {
 
 const isBestNow = (p: Place) => p.bestMonths.includes(new Date().getMonth() + 1);
 
-export function PlaceRow({ place, distanceKm }: { place: Place; distanceKm?: number }) {
+export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; distanceKm?: number; beforeOpen?: () => void }) {
   const { c } = useTheme();
-  const { ref, press } = useExpandFrom(place.id, radius.lg);
+  const { ref, press } = useExpandFrom(place.id, radius.lg, beforeOpen);
   return (
     <View
       ref={ref}
@@ -38,14 +40,14 @@ export function PlaceRow({ place, distanceKm }: { place: Place; distanceKm?: num
         onPress={press}
         scaleTo={0.985}
         accessibilityRole="button"
-        accessibilityLabel={`${place.name}, ${place.city}`}
+        accessibilityLabel={`${place.name}, ${whereLine(place, false)}`}
         style={{ flexDirection: 'row', alignItems: 'center', padding: space.sm, gap: space.md }}
       >
         <PlaceArt place={place} style={{ width: 72, height: 72, borderRadius: radius.md }} iconSize={28} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading" numberOfLines={1}>{place.name}</Text>
           <Text variant="small" muted numberOfLines={1}>
-            {place.city}{place.country ? `, ${place.country}` : ''}
+            {whereLine(place)}
             {distanceKm !== undefined ? `  ·  ${fmtDistance(distanceKm)} away` : ''}
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
@@ -68,12 +70,12 @@ export function PlaceTile({ place, width = 220, height = 280 }: { place: Place; 
   const { ref, press } = useExpandFrom(place.id, radius.xl);
   return (
     <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.xl, overflow: 'hidden' }}>
-      <Tap onPress={press} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${place.name}, ${place.city}`} style={{ width, height }}>
+      <Tap onPress={press} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${place.name}, ${whereLine(place, false)}`} style={{ width, height }}>
         <PlaceArt place={place} style={{ width, height }} iconSize={64} />
         <LinearGradient colors={['transparent', 'rgba(0,0,0,0.7)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.6 }} />
         <View style={{ position: 'absolute', left: space.lg, right: 64, bottom: space.lg, gap: 2 }}>
           <Text variant="heading" color="#fff" numberOfLines={2}>{place.name}</Text>
-          <Text variant="small" color="rgba(255,255,255,0.85)" numberOfLines={1}>{place.city}, {place.country}</Text>
+          <Text variant="small" color="rgba(255,255,255,0.85)" numberOfLines={1}>{whereLine(place)}</Text>
         </View>
       </Tap>
       <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>

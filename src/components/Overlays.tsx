@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SaveSheetHost } from './SaveSheet';
 import { PlacePreviewHost } from './PlacePreview';
-import { AddToTripHost, ComposeHost, NewTripHost, StopEditorHost } from './Sheets';
+import { AddToTripHost, ComposeHost, NewTripHost, RateHost, StopEditorHost } from './Sheets';
 import { ToastHost } from './Toast';
 import { Coachmark } from './Coachmark';
 
@@ -16,6 +16,7 @@ export function Overlays() {
       <AddToTripHost />
       <NewTripHost />
       <ComposeHost />
+      <RateHost />
       <StopEditorHost />
       <ToastHost />
     </View>

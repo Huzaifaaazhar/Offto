@@ -9,7 +9,7 @@ import { ease } from './motion';
 
 /** Small, non-blocking confirmation that sits above the tab bar. Auto-dismisses. */
 export function ToastHost() {
-  const { c, mode } = useTheme();
+  const { mode } = useTheme();
   const insets = useSafeAreaInsets();
   const toast = useUI((s) => s.toast);
   const [text, setText] = useState('');

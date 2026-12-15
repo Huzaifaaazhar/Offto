@@ -50,3 +50,7 @@ export function overlaps(stops: { id: string; start: number; durationMin: number
   }
   return bad;
 }
+
+/** The signed-in traveller's own review of a place, if any. */
+export const myReview = (placeId: string, posts: Post[]): Post | undefined =>
+  posts.find((p) => p.mine && p.type === 'review' && p.placeId === placeId);

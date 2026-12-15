@@ -13,11 +13,15 @@ interface UIState {
   save: { open: boolean; origin?: Rect; url?: string; caption?: string; linkId?: string };
   preview: { placeId: string; origin: Rect } | null;
   compose: { placeId: string } | null;
+  rate: { placeId: string; origin?: Rect } | null;
   stopEditor: { tripId: string; dayId: string; stopId?: string; placeId?: string } | null;
   newTrip: boolean;
   addToTrip: { placeId: string } | null;
   fabRect: Rect | null;
   toast: { id: number; text: string } | null;
+  /** Set by feed chips; the Explore tab applies it once and clears it. */
+  exploreIntent: { iso?: string[]; region?: string; kinds?: string[]; query?: string } | null;
+  setExploreIntent: (v: UIState['exploreIntent']) => void;
 
   openSave: (origin?: Rect, seed?: { url?: string; caption?: string; linkId?: string }) => void;
   closeSave: () => void;
@@ -25,6 +29,8 @@ interface UIState {
   closePreview: () => void;
   openCompose: (placeId: string) => void;
   closeCompose: () => void;
+  openRate: (placeId: string) => void;
+  closeRate: () => void;
   openStopEditor: (v: NonNullable<UIState['stopEditor']>) => void;
   closeStopEditor: () => void;
   setNewTrip: (v: boolean) => void;
@@ -38,11 +44,14 @@ export const useUI = create<UIState>((set) => ({
   save: { open: false },
   preview: null,
   compose: null,
+  rate: null,
   stopEditor: null,
   newTrip: false,
   addToTrip: null,
   fabRect: null,
   toast: null,
+  exploreIntent: null,
+  setExploreIntent: (exploreIntent) => set({ exploreIntent }),
   openSave: (origin, seed) =>
     set((s) => ({ save: { open: true, origin: origin ?? s.fabRect ?? s.save.origin, url: seed?.url, caption: seed?.caption, linkId: seed?.linkId } })),
   closeSave: () => set((s) => ({ save: { ...s.save, open: false } })),
@@ -50,6 +59,8 @@ export const useUI = create<UIState>((set) => ({
   closePreview: () => set({ preview: null }),
   openCompose: (placeId) => set({ compose: { placeId } }),
   closeCompose: () => set({ compose: null }),
+  openRate: (placeId) => set({ rate: { placeId } }),
+  closeRate: () => set({ rate: null }),
   openStopEditor: (stopEditor) => set({ stopEditor }),
   closeStopEditor: () => set({ stopEditor: null }),
   setNewTrip: (newTrip) => set({ newTrip }),

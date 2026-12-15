@@ -1,68 +1,161 @@
-import React, { useMemo, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { FlatList, ScrollView, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import { space, useTheme } from '@/theme';
 import { useApp } from '@/store';
-import { searchLocal } from '@/lib/places';
+import { useUI } from '@/store/ui';
+import { searchPlaces, type Interpretation } from '@/lib/search';
+import { discover } from '@/lib/discover';
+import { KIND_BY_KEY } from '@/lib/kinds';
+import { flagEmoji } from '@/lib/flags';
 import { MapCanvas } from '@/components/MapCanvas';
 import { SnapSheet } from '@/components/SnapSheet';
 import { PlaceRow } from '@/components/PlaceCard';
-import { Chip, EmptyState, Input, Text } from '@/components/ui';
+import { FilterSheet, NO_FILTERS, filterCount, type Filters } from '@/components/FilterSheet';
+import { Chip, EmptyState, Input, Skeleton, Tap, Text } from '@/components/ui';
 import type { Place } from '@/data/types';
 
-type Filter = 'all' | 'wishlist' | 'visited';
+type Mode = 'all' | 'wishlist' | 'visited';
 
 export default function Explore() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const places = useApp((s) => s.places);
   const marks = useApp((s) => s.marks);
-  const [filter, setFilter] = useState<Filter>('all');
+  const upsertPlace = useApp((s) => s.upsertPlace);
+  const intent = useUI((s) => s.exploreIntent);
+  const setIntent = useUI((s) => s.setExploreIntent);
+
+  const [mode, setMode] = useState<Mode>('all');
   const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>(NO_FILTERS);
+  const [filterOpen, setFilterOpen] = useState(false);
   const [snap, setSnap] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
   const [h, setH] = useState(0);
+  const [live, setLive] = useState<Place[]>([]);
+  const [liveBusy, setLiveBusy] = useState(false);
 
-  const list = useMemo(() => {
-    let l: Place[] = Object.values(places);
-    if (filter !== 'all') l = l.filter((p) => marks[p.id]?.[filter]);
-    if (query.trim()) {
-      const hit = new Set(searchLocal(query, l, 20).map((p) => p.id));
-      l = l.filter((p) => hit.has(p.id));
+  // Feed chips ("Scotland", "Castles") land here with an intent; apply it once.
+  useFocusEffect(
+    React.useCallback(() => {
+      if (!intent) return;
+      setFilters({ iso: intent.iso ?? [], region: intent.region, kinds: intent.kinds ?? [] });
+      setQuery(intent.query ?? '');
+      setMode('all');
+      setSnap(2);
+      setIntent(null);
+    }, [intent, setIntent]),
+  );
+
+  const all = useMemo(() => Object.values(places), [places]);
+  const base = useMemo(() => (mode === 'all' ? all : all.filter((p) => marks[p.id]?.[mode])), [all, marks, mode]);
+
+  const compute = (f: Filters) => {
+    const active = filterCount(f) > 0;
+    if (!query.trim() && !active) return { results: base, interpreted: { kinds: [], where: [], free: '' } as Interpretation };
+    if (!query.trim()) {
+      // filters only: run the engine with an empty query so the same matching applies
+      return searchPlaces('', base, { iso: f.iso, region: f.region, kinds: f.kinds });
     }
-    return selected ? [...l.filter((p) => p.id === selected), ...l.filter((p) => p.id !== selected)] : l;
-  }, [places, marks, filter, query, selected]);
+    return searchPlaces(query, base, { iso: f.iso, region: f.region, kinds: f.kinds });
+  };
+  const { results: local, interpreted } = useMemo(() => compute(filters), [base, query, filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Reach past the catalog once typing settles: Google when a key is set, OpenStreetMap otherwise.
+  const seq = useRef(0);
+  useEffect(() => {
+    setLive([]);
+    const text = query.trim();
+    if (mode !== 'all' || text.length < 3) { setLiveBusy(false); return; }
+    const mine = ++seq.current;
+    const ctl = new AbortController();
+    setLiveBusy(true);
+    const t = setTimeout(() => {
+      discover(text, all, ctl.signal)
+        .then((r) => { if (seq.current === mine) setLive(r); })
+        .catch(() => {})
+        .finally(() => { if (seq.current === mine) setLiveBusy(false); });
+    }, 650);
+    return () => { clearTimeout(t); ctl.abort(); };
+  }, [query, mode, all]);
+
+  const shownLocal = useMemo(
+    () => (selected ? [...local.filter((p) => p.id === selected), ...local.filter((p) => p.id !== selected)] : local),
+    [local, selected],
+  );
+  const mapPlaces = useMemo(() => [...local, ...live], [local, live]);
   const stateOf = (id: string) => (marks[id]?.visited ? 'visited' : marks[id]?.wishlist ? 'wishlist' : 'none');
   const heights = h ? [150, Math.round(h * 0.5), Math.round(h * 0.86)] : [150, 300, 500];
+  const nFilters = filterCount(filters);
+
+  const chips: { key: string; label: string; onRemove: () => void }[] = [
+    ...filters.iso.map((iso) => ({ key: `iso-${iso}`, label: `${flagEmoji(iso)} ${all.find((p) => p.iso === iso)?.country ?? iso}`, onRemove: () => setFilters((f) => ({ ...f, iso: f.iso.filter((x) => x !== iso), region: undefined })) })),
+    ...(filters.region ? [{ key: 'region', label: filters.region, onRemove: () => setFilters((f) => ({ ...f, region: undefined })) }] : []),
+    ...filters.kinds.map((k) => ({ key: `k-${k}`, label: KIND_BY_KEY[k]?.label ?? k, onRemove: () => setFilters((f) => ({ ...f, kinds: f.kinds.filter((x) => x !== k) })) })),
+  ];
+
+  const understood = query.trim() && (interpreted.kinds.length || interpreted.where.length);
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
       <MapCanvas
-        places={list}
+        places={mapPlaces}
         stateOf={stateOf}
         selectedId={selected}
         bottomInset={heights[1]}
         onPressPlace={(id) => { setSelected(id); setSnap(1); }}
       />
-      {/* Only three filters (Hick's law). */}
+      {/* Four controls on the map (Hick's law): the three lists and Filters. */}
       <View style={{ position: 'absolute', top: insets.top + space.md, left: space.lg, right: space.lg, flexDirection: 'row', gap: space.sm }}>
-        <Chip label="All" active={filter === 'all'} onPress={() => setFilter('all')} />
-        <Chip label="Wishlist" icon="bookmark" active={filter === 'wishlist'} onPress={() => setFilter('wishlist')} />
-        <Chip label="Visited" icon="checkmark-circle" active={filter === 'visited'} onPress={() => setFilter('visited')} tint={c.visited} />
+        <Chip label="All" active={mode === 'all'} onPress={() => setMode('all')} />
+        <Chip label="Wishlist" icon="bookmark" active={mode === 'wishlist'} onPress={() => setMode('wishlist')} />
+        <Chip label="Visited" icon="checkmark-circle" active={mode === 'visited'} onPress={() => setMode('visited')} tint={c.visited} />
+        <View style={{ flex: 1 }} />
+        <Chip label={nFilters ? `Filters · ${nFilters}` : 'Filters'} icon="options" active={nFilters > 0} onPress={() => setFilterOpen(true)} tint={c.text} />
       </View>
+
       {h > 0 && (
         <SnapSheet
           heights={heights} index={snap} onIndexChange={setSnap} containerHeight={h}
           header={
-            <Input
-              value={query} onChangeText={(t) => { setQuery(t); if (t && snap === 0) setSnap(1); }}
-              placeholder="Search places, cities, countries" autoCorrect={false}
-            />
+            <View style={{ gap: space.sm }}>
+              <Input
+                value={query} onChangeText={(t) => { setQuery(t); if (t && snap === 0) setSnap(1); }}
+                placeholder="Try “castles in Scotland” or “lakes in Skardu”" autoCorrect={false} returnKeyType="search"
+              />
+              {(chips.length > 0 || understood) && (
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
+                  {understood ? (
+                    <Text variant="tiny" faint>SHOWING</Text>
+                  ) : null}
+                  {interpreted.kinds.map((k) => (
+                    <View key={`q-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.accentSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
+                      <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={14} color={c.accent} />
+                      <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
+                    </View>
+                  ))}
+                  {interpreted.where.map((w) => (
+                    <View key={`w-${w}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.visitedSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
+                      <Ionicons name="location" size={14} color={c.visited} />
+                      <Text variant="small" color={c.visited} style={{ fontWeight: '700' }}>{w}</Text>
+                    </View>
+                  ))}
+                  {chips.map((x) => (
+                    <Tap key={x.key} onPress={x.onRemove} accessibilityLabel={`Remove filter ${x.label}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surfaceAlt, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
+                      <Text variant="small" style={{ fontWeight: '600' }}>{x.label}</Text>
+                      <Ionicons name="close" size={14} color={c.textMuted} />
+                    </Tap>
+                  ))}
+                </ScrollView>
+              )}
+            </View>
           }
         >
           <FlatList
-            data={list}
+            data={shownLocal}
             keyExtractor={(p) => p.id}
             renderItem={({ item }) => <PlaceRow place={item} />}
             contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 260, gap: space.sm }}
@@ -70,12 +163,39 @@ export default function Explore() {
             keyboardShouldPersistTaps="handled"
             bounces
             ListEmptyComponent={
-              <EmptyState icon="compass-outline" title={filter === 'all' ? 'No places match' : `Nothing in ${filter} yet`} body="Tap + to save a place from a reel or search." />
+              liveBusy || live.length > 0 ? undefined : (
+                <EmptyState
+                  icon="compass-outline"
+                  title={mode === 'all' ? 'No places match' : `Nothing in ${mode} yet`}
+                  body={mode === 'all' ? 'Try fewer filters, or a different spelling.' : 'Tap the bookmark on a place to add it.'}
+                />
+              )
             }
-            ListHeaderComponent={<Text variant="small" muted style={{ marginBottom: space.sm }}>{list.length} {list.length === 1 ? 'place' : 'places'}</Text>}
+            ListHeaderComponent={
+              <Text variant="small" muted style={{ marginBottom: space.sm }}>
+                {shownLocal.length} {shownLocal.length === 1 ? 'place' : 'places'}
+              </Text>
+            }
+            ListFooterComponent={
+              mode === 'all' && query.trim().length >= 3 ? (
+                <View style={{ gap: space.sm, marginTop: space.lg }}>
+                  <Text variant="tiny" faint>FROM THE MAP</Text>
+                  {live.map((p) => <PlaceRow key={p.id} place={p} beforeOpen={() => upsertPlace(p)} />)}
+                  {liveBusy && <><Skeleton style={{ height: 88 }} /><Skeleton style={{ height: 88 }} /></>}
+                  {!liveBusy && live.length === 0 && (
+                    <Text variant="small" faint>Nothing more found on the map for “{query.trim()}”.</Text>
+                  )}
+                </View>
+              ) : undefined
+            }
           />
         </SnapSheet>
       )}
+
+      <FilterSheet
+        open={filterOpen} onClose={() => setFilterOpen(false)} all={all} value={filters} onChange={setFilters}
+        countFor={(f) => compute(f).results.length}
+      />
     </View>
   );
 }

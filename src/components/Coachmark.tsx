@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
@@ -48,7 +48,7 @@ export function Coachmark() {
       >
         <View style={{ backgroundColor: c.surface, padding: space.lg, borderRadius: radius.lg, gap: 4, maxWidth: 320 }}>
           <Text variant="heading">Saved a reel lately?</Text>
-          <Text variant="body" muted>Tap + to turn it into a place on your map. That's the whole idea.</Text>
+          <Text variant="body" muted>Tap + to turn it into a place on your map. That&apos;s the whole idea.</Text>
         </View>
         <View style={{ width: 14, height: 14, backgroundColor: c.surface, transform: [{ rotate: '45deg' }], marginTop: -7 }} />
       </Animated.View>

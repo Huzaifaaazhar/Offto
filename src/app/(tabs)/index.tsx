@@ -7,6 +7,9 @@ import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useGeo } from '@/hooks/useGeo';
 import { distanceKm } from '@/lib/format';
+import { flagEmoji } from '@/lib/flags';
+import { KIND_BY_KEY } from '@/lib/kinds';
+import { buildFacets } from '@/lib/search';
 import { HScroll, Screen } from '@/components/Screen';
 import { PlaceRow, PlaceTile } from '@/components/PlaceCard';
 import { PostCard } from '@/components/PostCard';
@@ -26,6 +29,7 @@ export default function Feed() {
   const saves = useApp((s) => s.saves);
   const posts = useApp((s) => s.posts);
   const openSave = useUI((s) => s.openSave);
+  const setIntent = useUI((s) => s.setExploreIntent);
   const geo = useGeo();
 
   const all = useMemo(() => Object.values(places), [places]);
@@ -33,6 +37,12 @@ export default function Feed() {
     () => all.filter((p) => marks[p.id]?.wishlist).sort((a, b) => (marks[b.id]?.updatedAt ?? 0) - (marks[a.id]?.updatedAt ?? 0)),
     [all, marks],
   );
+  const facets = useMemo(() => buildFacets(all), [all]);
+  const topCountries = useMemo(() => [...facets.countries].sort((a, b) => b.count - a.count).slice(0, 14), [facets]);
+  const goExplore = (intent: NonNullable<ReturnType<typeof useUI.getState>['exploreIntent']>) => {
+    setIntent(intent);
+    router.navigate('/explore');
+  };
   const month = new Date().getMonth() + 1;
   const goodNow = useMemo(() => all.filter((p) => p.bestMonths.includes(month) && !marks[p.id]?.visited), [all, marks, month]);
   const waitingReels = saves.filter((s) => !s.placeId).length;
@@ -104,6 +114,45 @@ export default function Feed() {
           </View>
         </View>
       </Reveal>
+
+      {facets.countries.length > 0 && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title="Browse by country" action="Map" onAction={() => goExplore({})} />
+            <HScroll gap={space.sm}>
+              {topCountries.map((x) => (
+                <Tap
+                  key={x.iso} onPress={() => goExplore({ iso: [x.iso] })} accessibilityLabel={`${x.name}, ${x.count} places`}
+                  style={{ height: 52, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.surface, borderWidth: 0.5, borderColor: c.border }}
+                >
+                  <Text variant="title">{flagEmoji(x.iso)}</Text>
+                  <Text variant="bodyStrong">{x.name}</Text>
+                  <Text variant="small" faint>{x.count}</Text>
+                </Tap>
+              ))}
+            </HScroll>
+          </View>
+        </Reveal>
+      )}
+
+      {facets.kinds.length > 0 && (
+        <Reveal i={i++}>
+          <View style={{ marginBottom: space.xl }}>
+            <SectionHeader title="Find by what you love" />
+            <View style={{ paddingHorizontal: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {facets.kinds.slice(0, 8).map((k) => (
+                <Tap
+                  key={k.key} onPress={() => goExplore({ kinds: [k.key] })} accessibilityLabel={`${KIND_BY_KEY[k.key]?.label}, ${k.count} places`}
+                  style={{ height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.accentSoft }}
+                >
+                  <Ionicons name={KIND_BY_KEY[k.key]?.icon ?? 'location-outline'} size={16} color={c.accent} />
+                  <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k.key]?.label ?? k.key}</Text>
+                </Tap>
+              ))}
+            </View>
+          </View>
+        </Reveal>
+      )}
 
       {goodNow.length > 0 && (
         <Reveal i={i++}>
