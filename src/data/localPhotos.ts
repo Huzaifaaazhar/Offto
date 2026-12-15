@@ -1,0 +1,29 @@
+/**
+ * Photos that ship inside the app (assets/places/), for places that have no suitable
+ * openly licensed photo online. Keyed by catalog id; the first photo is the hero image.
+ * They are referenced from a Place as "local:<id>:<index>" and turned into an image
+ * source by photoSource(), because expo-image takes a require() result directly.
+ */
+const LOCAL: Record<string, number[]> = {
+  'ae-al-rafisah-dam-khor-fakkan': [
+    require('../../assets/places/al-rafisah-dam-1.jpg'),
+    require('../../assets/places/al-rafisah-dam-2.jpg'),
+  ],
+};
+
+export const LOCAL_PHOTO_CREDIT = 'Offto';
+
+export function localPhotos(id: string): string[] | undefined {
+  const mods = LOCAL[id];
+  return mods ? mods.map((_, i) => `local:${id}:${i}`) : undefined;
+}
+
+/** An expo-image source for a photo reference: a bundled asset for "local:…", otherwise a remote uri. */
+export function photoSource(ref: string): number | { uri: string } {
+  if (ref.startsWith('local:')) {
+    const [, id, i] = ref.split(':');
+    const mod = LOCAL[id]?.[Number(i)];
+    if (mod !== undefined) return mod;
+  }
+  return { uri: ref };
+}

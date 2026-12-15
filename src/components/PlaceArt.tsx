@@ -5,6 +5,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import type { Category, Place } from '@/data/types';
+import { photoSource } from '@/data/localPhotos';
 
 type Tone = { bg: string; line: string; dBg: string; dLine: string };
 
@@ -77,7 +78,7 @@ export const PlaceArt = React.memo(function PlaceArt({
         <Circle cx={art.cx} cy={art.cy} r={0.9} fill={dark ? tone.dLine : tone.line} />
       </Svg>
       {place.photoUrl ? (
-        <Image source={{ uri: place.photoUrl }} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
+        <Image source={photoSource(place.photoUrl)} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
       ) : null}
       {children}
     </View>

@@ -24,6 +24,7 @@ import { MaskReveal } from '@/components/motion';
 import { SwipeBack } from '@/components/SwipeBack';
 import { carouselLock } from '@/lib/chrome';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
+import { photoSource } from '@/data/localPhotos';
 
 type Filter = 'all' | 'tip' | 'timing' | 'review';
 
@@ -104,7 +105,7 @@ function PlaceBody() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} bounces {...carouselLock} contentContainerStyle={{ gap: space.sm }} style={{ marginHorizontal: -space.lg }}>
               <View style={{ width: space.lg - space.sm }} />
               {place.photos.map((u) => (
-                <Image key={u} source={{ uri: u }} style={{ width: 160, height: 120, borderRadius: radius.md }} contentFit="cover" transition={200} />
+                <Image key={u} source={photoSource(u)} style={{ width: 160, height: 120, borderRadius: radius.md }} contentFit="cover" transition={200} />
               ))}
               <View style={{ width: space.lg }} />
             </ScrollView>
