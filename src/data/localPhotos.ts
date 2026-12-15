@@ -9,6 +9,9 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/al-rafisah-dam-1.jpg'),
     require('../../assets/places/al-rafisah-dam-2.jpg'),
   ],
+  'gb-eng-58th-street-country-club-london': [
+    require('../../assets/places/58th-street-1.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';

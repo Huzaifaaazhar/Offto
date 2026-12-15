@@ -356,14 +356,15 @@
   "source": "DesignMyNight"
  },
  "gb-eng-58th-street-country-club-london": {
-  "text": "Belle Livingstone's 58th Street Country Club, a 1930s New York-style speakeasy and cabaret venue at Copeland Park in Peckham, south London, with live jazz and burlesque shows. Confirm it is still running before you go.",
-  "url": "https://thatsup.co.uk/london/bar/belle-livingstones-58th-street-country-club/",
-  "source": "Thatsup",
+  "text": "A 1930s New York speakeasy-style jazz night in an immersive show at Copeland Park, Peckham, a few minutes from Peckham Rye station. Live jazz sets plus a six-course dinner; the official site lists shows Tuesday to Sunday at 7pm (and 1pm matinees at weekends), with tickets from about £75 for the show only and about £125 with dinner. Dress for the era, and check the site for current dates.",
+  "url": "https://58thstreet.co.uk/faqs/",
+  "source": "58th Street (official site)",
   "lat": 51.470025,
   "lng": -0.065703,
   "approx": false,
   "city": "Peckham",
-  "district": "Southwark"
+  "district": "Southwark",
+  "note": ""
  },
  "gb-eng-canterbury-tales-canterbury": {
   "text": "A visitor attraction in a former church on St Margaret's Street in Canterbury, retelling Chaucer's tales. It has been relaunching as an immersive walk-through experience and listings disagree on dates, so confirm it is open.",

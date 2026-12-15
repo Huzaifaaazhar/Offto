@@ -105,6 +105,7 @@ for (const [id, b] of Object.entries(blurbs)) {
   }
   if (b.lat != null) { p.lat = b.lat; p.lng = b.lng; if (b.approx) p.approx = true; else delete p.approx; }
   if (b.district !== undefined) { if (b.district) p.district = b.district; else delete p.district; }
+  if (b.note !== undefined) { if (b.note) p.note = b.note; else delete p.note; }
   if (b.state !== undefined) { if (b.state) p.state = b.state; else delete p.state; }
   if (b.city !== undefined) { if (b.city) p.city = b.city; else delete p.city; }
   if (b.kinds) { p.kinds = b.kinds; p.category = CATEGORY_OF(b.kinds); p.typicalMinutes = MINUTES(b.kinds); }
