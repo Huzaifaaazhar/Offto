@@ -41,7 +41,8 @@
   "lat": 13.85631,
   "lng": 100.863075,
   "approx": true,
-  "district": "Nong Chok District"
+  "district": "Nong Chok District",
+  "city": "Nong Chok"
  },
  "th-rock-valley-hot-springs-and-fish-spa-sai-yok": {
   "text": "A forest hot-spring and fish-spa day trip in Sai Yok, Kanchanaburi, with a series of scented pools (listings say 15). Most visitors come from Kanchanaburi town, about an hour away, and November to February is the comfortable season.",
@@ -90,7 +91,8 @@
   "lat": 34.791557,
   "lng": 75.079667,
   "approx": true,
-  "district": "Astore District"
+  "district": "Astore District",
+  "state": "Gilgit-Baltistan"
  },
  "pk-bilamik": {
   "text": "A green valley in the Rondu area of Skardu district, on the left bank of the Indus, reached by a jeepable road off the Skardu road. Fields, streams and waterfalls, and far quieter than Skardu's headline sights.",
@@ -139,7 +141,8 @@
   "lat": 54.318146,
   "lng": -8.48029,
   "approx": true,
-  "district": "County Sligo"
+  "district": "County Sligo",
+  "city": "Rathcormac"
  },
  "ie-benbulben-forest-walk": {
   "text": "An easy, mostly flat loop of about 5.5 km from the Gortarowey forest car park, through woodland and open ground with views of Benbulben and Donegal Bay. Allow 1 to 1.5 hours; dogs are allowed.",
@@ -253,7 +256,12 @@
   "source": "Visit Portugal",
   "kinds": [
    "landmark"
-  ]
+  ],
+  "lat": 39.3606,
+  "lng": -9.1573,
+  "approx": true,
+  "city": "Óbidos",
+  "district": "Leiria"
  },
  "gb-sct-vennel-viewpoint-heriot-place-edinburgh": {
   "text": "A steep flight of steps between the Grassmarket and Heriot Place and a well-known free spot for a photograph with Edinburgh Castle above the rooftops. Officially renamed the Miss Jean Brodie Steps in 2018.",
@@ -308,7 +316,12 @@
  "jp-ninenzaka-and-sannenzaka-higashiyama-kyoto": {
   "text": "Two stone-paved, car-free lanes in Higashiyama leading up to Kiyomizu-dera, lined with traditional shops, sweet stores and tea houses. Go early in the morning, before the crowds arrive.",
   "url": "https://insidekyoto.com/ninen-zaka-and-sannen-zaka-preserved-districts",
-  "source": "Inside Kyoto"
+  "source": "Inside Kyoto",
+  "lat": 34.998,
+  "lng": 135.7806,
+  "approx": true,
+  "city": "Kyoto",
+  "district": "Higashiyama Ward"
  },
  "cn-furong-town-yongshun-county-xiangxi": {
   "text": "An old town in Yongshun County, Xiangxi (Hunan), built around a waterfall that drops through the settlement. It was renamed after the film Hibiscus Town, which was shot there. Allow 2 to 4 hours; admission prices vary by source.",
@@ -348,7 +361,9 @@
   "source": "Thatsup",
   "lat": 51.470025,
   "lng": -0.065703,
-  "approx": false
+  "approx": false,
+  "city": "Peckham",
+  "district": "Southwark"
  },
  "gb-eng-canterbury-tales-canterbury": {
   "text": "A visitor attraction in a former church on St Margaret's Street in Canterbury, retelling Chaucer's tales. It has been relaunching as an immersive walk-through experience and listings disagree on dates, so confirm it is open.",
@@ -406,7 +421,9 @@
  "gb-eng-the-cotswolds": {
   "kinds": [
    "region"
-  ]
+  ],
+  "city": "Cotswolds",
+  "district": "Gloucestershire"
  },
  "gb-eng-seven-sisters-cliffs-near-seaford-and-eastbourne": {
   "kinds": [
@@ -414,7 +431,12 @@
   ],
   "text": "A run of white chalk cliffs on the Sussex coast between Cuckmere Haven and Birling Gap, rising to about 77 m at Haven Brow. The cliffs are fragile and can collapse without warning; stay at least 5 m from the edge.",
   "url": "https://www.nationaltrust.org.uk/birlinggap",
-  "source": "National Trust"
+  "source": "National Trust",
+  "lat": 50.7538,
+  "lng": 0.1781,
+  "approx": true,
+  "city": "Seven Sisters",
+  "district": "East Sussex"
  },
  "it-matera": {
   "kinds": [
@@ -564,5 +586,13 @@
   "text": "The free-entry dining and shopping zone at Dubai Parks and Resorts, with themed areas such as the French Village and Peninsula and live street entertainment. It leads to the theme parks, which need tickets; about 40 minutes by car from downtown.",
   "url": "https://gulfnews.com/going-out/5-things-you-need-to-know-about-riverland-dubai-1.1922104",
   "source": "Gulf News"
+ },
+ "gb-eng-vindolanda-roman-archaeological-site-near-bardon-mill": {
+  "city": "Bardon Mill",
+  "district": "Northumberland"
+ },
+ "no-lofoten-islands": {
+  "city": "",
+  "district": "Nordland"
  }
 }
