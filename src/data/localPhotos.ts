@@ -60,6 +60,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/rover-lab-2.jpg'),
     require('../../assets/places/rover-lab-3.jpg'),
   ],
+  'ie-tosta': [
+    require('../../assets/places/tosta-2.jpg'),
+    require('../../assets/places/tosta-1.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
