@@ -202,6 +202,7 @@ function classify(name, osmClass, osmType, desc, addresstype) {
   if (kinds.has('lake') && kinds.has('hot spring') && !/spa|bath|hot spring|geothermal/i.test(head)) kinds.delete('hot spring');
   if (kinds.has('city') && kinds.size > 1) kinds.delete('city');
   if (kinds.has('region') && kinds.size > 1) kinds.delete('region');
+  if (/^Fort [A-Z]/.test(head) && !/castle|fortress|citadel/i.test(head)) kinds.delete('castle'); // "Fort Augustus Abbey": a place name, not a fort
   if (kinds.has('landmark') && kinds.size > 1) kinds.delete('landmark');
   return [...kinds].slice(0, 4);
 }
@@ -314,7 +315,7 @@ async function resolve(e, i, n) {
   const cc = e.cc.split(',')[0];
   let hit = null;
   if (e.coords) {
-    hit = { lat: String(e.coords.lat), lon: String(e.coords.lng), category: 'historic', type: 'ruins', address: {}, extratags: {}, display_name: e.name };
+    hit = { lat: String(e.coords.lat), lon: String(e.coords.lng), category: '', type: '', address: {}, extratags: {}, display_name: e.name };
   } else {
     // The heading the place was listed under tells us roughly where it must be. A hit far outside that
     // area is a same-named place somewhere else (a different Springfield) and is rejected.

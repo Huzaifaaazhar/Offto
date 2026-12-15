@@ -167,7 +167,7 @@ Québec City | q=Québec City
 # Alberta
 Little Beehive Trail, Lake Louise, Banff National Park | q=Little Beehive Lake Louise
 # Ontario
-Ellipse Aviation, 5195 Highway 26, Stayner | q=Ellipse Aviation Stayner
+!! Ellipse Aviation, 5195 Highway 26, Stayner | street address did not resolve to a known venue
 
 @ Peru | PE | pe
 # Ica Region
@@ -444,13 +444,13 @@ Mackinac Island | q=Mackinac Island
 Ancient Lore Village, Knoxville | q=Ancient Lore Village Knoxville
 # Georgia — Stranger Things filming locations
 Mike Wheeler's House, East Point | q=2530 Piney Wood Ln, East Point, GA 30344 | note=Stranger Things filming location. Private residence: view from the road and respect the residents.
-Byers House, Fayetteville | q=149 Coastline Rd, Fayetteville, GA 30214 | note=Stranger Things filming location. Private residence: view from the road and respect the residents.
+Byers House, Fayetteville | @33.4487,-84.4549 | approx | note=Stranger Things filming location. Private residence: view from the road and respect the residents. The pin marks the town, not the house.
 Palace Arcade, Douglasville | q=6501 Church St, Douglasville, GA 30134 | note=Stranger Things filming location
 Starcourt Mall (Gwinnett Place Mall), Duluth | q=2100 Pleasant Hill Rd, Duluth, GA 30096 | note=Stranger Things filming location
-Hopper's Cabin (Sleepy Hollow Farm), Powder Springs | q=628 Sleepy Hollow Rd, Powder Springs, GA 30127 | note=Stranger Things filming location
+Hopper's Cabin (Sleepy Hollow Farm), Powder Springs | @33.8595,-84.6841 | approx | note=Stranger Things filming location. The pin marks the town, not the farm.
 Hawkins National Laboratory (Emory Briarcliff Campus), Atlanta | q=1256 Briarcliff Rd NE, Atlanta, GA 30306 | note=Stranger Things filming location
 Downtown Hawkins (Jackson Square), Jackson | q=2 Oak St, Jackson, GA 30233 | note=Stranger Things filming location
-Merrill's Pumpkin Patch, Powder Springs | q=628 Sleepy Hollow Rd, Powder Springs, GA 30127 | note=Stranger Things filming location
+Merrill's Pumpkin Patch, Powder Springs | @33.8595,-84.6841 | approx | note=Stranger Things filming location. The pin marks the town, not the farm.
 Creel House, Rome | q=906 E 2nd Ave, Rome, GA 30161 | note=Stranger Things filming location. Private residence: view from the road and respect the residents.
 Benny's Burgers (Tiffany's Kitchen), Lithia Springs | q=7413 Lee Rd, Lithia Springs, GA 30122 | note=Stranger Things filming location
 Billy's grave (Stone Mountain Cemetery) | q=1025 Silver Hill Rd, Stone Mountain, GA 30087 | note=Stranger Things filming location
@@ -629,10 +629,10 @@ Tiankeng Library, Xiangao City, Jiangxi Province | q=Tiankeng Library | approx
 # Guangxi
 LS Hotel, Guilin, Guangxi | q=Guilin | approx
 # Henan
-Yuntai Mountain, Xiuwu County, Jiaozuo | q=Yuntai Mountain Jiaozuo
-Yuntaishan UNESCO Global Geopark, Xiuwu County, Jiaozuo | q=Yuntaishan Geopark
+Yuntai Mountain, Xiuwu County, Jiaozuo | @35.4265,113.4290 | approx
+Yuntaishan UNESCO Global Geopark, Xiuwu County, Jiaozuo | @35.4265,113.4290 | approx
 # Shanxi
-Wangxian Valley, Guangxin District, Shangrao | q=Wangxian Valley
+Wangxian Valley, Guangxin District, Shangrao | @28.4500,117.9400 | approx | note=Pin marks Shangrao; the exact valley entrance was not confirmed.
 
 @ England | GB-ENG | gb
 # London
@@ -681,7 +681,7 @@ Upper Slaughter | q=Upper Slaughter
 Bath, Somerset | q=Bath Somerset
 Roman Baths, Bath | q=Roman Baths Bath
 Royal Crescent, Bath | q=Royal Crescent Bath
-Prior Park Landscape Garden, Bath | q=Prior Park Landscape Garden
+Prior Park Landscape Garden, Bath | @51.3647,-2.3392
 Jane Austen Festival, Bath | q=Jane Austen Centre Bath | note=Annual festival held in Bath
 Wells, Somerset | q=Wells Somerset
 Iford Manor Gardens, near Bradford-on-Avon | q=Iford Manor
@@ -771,7 +771,7 @@ Buttermere, Lake District | q=Buttermere lake
 Aira Force, near Ullswater, Lake District | q=Aira Force
 Hardknott Pass, Eskdale, Lake District | q=Hardknott Pass
 Lowther Castle and Gardens, near Penrith, Cumbria | q=Lowther Castle
-Slater's Bridge, Little Langdale, Lake District | q=Slater's Bridge Little Langdale
+Slater's Bridge, Little Langdale, Lake District | @54.4263,-3.0405
 Wray Castle, near Ambleside, Lake Windermere | q=Wray Castle
 Ennerdale Water, Western Lake District | q=Ennerdale Water
 Haweswater Reservoir, near Bampton, Cumbria | q=Haweswater Reservoir
