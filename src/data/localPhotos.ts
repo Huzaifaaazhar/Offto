@@ -146,6 +146,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/katla-ice-cave-2.jpg'),
     require('../../assets/places/katla-ice-cave-3.jpg'),
   ],
+  'au-lake-macdonnell': [
+    require('../../assets/places/lake-macdonnell-1.jpg'),
+    require('../../assets/places/lake-macdonnell-2.jpg'),
+    require('../../assets/places/lake-macdonnell-3.jpg'),
+    require('../../assets/places/lake-macdonnell-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
