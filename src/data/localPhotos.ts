@@ -226,6 +226,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/billys-grave-2.jpg'),
     require('../../assets/places/billys-grave-3.jpg'),
   ],
+  'ae-dolphin-park-canopy-walkway': [
+    require('../../assets/places/dolphin-park-1.jpg'),
+    require('../../assets/places/dolphin-park-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
