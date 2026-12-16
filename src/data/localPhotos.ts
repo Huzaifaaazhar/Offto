@@ -327,6 +327,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/byers-house-3.jpg'),
     require('../../assets/places/byers-house-4.jpg'),
   ],
+  'bw-baines-baobabs-bush-camping-campsite': [
+    require('../../assets/places/baines-campsite-1.jpg'),
+    require('../../assets/places/baines-campsite-2.jpg'),
+    require('../../assets/places/baines-campsite-3.jpg'),
+    require('../../assets/places/baines-campsite-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
