@@ -130,6 +130,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/hinoki-land-2.jpg'),
     require('../../assets/places/hinoki-land-3.jpg'),
   ],
+  'cn-furong-town-yongshun-county-xiangxi': [
+    require('../../assets/places/furong-town-1.jpg'),
+    require('../../assets/places/furong-town-2.jpg'),
+    require('../../assets/places/furong-town-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
