@@ -221,6 +221,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/milligram-coffee-2.jpg'),
     require('../../assets/places/milligram-coffee-3.jpg'),
   ],
+  'us-billy-s-grave-stone-mountain-cemetery': [
+    require('../../assets/places/billys-grave-1.jpg'),
+    require('../../assets/places/billys-grave-2.jpg'),
+    require('../../assets/places/billys-grave-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
