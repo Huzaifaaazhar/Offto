@@ -141,6 +141,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/linen-mill-3.jpg'),
     require('../../assets/places/linen-mill-4.jpg'),
   ],
+  'is-katla-ice-cave-near-vik': [
+    require('../../assets/places/katla-ice-cave-1.jpg'),
+    require('../../assets/places/katla-ice-cave-2.jpg'),
+    require('../../assets/places/katla-ice-cave-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
