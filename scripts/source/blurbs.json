@@ -401,7 +401,12 @@
   "source": "Sébastien Brousseau",
   "kinds": [
    "landmark"
-  ]
+  ],
+  "lat": 13.725,
+  "lng": 100.58348,
+  "approx": true,
+  "city": "Bangkok",
+  "district": "Watthana"
  },
  "it-piazza-del-duomo-around-10-pm": {
   "text": "Milan's main square, with the white marble Duomo filling one side and the glass-roofed Galleria Vittorio Emanuele II opening off it. After dark the cathedral is floodlit and the square turns into a gathering place for locals as well as visitors, so around 10 PM it is lively but not shut in by day-trippers. Check cathedral and rooftop hours separately, as they close earlier.",
