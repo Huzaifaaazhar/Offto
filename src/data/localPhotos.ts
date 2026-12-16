@@ -108,6 +108,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/stramash-3.jpg'),
     require('../../assets/places/stramash-4.jpg'),
   ],
+  'it-gladiator-movie-location': [
+    require('../../assets/places/gladiator-location-1.jpg'),
+    require('../../assets/places/gladiator-location-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
