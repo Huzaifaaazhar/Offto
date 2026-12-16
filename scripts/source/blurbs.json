@@ -57,7 +57,15 @@
  "my-skycity-i-city": {
   "text": "A 60 m tower in i-City, Shah Alam, with a 600 m glass water slide, set in a district known for its nightly LED light displays. It opened around the turn of 2024 to 2025.",
   "url": "https://www.nst.com.my/amp/property/2024/08/1087378/i-city-unveils-skycity-tower-malaysias-tallest-glass-water-slide",
-  "source": "New Straits Times"
+  "source": "New Straits Times",
+  "lat": 3.06424,
+  "lng": 101.48318,
+  "approx": true,
+  "city": "Shah Alam",
+  "district": "i-City",
+  "kinds": [
+   "theme park"
+  ]
  },
  "pw-milky-way-lagoon": {
   "text": "A small cove among the Rock Islands where the fine white mud on the seabed is used for natural mud baths. Reached by boat on Rock Islands tours; visitors are asked to leave the mud in the lagoon.",
