@@ -619,5 +619,15 @@
   "kinds": [
    "hotel"
   ]
+ },
+ "fr-niwa": {
+  "text": "A bakery at 56 rue Vaneau in Paris's 7th arrondissement, from Japanese chef Sugio Yamaguchi, who also runs the coffee shop Wani. It calls itself a \"maison de pétrissage\" and has a tea room attached.",
+  "url": "https://www.timeout.fr/paris/shopping/niwa",
+  "source": "Time Out Paris",
+  "lat": 48.850571,
+  "lng": 2.319444,
+  "approx": false,
+  "district": "7th arrondissement",
+  "city": "Paris"
  }
 }

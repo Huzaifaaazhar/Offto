@@ -186,6 +186,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/obidos-medieval-fair-3.jpg'),
     require('../../assets/places/obidos-medieval-fair-4.jpg'),
   ],
+  'fr-niwa': [
+    require('../../assets/places/niwa-1.jpg'),
+    require('../../assets/places/niwa-2.jpg'),
+    require('../../assets/places/niwa-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
