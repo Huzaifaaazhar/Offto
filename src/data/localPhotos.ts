@@ -121,6 +121,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/nordkettenbahnen-2.jpg'),
     require('../../assets/places/nordkettenbahnen-3.jpg'),
   ],
+  'jp-hoshinoya-tokyo-otemachi-tokyo': [
+    require('../../assets/places/hoshinoya-tokyo-1.jpg'),
+    require('../../assets/places/hoshinoya-tokyo-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
