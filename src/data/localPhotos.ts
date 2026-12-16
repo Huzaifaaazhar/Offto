@@ -269,6 +269,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/foam-coffeehouse-2.jpg'),
     require('../../assets/places/foam-coffeehouse-3.jpg'),
   ],
+  'us-hopper-s-cabin-sleepy-hollow-farm-powder-springs': [
+    require('../../assets/places/hoppers-cabin-1.jpg'),
+    require('../../assets/places/hoppers-cabin-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
