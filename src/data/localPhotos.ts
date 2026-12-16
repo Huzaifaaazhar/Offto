@@ -158,6 +158,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/chongqing-huang-yuming-3.jpg'),
     require('../../assets/places/chongqing-huang-yuming-4.jpg'),
   ],
+  'ie-benbulben-forest-walk': [
+    require('../../assets/places/benbulben-forest-walk-1.jpg'),
+    require('../../assets/places/benbulben-forest-walk-2.jpg'),
+    require('../../assets/places/benbulben-forest-walk-3.jpg'),
+    require('../../assets/places/benbulben-forest-walk-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
