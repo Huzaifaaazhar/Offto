@@ -196,6 +196,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/downstairs-at-180-2.jpg'),
     require('../../assets/places/downstairs-at-180-3.jpg'),
   ],
+  'us-merrill-s-pumpkin-patch-powder-springs': [
+    require('../../assets/places/merrills-pumpkin-patch-1.jpg'),
+    require('../../assets/places/merrills-pumpkin-patch-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
