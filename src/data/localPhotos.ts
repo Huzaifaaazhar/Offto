@@ -333,6 +333,13 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/baines-campsite-3.jpg'),
     require('../../assets/places/baines-campsite-4.jpg'),
   ],
+  'gb-eng-lilidorei-the-alnwick-garden-alnwick-northumberland': [
+    require('../../assets/places/lilidorei-1.jpg'),
+    require('../../assets/places/lilidorei-2.jpg'),
+    require('../../assets/places/lilidorei-3.jpg'),
+    require('../../assets/places/lilidorei-4.jpg'),
+    require('../../assets/places/lilidorei-5.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
