@@ -249,6 +249,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/rock-valley-hot-springs-3.jpg'),
     require('../../assets/places/rock-valley-hot-springs-4.jpg'),
   ],
+  'ae-mangrove-eco-trail': [
+    require('../../assets/places/mangrove-eco-trail-1.jpg'),
+    require('../../assets/places/mangrove-eco-trail-2.jpg'),
+    require('../../assets/places/mangrove-eco-trail-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
