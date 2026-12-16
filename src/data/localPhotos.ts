@@ -211,6 +211,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/ghent-historic-center-3.jpg'),
     require('../../assets/places/ghent-historic-center-4.jpg'),
   ],
+  'ie-sup-and-so-tour-with-north-west-adventure-tours': [
+    require('../../assets/places/sup-and-so-1.jpg'),
+    require('../../assets/places/sup-and-so-2.jpg'),
+    require('../../assets/places/sup-and-so-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
