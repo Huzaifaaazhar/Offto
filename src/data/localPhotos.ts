@@ -102,6 +102,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/mike-wheelers-house-2.jpg'),
     require('../../assets/places/mike-wheelers-house-3.jpg'),
   ],
+  'gb-sct-stramash-cowgate-edinburgh': [
+    require('../../assets/places/stramash-1.jpg'),
+    require('../../assets/places/stramash-2.jpg'),
+    require('../../assets/places/stramash-3.jpg'),
+    require('../../assets/places/stramash-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
