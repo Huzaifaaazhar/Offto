@@ -164,6 +164,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/benbulben-forest-walk-3.jpg'),
     require('../../assets/places/benbulben-forest-walk-4.jpg'),
   ],
+  'ie-vintage-lane': [
+    require('../../assets/places/vintage-lane-1.jpg'),
+    require('../../assets/places/vintage-lane-2.jpg'),
+    require('../../assets/places/vintage-lane-3.jpg'),
+    require('../../assets/places/vintage-lane-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
