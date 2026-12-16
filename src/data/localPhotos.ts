@@ -283,6 +283,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/skycity-icity-2.jpg'),
     require('../../assets/places/skycity-icity-3.jpg'),
   ],
+  'th-harajuku-thailand-japanese-themed-mini-village-nong-chok': [
+    require('../../assets/places/harajuku-thailand-1.jpg'),
+    require('../../assets/places/harajuku-thailand-2.jpg'),
+    require('../../assets/places/harajuku-thailand-3.jpg'),
+    require('../../assets/places/harajuku-thailand-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
