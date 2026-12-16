@@ -321,6 +321,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/stoked-strandhill-3.jpg'),
     require('../../assets/places/stoked-strandhill-4.jpg'),
   ],
+  'us-byers-house-fayetteville': [
+    require('../../assets/places/byers-house-1.jpg'),
+    require('../../assets/places/byers-house-2.jpg'),
+    require('../../assets/places/byers-house-3.jpg'),
+    require('../../assets/places/byers-house-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
