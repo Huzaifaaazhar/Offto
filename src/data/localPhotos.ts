@@ -97,6 +97,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/palace-arcade-1.jpg'),
     require('../../assets/places/palace-arcade-2.jpg'),
   ],
+  'us-mike-wheeler-s-house-east-point': [
+    require('../../assets/places/mike-wheelers-house-1.jpg'),
+    require('../../assets/places/mike-wheelers-house-2.jpg'),
+    require('../../assets/places/mike-wheelers-house-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
