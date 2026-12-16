@@ -130,7 +130,15 @@
  "ie-stoked-dinner": {
   "text": "A tapas and small-plates restaurant above the Strand Bar in Strandhill; reviewers mention seafood dishes such as octopus and bao. The pizza in the same building comes from the pub downstairs, so check the current menu.",
   "url": "https://opentable.ie/r/stoked-strandhill",
-  "source": "OpenTable"
+  "source": "OpenTable",
+  "kinds": [
+   "restaurant"
+  ],
+  "lat": 54.26995,
+  "lng": -8.5943,
+  "approx": true,
+  "district": "Strandhill",
+  "city": "Strandhill"
  },
  "ie-foam-coffee-and-food": {
   "text": "A quirky Dublin café known for drippy cakes, pink chandeliers and mismatched couches. Reviews of the food are mixed, and an earlier Foam café and gallery in the Italian Quarter has closed, so confirm it is trading.",

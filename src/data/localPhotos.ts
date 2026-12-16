@@ -315,6 +315,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/driftwood-rosses-point-3.jpg'),
     require('../../assets/places/driftwood-rosses-point-4.jpg'),
   ],
+  'ie-stoked-dinner': [
+    require('../../assets/places/stoked-strandhill-1.jpg'),
+    require('../../assets/places/stoked-strandhill-2.jpg'),
+    require('../../assets/places/stoked-strandhill-3.jpg'),
+    require('../../assets/places/stoked-strandhill-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
