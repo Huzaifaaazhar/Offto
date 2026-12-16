@@ -357,7 +357,12 @@
  "gb-eng-downstairs-at-180-st-john-street-clerkenwell": {
   "text": "A basement jazz bar and cocktail lounge at 180 St John Street in Clerkenwell, near Farringdon, with live jazz on some evenings and a quieter cocktail room on others. It separated from the restaurant upstairs in July 2025.",
   "url": "https://www.designmynight.com/london/bars/clerkenwell/downstairs-at-180",
-  "source": "DesignMyNight"
+  "source": "DesignMyNight",
+  "lat": 51.52426,
+  "lng": -0.10294,
+  "approx": false,
+  "district": "Clerkenwell",
+  "city": "London"
  },
  "gb-eng-58th-street-country-club-london": {
   "text": "A 1930s New York speakeasy-style jazz night in an immersive show at Copeland Park, Peckham, a few minutes from Peckham Rye station. Live jazz sets plus a six-course dinner; the official site lists shows Tuesday to Sunday at 7pm (and 1pm matinees at weekends), with tickets from about £75 for the show only and about £125 with dinner. Dress for the era, and check the site for current dates.",
