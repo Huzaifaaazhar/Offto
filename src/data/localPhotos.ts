@@ -230,6 +230,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/dolphin-park-1.jpg'),
     require('../../assets/places/dolphin-park-2.jpg'),
   ],
+  'it-spezieria-all-ercole-d-oro-strada-nova': [
+    require('../../assets/places/spezieria-ercole-doro-1.jpg'),
+    require('../../assets/places/spezieria-ercole-doro-2.jpg'),
+    require('../../assets/places/spezieria-ercole-doro-3.jpg'),
+    require('../../assets/places/spezieria-ercole-doro-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
