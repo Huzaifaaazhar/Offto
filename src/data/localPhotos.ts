@@ -299,6 +299,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/bilamik-2.jpg'),
     require('../../assets/places/bilamik-3.jpg'),
   ],
+  'pk-khaltaro-valley': [
+    require('../../assets/places/khaltaro-valley-1.jpg'),
+    require('../../assets/places/khaltaro-valley-2.jpg'),
+    require('../../assets/places/khaltaro-valley-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
