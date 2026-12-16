@@ -135,6 +135,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/furong-town-2.jpg'),
     require('../../assets/places/furong-town-3.jpg'),
   ],
+  'gb-nir-linen-mill-studios-banbridge': [
+    require('../../assets/places/linen-mill-1.jpg'),
+    require('../../assets/places/linen-mill-2.jpg'),
+    require('../../assets/places/linen-mill-3.jpg'),
+    require('../../assets/places/linen-mill-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
