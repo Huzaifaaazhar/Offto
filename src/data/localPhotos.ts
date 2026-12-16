@@ -243,6 +243,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/simpsons-beach-4.jpg'),
     require('../../assets/places/simpsons-beach-5.jpg'),
   ],
+  'th-rock-valley-hot-springs-and-fish-spa-sai-yok': [
+    require('../../assets/places/rock-valley-hot-springs-1.jpg'),
+    require('../../assets/places/rock-valley-hot-springs-2.jpg'),
+    require('../../assets/places/rock-valley-hot-springs-3.jpg'),
+    require('../../assets/places/rock-valley-hot-springs-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
