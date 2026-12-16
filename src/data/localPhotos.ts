@@ -125,6 +125,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/hoshinoya-tokyo-1.jpg'),
     require('../../assets/places/hoshinoya-tokyo-2.jpg'),
   ],
+  'th-hinoki-land-japanese-themed-attraction-chai-prakan': [
+    require('../../assets/places/hinoki-land-1.jpg'),
+    require('../../assets/places/hinoki-land-2.jpg'),
+    require('../../assets/places/hinoki-land-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
