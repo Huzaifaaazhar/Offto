@@ -112,6 +112,10 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/gladiator-location-1.jpg'),
     require('../../assets/places/gladiator-location-2.jpg'),
   ],
+  'gb-sct-the-milkman-cockburn-street-edinburgh': [
+    require('../../assets/places/the-milkman-1.jpg'),
+    require('../../assets/places/the-milkman-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
