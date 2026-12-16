@@ -191,6 +191,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/niwa-2.jpg'),
     require('../../assets/places/niwa-3.jpg'),
   ],
+  'gb-eng-downstairs-at-180-st-john-street-clerkenwell': [
+    require('../../assets/places/downstairs-at-180-1.jpg'),
+    require('../../assets/places/downstairs-at-180-2.jpg'),
+    require('../../assets/places/downstairs-at-180-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
