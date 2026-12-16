@@ -116,6 +116,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/the-milkman-1.jpg'),
     require('../../assets/places/the-milkman-2.jpg'),
   ],
+  'at-innsbrucker-nordkettenbahnen': [
+    require('../../assets/places/nordkettenbahnen-1.jpg'),
+    require('../../assets/places/nordkettenbahnen-2.jpg'),
+    require('../../assets/places/nordkettenbahnen-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
