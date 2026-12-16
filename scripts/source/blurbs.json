@@ -634,5 +634,18 @@
   "approx": false,
   "district": "7th arrondissement",
   "city": "Paris"
+ },
+ "ie-sup-and-so-tour-with-north-west-adventure-tours": {
+  "text": "A guided stand-up paddleboard outing in County Sligo with Northwest Adventure Tours, a local operator that also runs guided hiking, biking and freediving. One listing describes a roughly three-hour paddle from Sligo along the River Bonnet towards Lough Gill, with views of the Ox Mountains and the Dartry range. Book ahead and confirm routes and prices with the operator.",
+  "url": "https://www.discoverireland.ie/sligo/northwest-adventure-tours",
+  "source": "Discover Ireland",
+  "kinds": [
+   "theme park"
+  ],
+  "lat": 54.192986,
+  "lng": -8.730543,
+  "approx": true,
+  "district": "County Sligo",
+  "city": "County Sligo"
  }
 }
