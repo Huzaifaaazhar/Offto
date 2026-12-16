@@ -289,6 +289,16 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/harajuku-thailand-3.jpg'),
     require('../../assets/places/harajuku-thailand-4.jpg'),
   ],
+  'pk-crystal-lake-above-rainbow-lake': [
+    require('../../assets/places/crystal-lake-1.jpg'),
+    require('../../assets/places/crystal-lake-2.jpg'),
+    require('../../assets/places/crystal-lake-3.jpg'),
+  ],
+  'pk-bilamik': [
+    require('../../assets/places/bilamik-1.jpg'),
+    require('../../assets/places/bilamik-2.jpg'),
+    require('../../assets/places/bilamik-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
