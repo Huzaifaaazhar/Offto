@@ -205,6 +205,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/cosm-dallas-2.jpg'),
     require('../../assets/places/cosm-dallas-3.jpg'),
   ],
+  'be-ghent-s-medieval-historic-center-and-canals': [
+    require('../../assets/places/ghent-historic-center-1.jpg'),
+    require('../../assets/places/ghent-historic-center-2.jpg'),
+    require('../../assets/places/ghent-historic-center-3.jpg'),
+    require('../../assets/places/ghent-historic-center-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
