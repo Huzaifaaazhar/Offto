@@ -84,6 +84,19 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/scotsman-picturehouse-2.jpg'),
     require('../../assets/places/scotsman-picturehouse-3.jpg'),
   ],
+  'it-piazza-del-duomo-around-10-pm': [
+    require('../../assets/places/piazza-del-duomo-1.jpg'),
+    require('../../assets/places/piazza-del-duomo-2.jpg'),
+    require('../../assets/places/piazza-del-duomo-3.jpg'),
+  ],
+  'gb-sct-castle-rock-cafe-johnston-terrace-edinburgh': [
+    require('../../assets/places/castle-rock-cafe-1.jpg'),
+    require('../../assets/places/castle-rock-cafe-2.jpg'),
+  ],
+  'us-palace-arcade-douglasville': [
+    require('../../assets/places/palace-arcade-1.jpg'),
+    require('../../assets/places/palace-arcade-2.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';

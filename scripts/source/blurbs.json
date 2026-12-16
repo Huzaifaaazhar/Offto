@@ -399,9 +399,16 @@
   ]
  },
  "it-piazza-del-duomo-around-10-pm": {
-  "text": "Florence's cathedral square in the evening, when the Duomo, Giotto's bell tower and the Baptistery are lit up and the piazza fills with buskers and people-watchers. The cathedral itself is closed by then.",
-  "url": "https://www.ourescapeclause.com/what-to-do-in-florence-at-night/",
-  "source": "Our Escape Clause"
+  "text": "Milan's main square, with the white marble Duomo filling one side and the glass-roofed Galleria Vittorio Emanuele II opening off it. After dark the cathedral is floodlit and the square turns into a gathering place for locals as well as visitors, so around 10 PM it is lively but not shut in by day-trippers. Check cathedral and rooftop hours separately, as they close earlier.",
+  "url": "https://yesmilano-test.ecaas.comune.milano.it/en/see-and-do/itineraries/things-to-see-in-milan-at-night",
+  "source": "YesMilano",
+  "lat": 45.46413,
+  "lng": 9.19192,
+  "city": "Milan",
+  "district": "Milan",
+  "state": "Lombardy",
+  "approx": false,
+  "region": "Lombardy"
  },
  "pk-khaltaro-valley": {
   "text": "A sub-valley of Haramosh, off the Gilgit–Skardu road about two hours from Gilgit. Jeeps run from Sassi or Shatoot along a steep, narrow, rough track (about two hours to Khaltaro village). It is the base for treks to Khun Meadows and over the Rakhan Gali pass.",

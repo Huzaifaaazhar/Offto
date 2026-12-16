@@ -108,6 +108,7 @@ for (const [id, b] of Object.entries(blurbs)) {
   if (b.note !== undefined) { if (b.note) p.note = b.note; else delete p.note; }
   if (b.state !== undefined) { if (b.state) p.state = b.state; else delete p.state; }
   if (b.city !== undefined) { if (b.city) p.city = b.city; else delete p.city; }
+  if (b.region !== undefined) { if (b.region) p.region = b.region; else delete p.region; }
   if (b.kinds) { p.kinds = b.kinds; p.category = CATEGORY_OF(b.kinds); p.typicalMinutes = MINUTES(b.kinds); }
 }
 
