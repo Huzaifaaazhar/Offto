@@ -647,5 +647,18 @@
   "approx": true,
   "district": "County Sligo",
   "city": "County Sligo"
+ },
+ "ie-milligram-coffee": {
+  "text": "A café on Wine Street in the centre of Sligo town, serving coffee, food and treats from a black-fronted shopfront with a flower-filled window.",
+  "url": "https://www.caffeatlas.com/milligram-sligo",
+  "source": "Caffe Atlas",
+  "kinds": [
+   "cafe"
+  ],
+  "lat": 54.2723,
+  "lng": -8.478,
+  "approx": true,
+  "district": "Sligo",
+  "city": "Sligo"
  }
 }
