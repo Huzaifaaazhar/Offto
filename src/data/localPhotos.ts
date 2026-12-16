@@ -264,6 +264,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/ancient-lore-village-2.jpg'),
     require('../../assets/places/ancient-lore-village-3.jpg'),
   ],
+  'ie-foam-coffee-and-food': [
+    require('../../assets/places/foam-coffeehouse-1.jpg'),
+    require('../../assets/places/foam-coffeehouse-2.jpg'),
+    require('../../assets/places/foam-coffeehouse-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
