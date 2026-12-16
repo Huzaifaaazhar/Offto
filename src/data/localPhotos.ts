@@ -254,6 +254,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/mangrove-eco-trail-2.jpg'),
     require('../../assets/places/mangrove-eco-trail-3.jpg'),
   ],
+  'th-bradbury-massage-experience-1221-6-sukhumvit-61': [
+    require('../../assets/places/bradbury-massage-1.jpg'),
+    require('../../assets/places/bradbury-massage-2.jpg'),
+    require('../../assets/places/bradbury-massage-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
