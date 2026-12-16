@@ -273,6 +273,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/hoppers-cabin-1.jpg'),
     require('../../assets/places/hoppers-cabin-2.jpg'),
   ],
+  'us-benny-s-burgers-tiffany-s-kitchen-lithia-springs': [
+    require('../../assets/places/bennys-burgers-1.jpg'),
+    require('../../assets/places/bennys-burgers-2.jpg'),
+    require('../../assets/places/bennys-burgers-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
