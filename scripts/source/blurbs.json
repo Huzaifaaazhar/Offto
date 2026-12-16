@@ -660,5 +660,31 @@
   "approx": true,
   "district": "Sligo",
   "city": "Sligo"
+ },
+ "ie-kiwi-girl-boat-trip-from-mullaghmore": {
+  "text": "A wildlife boat trip from Mullaghmore Harbour on the Sligo coast, sailing into Donegal Bay with a chance to see seals, dolphins and seabirds. Reported to run from about March to November, weather permitting, and wildlife is never guaranteed. Check the season and prices with the operator.",
+  "url": "https://www.discoverireland.ie/sligo/kiwi-girl-mullaghmore",
+  "source": "Discover Ireland",
+  "kinds": [
+   "theme park"
+  ],
+  "lat": 54.46639,
+  "lng": -8.44861,
+  "approx": true,
+  "district": "County Sligo",
+  "city": "Mullaghmore"
+ },
+ "ie-dip-at-bishop-s-pool": {
+  "text": "A wild swimming spot near Mullaghmore on the Sligo coast, described as a tidal pool. There are no lifeguards, so take extra care, and check the tides and local water-safety advice before you go.",
+  "url": "https://www.discoverireland.ie/inspire-me/swimming-in-the-sea",
+  "source": "Discover Ireland",
+  "kinds": [
+   "beach"
+  ],
+  "lat": 54.46639,
+  "lng": -8.44861,
+  "approx": true,
+  "district": "County Sligo",
+  "city": "Mullaghmore"
  }
 }
