@@ -152,6 +152,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/lake-macdonnell-3.jpg'),
     require('../../assets/places/lake-macdonnell-4.jpg'),
   ],
+  'cn-chongqing-huang-yuming-barbecue-chongqing': [
+    require('../../assets/places/chongqing-huang-yuming-1.jpg'),
+    require('../../assets/places/chongqing-huang-yuming-2.jpg'),
+    require('../../assets/places/chongqing-huang-yuming-3.jpg'),
+    require('../../assets/places/chongqing-huang-yuming-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
