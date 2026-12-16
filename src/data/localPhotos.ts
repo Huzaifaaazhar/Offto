@@ -278,6 +278,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/bennys-burgers-2.jpg'),
     require('../../assets/places/bennys-burgers-3.jpg'),
   ],
+  'my-skycity-i-city': [
+    require('../../assets/places/skycity-icity-1.jpg'),
+    require('../../assets/places/skycity-icity-2.jpg'),
+    require('../../assets/places/skycity-icity-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
