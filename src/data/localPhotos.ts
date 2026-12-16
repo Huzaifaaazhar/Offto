@@ -304,6 +304,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/khaltaro-valley-2.jpg'),
     require('../../assets/places/khaltaro-valley-3.jpg'),
   ],
+  'ie-dip-at-bishop-s-pool': [
+    require('../../assets/places/bishops-pool-1.jpg'),
+    require('../../assets/places/bishops-pool-2.jpg'),
+    require('../../assets/places/bishops-pool-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
