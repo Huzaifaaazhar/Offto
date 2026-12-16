@@ -236,6 +236,13 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/spezieria-ercole-doro-3.jpg'),
     require('../../assets/places/spezieria-ercole-doro-4.jpg'),
   ],
+  'au-simpsons-beach-nagulan-julan-broome': [
+    require('../../assets/places/simpsons-beach-1.jpg'),
+    require('../../assets/places/simpsons-beach-2.jpg'),
+    require('../../assets/places/simpsons-beach-3.jpg'),
+    require('../../assets/places/simpsons-beach-4.jpg'),
+    require('../../assets/places/simpsons-beach-5.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
