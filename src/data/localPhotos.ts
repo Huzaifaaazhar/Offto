@@ -259,6 +259,11 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/bradbury-massage-2.jpg'),
     require('../../assets/places/bradbury-massage-3.jpg'),
   ],
+  'us-ancient-lore-village-knoxville': [
+    require('../../assets/places/ancient-lore-village-1.jpg'),
+    require('../../assets/places/ancient-lore-village-2.jpg'),
+    require('../../assets/places/ancient-lore-village-3.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
