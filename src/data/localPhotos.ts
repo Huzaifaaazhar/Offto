@@ -180,6 +180,12 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/creel-house-2.jpg'),
     require('../../assets/places/creel-house-3.jpg'),
   ],
+  'pt-medieval-fair-obidos': [
+    require('../../assets/places/obidos-medieval-fair-1.jpg'),
+    require('../../assets/places/obidos-medieval-fair-2.jpg'),
+    require('../../assets/places/obidos-medieval-fair-3.jpg'),
+    require('../../assets/places/obidos-medieval-fair-4.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
