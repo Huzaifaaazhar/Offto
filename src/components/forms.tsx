@@ -2,11 +2,13 @@ import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { hit, radius, space, useTheme } from '@/theme';
 import { COMMON_CURRENCIES, MONTHS, addDaysISO, fmtDay, fmtTime, mapsPinUrl, normCurrency, parseLatLng, todayISO } from '@/lib/format';
-import type { Pin, Split } from '@/data/types';
+import type { Pin, Place, Split } from '@/data/types';
+import { newRow, minutesNow, type PinRow } from '@/lib/ride';
+import { norm } from '@/lib/search';
 import { ME } from '@/store/selectors';
 import { useGeo } from '@/hooks/useGeo';
 import { CrossfadeIcon } from './motion';
-import { Button, Chip, IconButton, Input, Tap, Text } from './ui';
+import { Button, Card, Chip, IconButton, Input, Tap, Text } from './ui';
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -208,6 +210,76 @@ export function SplitField({ people, value, onChange }: { people: string[]; valu
           </View>
         </>
       )}
+    </Field>
+  );
+}
+
+/* ------------------------------ Pins along a road trip ------------------------------ */
+
+/**
+ * The pins of a road trip, in order. Each has a name and coordinates (typed, pasted from a map link, taken from where you
+ * are now, or from a place already in Offto). Rows can be moved, so a forgotten stop can be slotted in.
+ */
+export function PinsField({ rows, onChange, places }: { rows: PinRow[]; onChange: (r: PinRow[]) => void; places: Record<string, Place> }) {
+  const { c } = useTheme();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [msg, setMsg] = useState('');
+  const set = (id: string, patch: Partial<PinRow>) => onChange(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
+  const move = (i: number, d: number) => {
+    const j = i + d;
+    if (j < 0 || j >= rows.length) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    onChange(next);
+  };
+  const here = async (id?: string) => {
+    setBusy(id ?? 'new'); setMsg('');
+    await useGeo.getState().request();
+    const pos = useGeo.getState().pos;
+    setBusy(null);
+    if (!pos) { setMsg('Location is off. Paste coordinates or a Google Maps link instead.'); return; }
+    const text = `${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`;
+    if (id) set(id, { text }); else onChange([...rows, newRow({ text, at: minutesNow() })]);
+  };
+  const valid = rows.filter((r) => parseLatLng(r.text)).length;
+  return (
+    <Field label={`Pins along the way${rows.length ? ` · ${valid} on the map` : ''}`}>
+      {rows.map((r, i) => {
+        const ok = !!parseLatLng(r.text);
+        const q = norm(r.label);
+        const hits = !ok && q.length >= 3 ? Object.values(places).filter((p) => norm(p.name).includes(q)).slice(0, 3) : [];
+        return (
+          <Card key={r.id} style={{ padding: space.md, gap: space.sm }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+              <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: ok ? c.accent : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                <Text variant="tiny" color={ok ? c.onAccent : c.textMuted} style={{ fontWeight: '800' }}>{i + 1}</Text>
+              </View>
+              <Input value={r.label} onChangeText={(v) => set(r.id, { label: v })} placeholder={i === 0 ? 'Where you set off' : 'Name this stop, e.g. Lunch in Murree'} style={{ flex: 1 }} />
+            </View>
+            <Input value={r.text} onChangeText={(v) => set(r.id, { text: v })} placeholder="Coordinates or a Google Maps link" autoCapitalize="none" autoCorrect={false} />
+            {hits.length > 0 && (
+              <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+                {hits.map((p) => <Chip key={p.id} label={p.name} icon="location-outline" onPress={() => set(r.id, { label: p.name, text: `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}` })} />)}
+              </View>
+            )}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
+              <Button label={busy === r.id ? 'Finding you…' : 'Here'} icon="locate" kind="soft" size="md" onPress={() => here(r.id)} disabled={busy !== null} />
+              {r.at !== undefined && <Text variant="tiny" faint>{fmtTime(r.at)}</Text>}
+              {r.text.trim() && !ok && <Text variant="tiny" color={c.warning}>NOT READ YET</Text>}
+              <View style={{ flex: 1 }} />
+              <IconButton name="arrow-up" label={`Move pin ${i + 1} up`} onPress={() => move(i, -1)} size={18} />
+              <IconButton name="arrow-down" label={`Move pin ${i + 1} down`} onPress={() => move(i, 1)} size={18} />
+              <IconButton name="trash-outline" label={`Remove pin ${i + 1}`} onPress={() => onChange(rows.filter((x) => x.id !== r.id))} size={18} />
+            </View>
+          </Card>
+        );
+      })}
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        <Button label="Add a pin" icon="add" kind="soft" size="md" onPress={() => onChange([...rows, newRow()])} />
+        <Button label={busy === 'new' ? 'Finding you…' : 'Pin where I am now'} icon="navigate-outline" kind="soft" size="md" onPress={() => here()} disabled={busy !== null} />
+      </View>
+      {msg ? <Text variant="tiny" color={c.warning}>{msg.toUpperCase()}</Text> : null}
+      <Text variant="tiny" faint>PINS IN ORDER DRAW THE ROUTE. ADD AS MANY AS YOU LIKE. A PIN WITHOUT READABLE COORDINATES IS NOT SAVED.</Text>
     </Field>
   );
 }

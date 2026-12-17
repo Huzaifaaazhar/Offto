@@ -22,6 +22,8 @@ interface UIState {
     afterId?: string;
     /** For a journey: where from and to, filled in from the stops either side. */
     from?: string; to?: string;
+    /** For a fuel stop: the road trip it belongs to. */
+    driveId?: string;
   } | null;
   /** Full-screen look at a stop's photos. */
   viewer: { photos: string[]; index: number } | null;

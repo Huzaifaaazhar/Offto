@@ -13,7 +13,10 @@ import { useUI } from '@/store/ui';
 import { ME, dayPins, inTripCurrency, overlaps, settle, tickets, tripSpent } from '@/store/selectors';
 import type { Split, Stop, StopCategory, Trip } from '@/data/types';
 import { dayLabel, fmtDuration, fmtTime, mapsRouteUrl, money, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
-import { KINDS, airport, kindOf, modeOf, stopDetail, stopIcon } from '@/lib/tripKinds';
+import { KINDS, airport, kindOf, modeOf, station, stopDetail, stopIcon } from '@/lib/tripKinds';
+import { driveStats, isRide, journeyMinutes, rideOf } from '@/lib/ride';
+import { dropPin } from '@/lib/dropPin';
+import { RouteSheet } from '@/components/RouteSheet';
 import { success } from '@/lib/haptics';
 import { tripToText } from '@/lib/tripText';
 import { fetchReferenceRates } from '@/lib/rates';
@@ -74,6 +77,7 @@ function TripBody() {
   const [datesOpen, setDatesOpen] = useState(false);
   const [peopleOpen, setPeopleOpen] = useState(false);
   const [journalOpen, setJournalOpen] = useState(false);
+  const [route, setRoute] = useState<{ dayId: string; stopId: string } | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({ onScroll: (e) => { y.value = e.contentOffset.y; } });
@@ -103,6 +107,8 @@ function TripBody() {
   const inTrip = new Set(day.stops.map((s) => s.placeId).filter(Boolean));
   const tix = tickets(trip);
   const hasFlights = tix.length > 0;
+  const modes = new Set(tix.flatMap((tk) => tk.journeys.map((j) => j.mode)));
+  const rideHead = modes.size > 1 ? 'FLIGHTS AND TRAINS' : modes.has('train') ? 'TRAINS' : 'FLIGHTS';
   const pins = dayPins(day.stops, places);
   const unconverted = Object.entries(spent.unconverted);
   const stays = trip.days.flatMap((d) => d.stops.filter((s) => s.kind === 'stay' && s.stay?.checkIn && s.stay?.checkOut));
@@ -141,21 +147,23 @@ function TripBody() {
           </Tap>
         </View>
 
-        {/* The way there: every flight, grouped into journeys, connections included. */}
+        {/* The way there: every flight and train, grouped into journeys, connections included. */}
         {hasFlights && (
           <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
             <Card style={{ padding: space.lg, gap: space.md }}>
-              <Text variant="tiny" faint>FLIGHTS</Text>
+              <Text variant="tiny" faint>{rideHead}</Text>
               {tix.map((tk) => {
                 const round = tk.journeys.length > 1;
                 const first = tk.journeys[0], last = tk.journeys[tk.journeys.length - 1];
-                const back = round && airport(last.to).toLowerCase() === airport(first.from).toLowerCase();
+                const jt = (j: (typeof tk.journeys)[number]) => { const m = journeyMinutes(j.legs); return m ? fmtDuration(m) : ''; };
+                const hub = (j: { mode: string }, s: string) => (j.mode === 'train' ? station(s) : airport(s));
+                const back = round && hub(last, last.to).toLowerCase() === hub(first, first.from).toLowerCase();
                 return (
                   <View key={tk.id} style={{ gap: space.sm }}>
                     {round && (
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm }}>
                         <Text variant="heading" style={{ flex: 1 }} numberOfLines={1}>
-                          {back ? `${airport(first.from)} ⇄ ${airport(first.to)}` : `${airport(first.from)} → ${airport(first.to)} · ${airport(last.from)} → ${airport(last.to)}`}
+                          {back ? `${hub(first, first.from)} ⇄ ${hub(first, first.to)}` : `${hub(first, first.from)} → ${hub(first, first.to)} · ${hub(last, last.from)} → ${hub(last, last.to)}`}
                         </Text>
                         <Text variant="small" muted>{tk.price ? `${money(tk.price, tk.currency ?? trip.currency)} ticket` : 'Return ticket'}</Text>
                       </View>
@@ -163,9 +171,9 @@ function TripBody() {
                     {tk.journeys.map((j, ji) => (
                       <View key={ji} style={{ gap: 6 }}>
                         {round ? (
-                          <Text variant="tiny" faint>{ji === 0 ? 'GOING' : tk.journeys.length === 2 ? 'COMING BACK' : `FLIGHT ${ji + 1}`}  ·  {airport(j.from)} → {airport(j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}</Text>
+                          <Text variant="tiny" faint>{ji === 0 ? 'GOING' : tk.journeys.length === 2 ? 'COMING BACK' : `${j.mode === 'train' ? 'TRAIN' : 'FLIGHT'} ${ji + 1}`}  ·  {hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `  ·  ${jt(j)}` : ''}</Text>
                         ) : (
-                          <Text variant="heading">{airport(j.from)} → {airport(j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}</Text>
+                          <Text variant="heading">{hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `  ·  ${jt(j)}` : ''}</Text>
                         )}
                         {j.legs.map((l, li) => (
                           <View key={l.stop.id}>
@@ -174,8 +182,8 @@ function TripBody() {
                                 {j.layovers[li - 1] !== undefined ? `${fmtDuration(j.layovers[li - 1]!)} layover` : 'CONNECTION'}
                               </Text>
                             )}
-                            <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: trip.days[l.dayIndex].id, stopId: l.stop.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36 }} accessibilityRole="button" accessibilityLabel={`Edit flight ${l.stop.title}`}>
-                              <Ionicons name="airplane-outline" size={18} color={c.accent} />
+                            <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: trip.days[l.dayIndex].id, stopId: l.stop.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36 }} accessibilityRole="button" accessibilityLabel={`Edit ${j.mode} ${l.stop.title}`}>
+                              <Ionicons name={j.mode === 'train' ? 'train-outline' : 'airplane-outline'} size={18} color={c.accent} />
                               <Text variant="body" style={{ flex: 1 }} numberOfLines={1}>{l.stop.title}  <Text variant="small" muted>{stopDetail(l.stop)}</Text></Text>
                               {!round && l.stop.cost ? <Text variant="small" muted>{priceText(l.stop, trip)}</Text> : null}
                             </Tap>
@@ -298,16 +306,20 @@ function TripBody() {
             const k = kindOf(s);
             const p = s.placeId ? places[s.placeId] : undefined;
             const prev = day.stops[i - 1];
-            const gap = prev && prev.start !== undefined && s.start !== undefined ? s.start - (prev.start + prev.durationMin) : 0;
+            // Free time runs from the latest end of everything before, so a stop after a long drive and its fuel stops is measured from the drive's arrival.
+            const endBefore = day.stops.slice(0, i).reduce((m, x) => (x.start !== undefined ? Math.max(m, x.start + x.durationMin) : m), -1);
+            const gap = s.start !== undefined && endBefore >= 0 ? s.start - endBefore : 0;
             // Everything links up end to end: place to place, airport to hotel, and hotel back to the airport.
-            const toStay = prev && prev.kind === 'flight' && placeLike(s);
-            const toAirport = prev && placeLike(prev) && s.kind === 'flight';
+            const toStay = prev && isRide(prev) && placeLike(s);
+            const toAirport = prev && placeLike(prev) && isRide(s);
             const askHow = prev && ((placeLike(prev) && placeLike(s)) || toStay || toAirport);
-            const hopFrom = toStay ? airport(prev!.flight?.to ?? '') : prev?.title ?? '';
-            const hopTo = toAirport ? airport(s.flight?.from ?? '') : s.title;
-            const f = s.flight;
-            const layover = k === 'flight' && f?.connection && prev?.kind === 'flight' && prev.flight?.arrives !== undefined && f.departs !== undefined && !prev.flight.nextDay && f.departs >= prev.flight.arrives
-              ? f.departs - prev.flight.arrives : undefined;
+            const hopFrom = toStay ? (prev!.kind === 'train' ? station(rideOf(prev!)?.to ?? '') : airport(rideOf(prev!)?.to ?? '')) : prev?.title ?? '';
+            const hopTo = toAirport ? (s.kind === 'train' ? station(rideOf(s)?.from ?? '') : airport(rideOf(s)?.from ?? '')) : s.title;
+            const f = rideOf(s);
+            const hub = (x: Stop) => (x.kind === 'train' ? 'station' : 'airport');
+            const stats = k === 'drive' ? driveStats(trip, s, (a, cur) => inTripCurrency(a, cur, trip)) : undefined;
+            const layover = isRide(s) && f?.connection && prev?.kind === s.kind && rideOf(prev)?.arrives !== undefined && f.departs !== undefined && !rideOf(prev)!.nextDay && f.departs >= rideOf(prev)!.arrives!
+              ? f.departs - rideOf(prev)!.arrives! : undefined;
             const visited = s.visited;
             const ownStars = s.rating;
             return (
@@ -319,7 +331,7 @@ function TripBody() {
                     accessibilityRole="button" accessibilityLabel={`Add how you got from ${hopFrom} to ${hopTo}`}
                   >
                     <Ionicons name="add-circle-outline" size={16} color={c.accent} />
-                    <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{toAirport ? 'How did you get to the airport?' : toStay ? 'How did you get from the airport?' : 'How did you get here?'}</Text>
+                    <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{toAirport ? `How did you get to the ${hub(s)}?` : toStay ? `How did you get from the ${hub(prev!)}?` : 'How did you get here?'}</Text>
                   </Tap>
                 )}
                 {!askHow && i > 0 && gap > 0 && layover === undefined && (
@@ -333,8 +345,8 @@ function TripBody() {
                     {s.start !== undefined ? (
                       <>
                         <Text variant="bodyStrong">{fmtTime(s.start)}</Text>
-                        {k === 'flight' && f?.arrives !== undefined ? (
-                          <Text variant="tiny" faint>{fmtTime(f.arrives)}{f.nextDay ? '+1' : ''}</Text>
+                        {(isRide(s) || k === 'drive') && (f ?? s.drive)?.arrives !== undefined ? (
+                          <Text variant="tiny" faint>{fmtTime((f ?? s.drive)!.arrives!)}{(f ?? s.drive)!.nextDay ? '+1' : ''}</Text>
                         ) : s.durationMin > 0 ? <Text variant="tiny" faint>{fmtTime(s.start + s.durationMin)}</Text> : null}
                       </>
                     ) : (
@@ -346,8 +358,8 @@ function TripBody() {
                       {p && k === 'place' ? (
                         <PlaceArt place={p} style={{ width: 52, height: 52, borderRadius: radius.md }} iconSize={20} />
                       ) : (
-                        <View style={{ width: k === 'move' ? 40 : 52, height: k === 'move' ? 40 : 52, borderRadius: radius.md, backgroundColor: k === 'flight' ? c.accentSoft : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                          <Ionicons name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={k === 'flight' ? c.accent : c.textMuted} />
+                        <View style={{ width: k === 'move' ? 40 : 52, height: k === 'move' ? 40 : 52, borderRadius: radius.md, backgroundColor: isRide(s) || k === 'drive' ? c.accentSoft : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                          <Ionicons name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accent : c.textMuted} />
                         </View>
                       )}
                       <View style={{ flex: 1, gap: 2 }}>
@@ -360,7 +372,10 @@ function TripBody() {
                         <Text variant="small" muted>
                           {[k === 'move' ? modeOf(s.move?.mode).label : '', stopDetail(s), priceText(s, trip)].filter(Boolean).join(' · ')}
                         </Text>
-                        {k === 'flight' && f?.connection ? <Text variant="tiny" faint>CONNECTING FLIGHT</Text> : null}
+                        {isRide(s) && f?.connection ? <Text variant="tiny" faint>{k === 'train' ? 'CONNECTING TRAIN' : 'CONNECTING FLIGHT'}</Text> : null}
+                        {stats && (stats.fuelStops.length > 0 || stats.km) ? (
+                          <Text variant="small" muted>{[stats.fuelStops.length ? `${stats.fuelStops.length} fuel ${stats.fuelStops.length === 1 ? 'stop' : 'stops'}${stats.fuelCost ? ` · ${money(stats.fuelCost, trip.currency)}` : ''}` : '', stats.lPer100 ? `${Math.round(stats.lPer100 * 10) / 10} L/100 km` : ''].filter(Boolean).join(' · ')}</Text>
+                        ) : null}
                         {s.split ? <Text variant="tiny" faint>{`SPLIT ${s.split.among.length} WAYS · PAID BY ${s.split.paidBy.toUpperCase()}`}</Text> : null}
                         {(visited || ownStars) ? (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -396,12 +411,19 @@ function TripBody() {
                     </Card>
                   </Tap>
                 </View>
+                {k === 'drive' && (
+                  <View style={{ marginLeft: 64, flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+                    <Chip label="Route" icon="map-outline" onPress={() => setRoute({ dayId: day.id, stopId: s.id })} />
+                    <Chip label="Drop a pin" icon="navigate-outline" onPress={async () => { const n = await dropPin(trip.id, day.id, s); if (n === false) toast('Location is off. Add the pin by hand instead.'); else { success(); toast(`Pin ${n} dropped`); } }} />
+                    <Chip label="Fuel stop" icon="color-fill-outline" onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, kind: 'fuel', driveId: s.id, afterId: (stats?.fuelStops.length ? stats.fuelStops[stats.fuelStops.length - 1] : s).id })} />
+                  </View>
+                )}
               </View>
             );
           })}
 
           {day.stops.length === 0 && (
-            <Card><EmptyState icon="calendar-outline" title="Nothing planned yet" body="Add a place, a flight, a hotel or how you got around. Tap a wishlist place to drop it straight in." /></Card>
+            <Card><EmptyState icon="calendar-outline" title="Nothing planned yet" body="Add a place, a flight, a train, a road trip, a hotel or how you got around. Tap a wishlist place to drop it straight in." /></Card>
           )}
 
           {pins.length >= 2 && (
@@ -464,6 +486,7 @@ function TripBody() {
         <Button label="Add to day" icon="add" onPress={() => setAddOpen(true)} style={{ flex: 1.3 }} />
       </View>
 
+      {route && <RouteSheet open onClose={() => setRoute(null)} trip={trip} dayId={route.dayId} stopId={route.stopId} />}
       <AddChooser open={addOpen} onClose={() => setAddOpen(false)} onPick={(kind) => { setAddOpen(false); setTimeout(() => openStopEditor({ tripId: trip.id, dayId: day.id, kind }), 260); }} />
       <ExpenseSheet open={expenseOpen} onClose={() => setExpenseOpen(false)} trip={trip} onBudget={(b) => updateTrip(trip.id, { budget: b })} />
       <RatesSheet open={ratesOpen} onClose={() => setRatesOpen(false)} trip={trip} foreign={spent.foreign} />
@@ -475,15 +498,35 @@ function TripBody() {
   );
 }
 
-/* ------------------------------ What to add (Hick's law: four choices) ------------------------------ */
+/* ------------------------------ What to add (Hick's law: never more than four choices) ------------------------------ */
 
-function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (k: 'place' | 'flight' | 'stay' | 'move') => void }) {
+type AddKind = 'place' | 'flight' | 'stay' | 'move' | 'train' | 'drive' | 'fuel';
+
+/** Three choices first, because places and hotels are added most. "Getting there" opens the four ways of travelling. */
+function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => void; onPick: (k: AddKind) => void }) {
   const { c } = useTheme();
+  const [step, setStep] = useState<'root' | 'travel'>('root');
+  const close = () => { onClose(); setTimeout(() => setStep('root'), 300); };
+  const pick = (k: AddKind) => { onPick(k); setTimeout(() => setStep('root'), 300); };
+  const kind = (v: string) => KINDS.find((k) => k.value === v)!;
+  const rows: { key: string; label: string; hint: string; icon: React.ComponentProps<typeof Ionicons>['name']; onPress: () => void }[] = step === 'root'
+    ? [
+        { key: 'place', label: kind('place').label, hint: kind('place').hint, icon: kind('place').icon, onPress: () => pick('place') },
+        { key: 'stay', label: kind('stay').label, hint: kind('stay').hint, icon: kind('stay').icon, onPress: () => pick('stay') },
+        { key: 'travel', label: 'Getting there', hint: 'Flight, train, road trip or a local ride', icon: 'navigate-outline', onPress: () => setStep('travel') },
+      ]
+    : ['flight', 'train', 'drive', 'move'].map((v) => ({ key: v, label: kind(v).label, hint: kind(v).hint, icon: kind(v).icon, onPress: () => pick(v as AddKind) }));
   return (
-    <RubberSheet open={open} onClose={onClose} title="Add to this day" maxFraction={0.7}>
+    <RubberSheet open={open} onClose={close} title={step === 'root' ? 'Add to this day' : 'Getting there'} maxFraction={0.7}>
       <View style={{ gap: space.sm }}>
-        {KINDS.map((k) => (
-          <Tap key={k.value} onPress={() => onPick(k.value)} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={k.label}
+        {step === 'travel' && (
+          <Tap onPress={() => setStep('root')} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
+            <Ionicons name="chevron-back" size={18} color={c.accent} />
+            <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Back</Text>
+          </Tap>
+        )}
+        {rows.map((k) => (
+          <Tap key={k.key} onPress={k.onPress} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={k.label}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: c.surfaceAlt, minHeight: 72 }}>
             <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={k.icon} size={22} color={c.accent} />

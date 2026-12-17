@@ -1,4 +1,5 @@
 import type { Split, Mark, Place, Post, Stop, Trip } from '@/data/types';
+import { isRide, rideOf } from '@/lib/ride';
 
 export const EMPTY_MARK: Mark = { wishlist: false, visited: false, favorite: false, updatedAt: 0 };
 
@@ -67,8 +68,9 @@ export function tripSpent(t: Trip): Spent {
 }
 
 /** Stops on a day that overlap the previous one. Stops without a start time are never compared. Used to warn, never to block. */
-export function overlaps(stops: { id: string; start?: number; durationMin: number }[]): Set<string> {
-  const timed = stops.filter((s): s is { id: string; start: number; durationMin: number } => s.start !== undefined);
+export function overlaps(stops: { id: string; start?: number; durationMin: number; kind?: string }[]): Set<string> {
+  // A fuel stop happens during a road trip, so it is never a clash with the drive it belongs to.
+  const timed = stops.filter((s): s is { id: string; start: number; durationMin: number; kind?: string } => s.start !== undefined && s.kind !== 'fuel');
   const sorted = [...timed].sort((a, b) => a.start - b.start);
   const bad = new Set<string>();
   for (let i = 1; i < sorted.length; i++) {
@@ -95,25 +97,26 @@ export function orderStops(stops: Stop[]): Stop[] {
 }
 
 export interface FlightLeg { stop: Stop; dayIndex: number }
-export interface Journey { from: string; to: string; legs: FlightLeg[]; layovers: (number | undefined)[]; ticket?: string }
+export interface Journey { from: string; to: string; legs: FlightLeg[]; layovers: (number | undefined)[]; ticket?: string; mode: 'flight' | 'train' }
 
-/** Flights in trip order, grouped into journeys: a leg marked as a connection continues the one before it. */
+/** Flights and trains in trip order, grouped into journeys: a leg marked as a connection continues the one before it, if it is the same kind of vehicle. */
 export function journeys(trip: Trip): Journey[] {
   const legs: FlightLeg[] = [];
-  trip.days.forEach((d, dayIndex) => d.stops.forEach((s) => { if (s.kind === 'flight' && s.flight) legs.push({ stop: s, dayIndex }); }));
+  trip.days.forEach((d, dayIndex) => d.stops.forEach((s) => { if (isRide(s) && rideOf(s)) legs.push({ stop: s, dayIndex }); }));
   const out: Journey[] = [];
   legs.forEach((leg, i) => {
-    const f = leg.stop.flight!;
+    const f = rideOf(leg.stop)!;
+    const mode = leg.stop.kind === 'train' ? 'train' : 'flight';
     const prev = legs[i - 1];
-    if (f.connection && prev && out.length) {
+    if (f.connection && prev && out.length && out[out.length - 1].mode === mode) {
       const j = out[out.length - 1];
-      const pf = prev.stop.flight!;
+      const pf = rideOf(prev.stop)!;
       const sameDay = prev.dayIndex === leg.dayIndex && !pf.nextDay;
       j.layovers.push(sameDay && pf.arrives !== undefined && f.departs !== undefined && f.departs >= pf.arrives ? f.departs - pf.arrives : undefined);
       j.legs.push(leg);
       j.to = f.to;
     } else {
-      out.push({ from: f.from, to: f.to, legs: [leg], layovers: [], ticket: f.ticket });
+      out.push({ from: f.from, to: f.to, legs: [leg], layovers: [], ticket: f.ticket, mode });
     }
   });
   return out;
@@ -154,11 +157,11 @@ export function tickets(trip: Trip): Ticket[] {
 export function moveTicketCost(trip: Trip, removed: Stop[]): Trip {
   let days = trip.days;
   for (const r of removed) {
-    const tid = r.flight?.ticket;
+    const tid = rideOf(r)?.ticket;
     if (!tid || !(r.cost > 0)) continue;
     const gone = new Set(removed.map((x) => x.id));
     let target: string | undefined;
-    for (const d of days) for (const s of d.stops) if (!target && !gone.has(s.id) && s.flight?.ticket === tid) target = s.id;
+    for (const d of days) for (const s of d.stops) if (!target && !gone.has(s.id) && rideOf(s)?.ticket === tid) target = s.id;
     if (!target) continue;
     days = days.map((d) => ({ ...d, stops: d.stops.map((s) => (s.id === target ? { ...s, cost: r.cost, currency: r.currency, split: r.split } : s)) }));
   }

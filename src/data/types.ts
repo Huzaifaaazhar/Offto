@@ -92,15 +92,15 @@ export interface ReelSave {
 export type StopCategory = 'sight' | 'food' | 'stay' | 'transport' | 'other';
 
 /** What an itinerary item is. Older stops have no kind and are places. */
-export type StopKind = 'place' | 'flight' | 'stay' | 'move';
+export type StopKind = 'place' | 'flight' | 'stay' | 'move' | 'train' | 'drive' | 'fuel';
 
 export type MoveMode = 'walk' | 'cab' | 'metro' | 'bus' | 'train' | 'ferry' | 'own' | 'other';
 
-export interface FlightInfo {
-  /** Airport code or name, e.g. "LHE" or "Lahore". */
+/** What a flight and a train journey have in common: the same ticket, return and connection logic works for both. */
+export interface RideInfo {
+  /** Airport or station, code or name, e.g. "LHE" or "Lahore". */
   from: string;
   to: string;
-  airline?: string;
   number?: string;
   /** Minutes after midnight, local time. Both times are optional. */
   departs?: number;
@@ -114,6 +114,62 @@ export interface FlightInfo {
   ticket?: string;
   /** Which way this leg of a return ticket goes. */
   leg?: 'out' | 'back';
+  /** How long the journey really took, when typed. Needed when the two clock times are in different time zones. */
+  minutes?: number;
+}
+
+export interface FlightInfo extends RideInfo {
+  airline?: string;
+}
+
+export interface TrainInfo extends RideInfo {
+  /** Railway or company, e.g. "Pakistan Railways" or "Eurostar". */
+  operator?: string;
+  /** Class, coach or carriage, and seat: free text. */
+  cls?: string;
+  seat?: string;
+}
+
+export type Vehicle = 'own' | 'rental' | 'cab' | 'bus' | 'bike' | 'other';
+
+/** One pin along a road trip. The pins in order trace the path. */
+export interface Waypoint {
+  id: string;
+  lat: number;
+  lng: number;
+  label?: string;
+  /** Minutes after midnight when you were there. Set when a pin is dropped on the road. */
+  at?: number;
+}
+
+export interface DriveInfo {
+  vehicle: Vehicle;
+  from?: string;
+  to?: string;
+  departs?: number;
+  arrives?: number;
+  nextDay?: boolean;
+  /** How long it took, typed, for when there are no clock times. */
+  minutes?: number;
+  /** Distance typed from the odometer or the map. Without it the distance is measured along the pins. */
+  distanceKm?: number;
+  path?: Waypoint[];
+  ref?: string;
+}
+
+export type FuelType = 'petrol' | 'diesel' | 'electric' | 'lpg';
+
+/** A fuel or charging stop. Its price is the stop's own cost, so budget, currencies and splitting already work. */
+export interface FuelInfo {
+  fuel: FuelType;
+  station?: string;
+  /** Litres, or kWh for electric. */
+  amount?: number;
+  /** Price per litre (or kWh), in the stop's currency. */
+  pricePer?: number;
+  odometerKm?: number;
+  /** The road trip this stop belongs to. */
+  driveId?: string;
 }
 
 export interface StayInfo {
@@ -157,6 +213,9 @@ export interface Stop {
   notes?: string;
   kind?: StopKind;
   flight?: FlightInfo;
+  train?: TrainInfo;
+  drive?: DriveInfo;
+  fuel?: FuelInfo;
   stay?: StayInfo;
   move?: MoveInfo;
   /** A pin for something that is not one of the catalog places, or to override its pin. */
