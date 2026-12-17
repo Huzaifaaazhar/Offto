@@ -71,13 +71,67 @@ export function searchLocal(query: string, places: Place[], limit = 6): Place[] 
   return searchPlaces(query, places, {}, limit).results;
 }
 
-/** Looks through a pasted reel caption for place names we already know. */
+const fold = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
+const squash = (s: string) => norm(s).replace(/[^a-z0-9]+/g, ' ').trim();
+
+interface Alias { text: string; words: number; weak: boolean }
+const aliasCache = new WeakMap<Place, Alias[]>();
+
+/**
+ * The ways people actually write a place in a caption: the full catalog name is long
+ * ("Seven Sisters Cliffs, near Seaford and Eastbourne"), so we also try the part before a
+ * comma or dash and anything in brackets. One short word (Vail, Wells) counts as weak and is
+ * only accepted when it is capitalised in the caption.
+ */
+export function aliasesOf(p: Place): Alias[] {
+  const hit = aliasCache.get(p);
+  if (hit) return hit;
+  // The name, its first segment ("Chillingham Castle" from "Chillingham Castle, near Alnwick"),
+  // and anything in brackets. Later segments are places around it (a town, a county), not its name.
+  const first = p.name.split(/\s+[—–-]\s+|,\s*|\s*\(/)[0];
+  const raw = [p.name, first, ...(p.name.match(/\(([^)]+)\)/g) ?? []).map((s) => s.slice(1, -1))];
+  const seen = new Set<string>();
+  const out: Alias[] = [];
+  for (const r of raw) {
+    const text = squash(r);
+    const words = text ? text.split(' ').length : 0;
+    if (text.length < 4 || seen.has(text)) continue;
+    seen.add(text);
+    out.push({ text, words, weak: words === 1 && text.length < 6 });
+  }
+  aliasCache.set(p, out);
+  return out;
+}
+
+/**
+ * Looks through a pasted reel caption for places we already know, best match first.
+ * It reads the words only; it never looks at the video. A place the app does not have will not show up.
+ */
 export function suggestFromCaption(caption: string, places: Place[], limit = 3): Place[] {
-  const text = norm(caption);
-  if (text.length < 3) return [];
-  return places
-    .filter((p) => text.includes(norm(p.name)) || (p.city && text.includes(norm(p.city))))
-    .slice(0, limit);
+  if (caption.trim().length < 3) return [];
+  const text = ` ${squash(caption)} `;
+  const hashtags = new Set((caption.match(/#[\p{L}\p{N}_]+/gu) ?? []).map((h) => squash(h.slice(1)).replace(/ /g, '')));
+  const scored: { p: Place; score: number }[] = [];
+  for (const p of places) {
+    let best = 0;
+    for (const a of aliasesOf(p)) {
+      let s = 0;
+      if (text.includes(` ${a.text} `)) {
+        if (a.weak) {
+          // a short single word (Vail, Wells) is only trusted when written as a proper noun
+          const cap = a.text.charAt(0).toUpperCase() + a.text.slice(1);
+          if (!new RegExp(`\\b(?:${cap}|${a.text.toUpperCase()})\\b`).test(fold(caption))) continue;
+        }
+        s = a.words * 10 + a.text.length - (a.weak ? 8 : 0);
+      } else if (a.words > 1 && hashtags.has(a.text.replace(/ /g, ''))) s = a.words * 8 + a.text.length;
+      best = Math.max(best, s);
+    }
+    if (best <= 0) continue;
+    if (p.city && text.includes(` ${squash(p.city)} `)) best += 4;
+    if (p.country && text.includes(` ${squash(p.country)} `)) best += 2;
+    scored.push({ p, score: best });
+  }
+  return scored.sort((x, y) => y.score - x.score || x.p.name.localeCompare(y.p.name)).slice(0, limit).map((x) => x.p);
 }
 
 /** Opens the exact pin in Google Maps (app on phones, browser elsewhere). Needs no API key. */

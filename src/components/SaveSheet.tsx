@@ -143,7 +143,10 @@ function SaveForm({ width, height }: { width: number; height: number }) {
             value={query} onChangeText={(t) => { setQuery(t); setPicked(null); }}
             placeholder={hasGoogle ? 'Search any place on Google' : 'Search places in Offto'} autoCorrect={false}
           />
-          {!query && results.length > 0 && <Text variant="small" muted>Suggested from the caption</Text>}
+          {!query && results.length > 0 && <Text variant="small" muted>{results.length === 1 ? 'The caption mentions this place' : 'The caption mentions these places'}</Text>}
+          {!query && results.length === 0 && caption.trim().length > 2 && (
+            <Text variant="small" muted>No place in the caption matched. Search for it above, or pick it from the map later.</Text>
+          )}
           <View style={{ gap: space.sm }}>
             {results.map((p) => (
               <Tap
