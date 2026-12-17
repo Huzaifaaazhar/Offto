@@ -52,10 +52,13 @@ const hasWorld = CATALOG.some((p) => p.pool === 'world');
     }
   });
   it('shares no wikipedia article or id with the hand-picked places', () => {
-    const mineTitles = new Set(mine.map((p) => (p as unknown as { wikiTitle?: string }).wikiTitle).filter(Boolean));
+    const mineArticles = new Set(mine.map((p) => p.sourceUrl).filter(Boolean));
     const ids = new Set(mine.map((p) => p.id));
-    for (const p of world) expect(ids.has(p.id)).toBe(false);
-    expect(mineTitles.size).toBeGreaterThan(0);
+    for (const p of world) {
+      expect(ids.has(p.id)).toBe(false);
+      expect(mineArticles.has(p.sourceUrl)).toBe(false);
+    }
+    expect(mineArticles.size).toBeGreaterThan(0);
   });
   it('pins are on the globe and area places are marked approximate', () => {
     for (const p of world) {

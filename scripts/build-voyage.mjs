@@ -30,15 +30,22 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readJSON = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d);
 const wait = (ms) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
 
-function curl(url, params, { accept = 'application/json', tries = 5 } = {}) {
+function curl(url, params, { accept = 'application/json', tries = 40 } = {}) {
+  // Wikimedia answers "429 too many requests" with a Retry-After header; we wait exactly that long (plus a second)
+  // and try again, so a slow shared connection costs time but never loses a batch.
   for (let i = 0; i < tries; i++) {
-    const args = ['-s', '-m', '90', '-A', UA, '-H', `Accept: ${accept}`, '-w', '\n%{http_code}', '-G', url];
+    const args = ['-s', '-m', '90', '-A', UA, '-H', `Accept: ${accept}`, '-D', '-', '-w', '\n%{http_code}', '-G', url];
     for (const [k, v] of Object.entries(params)) args.push('--data-urlencode', `${k}=${v}`);
     const r = spawnSync('curl', args, { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
     const out = r.stdout ?? '';
     const code = Number(out.slice(out.lastIndexOf('\n') + 1));
-    if (code === 200) { try { return JSON.parse(out.slice(0, out.lastIndexOf('\n'))); } catch { /* retry */ } }
-    wait((code === 429 ? 15000 : 4000) * (i + 1));
+    const split = out.lastIndexOf('\r\n\r\n');
+    const head = split > -1 ? out.slice(0, split) : '';
+    const body = split > -1 ? out.slice(split + 4, out.lastIndexOf('\n')) : '';
+    if (code === 200) { try { return JSON.parse(body); } catch { /* fall through and retry */ } }
+    const ra = Number(/retry-after:\s*(\d+)/i.exec(head.split(/\r\n\r\n/).pop() ?? '')?.[1]);
+    const wait = code === 429 ? (Number.isFinite(ra) ? ra + 1 : 15) * 1000 : 4000 * Math.min(i + 1, 5);
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, wait);
   }
   return null;
 }
