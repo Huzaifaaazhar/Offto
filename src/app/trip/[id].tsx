@@ -303,7 +303,7 @@ function TripBody() {
                     <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{toAirport ? 'How did you get to the airport?' : toStay ? 'How did you get from the airport?' : 'How did you get here?'}</Text>
                   </Tap>
                 )}
-                {!askHow && i > 0 && gap > 0 && (
+                {!askHow && i > 0 && gap > 0 && layover === undefined && (
                   <Text variant="tiny" faint style={{ marginLeft: 64 }}>{fmtDuration(gap)} free</Text>
                 )}
                 {layover !== undefined && (
