@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
+import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { cancelAnimation, interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -10,6 +10,7 @@ import { useSettings } from '@/store/settings';
 import { CurrencyField } from '@/components/forms';
 import { hasGoogle } from '@/lib/places';
 import { drawerP, setDrawer } from '@/lib/chrome';
+import { exportBackup, importBackup } from '@/lib/backup';
 import { Button, Input, Segmented, Text } from '@/components/ui';
 import { DRAWER_FRACTION } from './Pager';
 
@@ -51,11 +52,36 @@ function Inner() {
   const [json, setJson] = useState('');
   const [importing, setImporting] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [busy, setBusy] = useState<'save' | 'restore' | null>(null);
+  const lastBackupAt = useSettings((s) => s.lastBackupAt);
 
   const all = Object.values(places);
   const visited = all.filter((p) => marks[p.id]?.visited);
   const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
   const wishlist = all.filter((p) => marks[p.id]?.wishlist).length;
+
+  const doBackup = async () => {
+    setBusy('save');
+    try {
+      const r = await exportBackup();
+      toast(r.ok ? `Backup ready: ${r.trips} ${r.trips === 1 ? 'trip' : 'trips'}, ${r.photos} ${r.photos === 1 ? 'photo' : 'photos'}` : 'Sharing is not available on this device');
+    } catch {
+      toast('Could not make the backup');
+    }
+    setBusy(null);
+  };
+  const doRestore = async () => {
+    setBusy('restore');
+    try {
+      const r = await importBackup();
+      if (r === null) { /* picker closed */ }
+      else if ('error' in r) toast(r.error);
+      else toast(`Restored ${r.trips} ${r.trips === 1 ? 'trip' : 'trips'} and ${r.photos} ${r.photos === 1 ? 'photo' : 'photos'}`);
+    } catch {
+      toast('Could not read that file');
+    }
+    setBusy(null);
+  };
 
   const doImport = () => {
     try {
@@ -95,6 +121,16 @@ function Inner() {
       <View style={{ gap: space.sm }}>
         <Text variant="tiny" faint>CURRENCY FOR NEW TRIPS</Text>
         <CurrencyField value={currency} onChange={setCurrency} />
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Text variant="tiny" faint>YOUR DATA</Text>
+        <Button label={busy === 'save' ? 'Making your backup…' : 'Back up to Drive or Files'} icon="cloud-upload-outline" size="md" onPress={doBackup} disabled={busy !== null} full />
+        <Button label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'} icon="cloud-download-outline" kind="soft" size="md" onPress={doRestore} disabled={busy !== null} full />
+        <Text variant="small" faint>
+          {lastBackupAt ? `Last backup: ${new Date(lastBackupAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}. ` : 'You have not made a backup yet. '}
+          {Platform.OS === 'web' ? 'The backup downloads as a file; keep it somewhere safe.' : 'Pick Google Drive in the share sheet. One file holds your trips, flights, fares, notes, reviews, wishlist, visited places and photos. Restoring adds it to what is on this phone and never deletes anything.'}
+        </Text>
       </View>
 
       <View style={{ gap: space.sm }}>

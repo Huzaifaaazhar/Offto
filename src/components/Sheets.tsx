@@ -172,6 +172,8 @@ export function StopEditorHost() {
   );
 }
 
+const nowMs = () => Date.now();
+
 interface Draft {
   title: string; placeId?: string; start?: number; dur: number; amount: string; currency: string; cat: StopCategory;
   notes: string; suggestion: string; pin?: Pin;
@@ -181,8 +183,11 @@ interface Draft {
   visited: boolean; actualStart?: number; actualMin: number; rating: number; review: string;
   photos: string[];
   /** Return flight, bought on the same ticket. */
-  round: boolean; rFrom?: string; rTo?: string; rDay: string; rNumber: string; rDeparts?: number; rArrives?: number; rNext: boolean;
+  round: boolean; rDay: string; rLegs: RLeg[];
 }
+
+/** One flight on the way back. `from` and `to` stay empty until typed: the first leg then leaves from where the outbound landed, and the last lands where it began. */
+interface RLeg { from?: string; to?: string; number: string; departs?: number; arrives?: number; next: boolean }
 
 function PhotoStrip({ photos, onAdd, onRemove, onOpen }: { photos: string[]; onAdd: () => void; onRemove: (u: string) => void; onOpen: (i: number) => void }) {
   const { c } = useTheme();
@@ -228,9 +233,18 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
   const seed = (existing?.placeId ?? ed.placeId) ? places[(existing?.placeId ?? ed.placeId)!] : undefined;
 
   const lastEnd = day?.stops.filter((s) => s.start !== undefined).length ? Math.max(...day!.stops.filter((s) => s.start !== undefined).map((s) => s.start! + s.durationMin)) : 9 * 60;
-  const lastFlight = (() => {
+  // The flight just before where a new one goes: it supplies the airport it leaves from, and the ticket a connection belongs to.
+  const prevFlight = (() => {
+    if (!trip) return undefined;
     let f: Stop | undefined;
-    trip?.days.forEach((d) => d.stops.forEach((s) => { if (s.kind === 'flight' && s.id !== existing?.id) f = s; }));
+    for (const dd of trip.days) {
+      if (dd.id === ed.dayId) {
+        const stops = ed.afterId ? dd.stops.slice(0, dd.stops.findIndex((s) => s.id === ed.afterId) + 1) : dd.stops;
+        stops.forEach((s) => { if (s.kind === 'flight' && s.id !== existing?.id) f = s; });
+        break;
+      }
+      dd.stops.forEach((s) => { if (s.kind === 'flight') f = s; });
+    }
     return f;
   })();
   const mine = seed ? myReview(seed.id, posts) : undefined;
@@ -250,7 +264,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     currency: existing?.currency ?? tripCur,
     cat: existing?.category ?? (seed?.category === 'food' ? 'food' : seed?.category === 'stay' ? 'stay' : 'sight'),
     notes: existing?.notes ?? '', suggestion: existing?.suggestion ?? '', pin: existing?.pin,
-    fFrom: existing?.flight?.from ?? lastFlight?.flight?.to ?? '', fTo: existing?.flight?.to ?? '',
+    fFrom: existing?.flight?.from ?? prevFlight?.flight?.to ?? '', fTo: existing?.flight?.to ?? '',
     airline: existing?.flight?.airline ?? '', number: existing?.flight?.number ?? '',
     departs: existing?.flight?.departs, arrives: existing?.flight?.arrives,
     nextDay: existing?.flight?.nextDay ?? false, connection: existing?.flight?.connection ?? false, ref: existing?.flight?.ref ?? existing?.stay?.ref ?? '',
@@ -260,9 +274,23 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     actualMin: existing?.actualMin ?? existing?.durationMin ?? seed?.typicalMinutes ?? 60,
     rating: mine?.rating ?? existing?.rating ?? 0, review: mine?.body ?? existing?.review ?? '',
     photos: existing?.photos ?? [],
-    round: false, rDay: defaultReturnDay, rNumber: '', rNext: false,
+    round: false, rDay: defaultReturnDay, rLegs: [{ number: '', next: false }],
   }));
   const up = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
+  const upLeg = (i: number, patch: Partial<RLeg>) => setD((x) => ({ ...x, rLegs: x.rLegs.map((l, j) => (j === i ? { ...l, ...patch } : l)) }));
+  // Where each return flight really leaves from and lands, with the defaults filled in.
+  const legFrom = (i: number): string => (i === 0 ? d.rLegs[0].from ?? d.fTo : legTo(i - 1));
+  const legTo = (i: number): string => d.rLegs[i].to ?? (i === d.rLegs.length - 1 ? d.fFrom : '');
+  const addLeg = () => setD((x) => {
+    const legs = [...x.rLegs];
+    legs[legs.length - 1] = { ...legs[legs.length - 1], to: legs[legs.length - 1].to ?? '' };
+    return { ...x, rLegs: [...legs, { number: '', next: false }] };
+  });
+  const removeLeg = (i: number) => setD((x) => {
+    const legs = x.rLegs.filter((_, j) => j !== i);
+    if (legs.length && i === x.rLegs.length - 1 && legs[legs.length - 1].to === '') legs[legs.length - 1] = { ...legs[legs.length - 1], to: undefined };
+    return { ...x, rLegs: legs };
+  });
   const { tick, fire } = usePulse();
 
   const linked = d.placeId ? places[d.placeId] : undefined;
@@ -276,7 +304,8 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
 
   const nights = d.checkIn && d.checkOut ? nightsBetween(d.checkIn, d.checkOut) : undefined;
   const flightDur = d.departs !== undefined && d.arrives !== undefined ? (() => { const x = d.arrives + (d.nextDay ? 1440 : 0) - d.departs; return x >= 0 ? x : x + 1440; })() : 0;
-  const blocked = (kind === 'flight' && !d.fFrom.trim() && !d.fTo.trim());
+  const legsBlocked = kind === 'flight' && d.round && d.rLegs.some((l, i) => i < d.rLegs.length - 1 && !(l.to ?? '').trim());
+  const blocked = (kind === 'flight' && !d.fFrom.trim() && !d.fTo.trim()) || legsBlocked;
 
   const save = () => {
     const cost = parseAmount(d.amount);
@@ -312,30 +341,36 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     }
     if (kind === 'place' || kind === 'stay') {
       stop.visited = d.visited || undefined;
-      stop.visitedAt = d.visited ? existing?.visitedAt ?? Date.now() : undefined;
+      stop.visitedAt = d.visited ? existing?.visitedAt ?? nowMs() : undefined;
       stop.actualStart = d.visited ? d.actualStart : undefined;
       stop.actualMin = d.visited ? d.actualMin : undefined;
       if (!d.placeId) { stop.rating = d.rating || undefined; stop.review = d.review.trim() || undefined; }
     }
     stop.photos = d.photos.length ? d.photos : undefined;
+    // A flight that continues a ticketed one is part of the same ticket and the same direction; its price is already on the ticket.
+    if (kind === 'flight' && !existing && d.connection && prevFlight?.flight?.ticket && stop.flight) {
+      stop.flight = { ...stop.flight, ticket: prevFlight.flight.ticket, leg: prevFlight.flight.leg };
+    }
     const gone = (existing?.photos ?? []).filter((u) => !d.photos.includes(u));
     if (gone.length) forgetPhotos(gone);
     if (kind === 'flight' && d.round && !existing?.flight?.ticket && stop.flight) {
       // One ticket for both ways: the price stays on this leg and counts once; the way back is its own leg.
       const ticket = uid();
       stop.flight = { ...stop.flight, ticket, leg: 'out' };
-      const rf = (d.rFrom ?? d.fTo).trim() || d.fTo;
-      const rt = (d.rTo ?? d.fFrom).trim() || d.fFrom;
-      const rDur = d.rDeparts !== undefined && d.rArrives !== undefined ? (() => { const x = d.rArrives + (d.rNext ? 1440 : 0) - d.rDeparts; return x >= 0 ? x : x + 1440; })() : 0;
-      const back: Stop = {
-        id: uid(), kind: 'flight', title: flightTitle(rf, rt), start: d.rDeparts, durationMin: rDur, cost: 0, currency: stop.currency, category: 'transport',
-        flight: {
-          from: airport(rf), to: airport(rt), airline: d.airline.trim() || undefined, number: d.rNumber.trim().toUpperCase() || undefined,
-          departs: d.rDeparts, arrives: d.rArrives, nextDay: d.rArrives !== undefined && d.rNext ? true : undefined,
-          ref: d.ref.trim() || undefined, ticket, leg: 'back',
-        },
-      };
-      saveTicket(ed.tripId, ed.dayId, stop, back, d.rDay, existing ? undefined : ed.afterId);
+      const backs: Stop[] = d.rLegs.map((l, i) => {
+        const rf = legFrom(i).trim() || d.fTo;
+        const rt = legTo(i).trim() || d.fFrom;
+        const dur = l.departs !== undefined && l.arrives !== undefined ? (() => { const x = l.arrives + (l.next ? 1440 : 0) - l.departs; return x >= 0 ? x : x + 1440; })() : 0;
+        return {
+          id: uid(), kind: 'flight', title: flightTitle(rf, rt), start: l.departs, durationMin: dur, cost: 0, currency: stop.currency, category: 'transport',
+          flight: {
+            from: airport(rf), to: airport(rt), airline: d.airline.trim() || undefined, number: l.number.trim().toUpperCase() || undefined,
+            departs: l.departs, arrives: l.arrives, nextDay: l.arrives !== undefined && l.next ? true : undefined,
+            connection: i > 0 ? true : undefined, ref: d.ref.trim() || undefined, ticket, leg: 'back',
+          },
+        } as Stop;
+      });
+      saveTicket(ed.tripId, ed.dayId, stop, backs, d.rDay, existing ? undefined : ed.afterId);
     } else {
       saveStop(ed.tripId, ed.dayId, stop, existing ? undefined : ed.afterId);
     }
@@ -390,28 +425,43 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
               {d.round && (
                 <>
                   <Text variant="small" muted>One ticket price covers both ways. It is counted once in your budget.</Text>
-                  <Field label="Coming back from">
-                    <Input value={d.rFrom ?? d.fTo} onChangeText={(v) => up({ rFrom: v })} placeholder="Airport or city" autoCapitalize="characters" autoCorrect={false} />
-                  </Field>
-                  <Field label="Landing at">
-                    <Input value={d.rTo ?? d.fFrom} onChangeText={(v) => up({ rTo: v })} placeholder="Airport or city" autoCapitalize="characters" autoCorrect={false} />
-                  </Field>
                   <Field label="Return day">
                     <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
                       {trip.days.map((x, i) => (i < dayIdx ? null : <Chip key={x.id} label={`Day ${i + 1}`} active={d.rDay === x.id} onPress={() => up({ rDay: x.id })} />))}
                       <Chip label="New day" icon="add" active={d.rDay === 'new'} onPress={() => up({ rDay: 'new' })} />
                     </View>
                   </Field>
-                  <Field label="Return flight number · optional">
-                    <Input value={d.rNumber} onChangeText={(v) => up({ rNumber: v })} placeholder="Optional, e.g. EK624" autoCapitalize="characters" autoCorrect={false} />
-                  </Field>
-                  <OptionalTime label="Return departs" value={d.rDeparts} onChange={(v) => up({ rDeparts: v })} fallback={20 * 60} />
-                  <OptionalTime label="Return lands" value={d.rArrives} onChange={(v) => up({ rArrives: v })} fallback={23 * 60} />
-                  {d.rArrives !== undefined && (
-                    <Field label="Lands the next day?">
-                      <Chip label="Next day (+1)" icon="moon-outline" active={d.rNext} onPress={() => up({ rNext: !d.rNext })} />
-                    </Field>
-                  )}
+                  {d.rLegs.map((l, i) => {
+                    const last = i === d.rLegs.length - 1;
+                    return (
+                      <View key={i} style={{ gap: space.md }}>
+                        <Text variant="tiny" faint>{d.rLegs.length > 1 ? `FLIGHT BACK ${i + 1} OF ${d.rLegs.length}` : 'FLIGHT BACK'}</Text>
+                        {i === 0 ? (
+                          <Field label="Coming back from">
+                            <Input value={l.from ?? d.fTo} onChangeText={(v) => upLeg(0, { from: v })} placeholder="Airport or city" autoCapitalize="characters" autoCorrect={false} />
+                          </Field>
+                        ) : (
+                          <Text variant="small" muted>Leaves from {legFrom(i) || 'the connecting airport'}</Text>
+                        )}
+                        <Field label={last ? 'Landing at' : 'Connecting at'}>
+                          <Input value={legTo(i)} onChangeText={(v) => upLeg(i, { to: v })} placeholder={last ? 'Airport or city' : 'Connecting airport, e.g. IST'} autoCapitalize="characters" autoCorrect={false} />
+                        </Field>
+                        <Field label="Flight number · optional">
+                          <Input value={l.number} onChangeText={(v) => upLeg(i, { number: v })} placeholder="Optional, e.g. EK624" autoCapitalize="characters" autoCorrect={false} />
+                        </Field>
+                        <OptionalTime label="Departs" value={l.departs} onChange={(v) => upLeg(i, { departs: v })} fallback={20 * 60} />
+                        <OptionalTime label="Lands" value={l.arrives} onChange={(v) => upLeg(i, { arrives: v })} fallback={23 * 60} />
+                        {l.arrives !== undefined && (
+                          <Field label="Lands the next day?">
+                            <Chip label="Next day (+1)" icon="moon-outline" active={l.next} onPress={() => upLeg(i, { next: !l.next })} />
+                          </Field>
+                        )}
+                        {i > 0 && <Button label="Remove this connecting flight" kind="soft" size="md" onPress={() => removeLeg(i)} full />}
+                      </View>
+                    );
+                  })}
+                  <Chip label="Add a connecting flight on the way back" icon="git-merge-outline" onPress={addLeg} />
+                  {legsBlocked && <Text variant="small" color={c.warning}>Fill in the connecting airport before saving.</Text>}
                 </>
               )}
             </>

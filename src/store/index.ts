@@ -25,6 +25,8 @@ interface AppState {
   /** Merge extra fields (photo, blurb...) into an existing place, e.g. after a lazy Wikipedia lookup. */
   patchPlace: (id: string, patch: Partial<Place>) => void;
   resetAll: () => void;
+  /** Merges a backup into what is on this device. Nothing is deleted; for the same item the newer copy wins. */
+  restoreData: (d: BackupData) => { trips: number; saves: number; posts: number; places: number };
 
   toggleWishlist: (placeId: string) => boolean;
   toggleVisited: (placeId: string) => boolean;
@@ -47,7 +49,7 @@ interface AppState {
   saveStop: (tripId: string, dayId: string, stop: Stop, afterId?: string) => void;
   removeStop: (tripId: string, dayId: string, stopId: string) => void;
   /** Saves an outbound flight and its return leg together, adding a day at the end if the return needs one. */
-  saveTicket: (tripId: string, dayId: string, out: Stop, back: Stop, backDayId: string, afterId?: string) => void;
+  saveTicket: (tripId: string, dayId: string, out: Stop, backs: Stop[], backDayId: string, afterId?: string) => void;
   addExpense: (tripId: string, e: Omit<Expense, 'id'>) => void;
   removeExpense: (tripId: string, expenseId: string) => void;
 
@@ -80,6 +82,14 @@ const blankMark = (): Mark => ({ wishlist: false, visited: false, favorite: fals
 const mapTrip = (trips: Trip[], id: string, fn: (t: Trip) => Trip) =>
   trips.map((t) => (t.id === id ? touchTrip(fn(t)) : t));
 
+export interface BackupData { marks: Record<string, Mark>; saves: ReelSave[]; trips: Trip[]; posts: Post[]; extraPlaces: Place[] }
+
+/** Everything the traveller created, as it is persisted. This is what a backup holds. */
+export const snapshot = (): BackupData => {
+  const s = useApp.getState();
+  return { marks: s.marks, saves: s.saves, trips: s.trips, posts: s.posts.filter((p) => p.mine), extraPlaces: usedExtras(s) };
+};
+
 export const useApp = create<AppState>()(
   persist(
     (set, get) => ({
@@ -111,6 +121,30 @@ export const useApp = create<AppState>()(
       patchPlace: (id, patch) =>
         set((s) => (s.places[id] ? { places: { ...s.places, [id]: { ...s.places[id], ...patch } } } : s)),
 
+      restoreData: (d) => {
+        const counts = { trips: 0, saves: 0, posts: 0, places: 0 };
+        set((s) => {
+          const places = { ...s.places };
+          for (const p of d.extraPlaces ?? []) if (!places[p.id]) { places[p.id] = p; counts.places++; }
+          const union = <T extends { id: string }>(mine: T[], theirs: T[], stamp: (x: T) => number, bump: () => void) => {
+            const out = new Map(mine.map((x) => [x.id, x]));
+            for (const x of theirs ?? []) {
+              const have = out.get(x.id);
+              if (!have) { out.set(x.id, x); bump(); } else if (stamp(x) > stamp(have)) out.set(x.id, x);
+            }
+            return [...out.values()];
+          };
+          const marks = { ...s.marks };
+          for (const [id, m] of Object.entries(d.marks ?? {})) if (places[id] && (!marks[id] || m.updatedAt > marks[id].updatedAt)) marks[id] = m;
+          return {
+            places, marks,
+            trips: union(s.trips, d.trips, (t) => t.updatedAt ?? 0, () => counts.trips++),
+            saves: union(s.saves, d.saves, (x) => x.createdAt ?? 0, () => counts.saves++),
+            posts: union(s.posts, (d.posts ?? []).filter((p) => p.mine), (p) => p.createdAt ?? 0, () => counts.posts++),
+          };
+        });
+        return counts;
+      },
       resetAll: () => set({ places: CATALOG_INDEX, marks: {}, saves: [], trips: [], posts: [] }),
 
       toggleWishlist: (placeId) => {
@@ -217,7 +251,7 @@ export const useApp = create<AppState>()(
             return { ...moved, days: moved.days.map((d) => (d.id === dayId ? { ...d, stops: d.stops.filter((x) => x.id !== stopId) } : d)) };
           }),
         })),
-      saveTicket: (tripId, dayId, out, back, backDayId, afterId) =>
+      saveTicket: (tripId, dayId, out, backs, backDayId, afterId) =>
         set((s) => ({
           trips: mapTrip(s.trips, tripId, (t) => {
             let days = t.days;
@@ -238,7 +272,8 @@ export const useApp = create<AppState>()(
               }
               return { ...d, stops: orderStops(stops) };
             });
-            days = put(put(days, dayId, out, afterId), target, back);
+            days = put(days, dayId, out, afterId);
+            backs.forEach((b, i) => { days = put(days, target, b, i > 0 ? backs[i - 1].id : undefined); });
             return { ...t, days };
           }),
         })),

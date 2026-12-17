@@ -56,3 +56,11 @@ export function pickPhotos(limit: number): Promise<string[]> {
 export function forgetPhotos(_uris: string[]) {
   // Data links live inside the stop itself, so there is nothing else to delete.
 }
+
+/** On the web a photo already is a data link, so it travels inside a backup as it is. */
+export async function photoToData(uri: string): Promise<string | null> {
+  return uri.startsWith('data:') ? uri : null;
+}
+export async function photoFromData(data: string): Promise<string | null> {
+  return data.startsWith('data:') ? data : null;
+}

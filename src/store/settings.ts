@@ -10,6 +10,9 @@ interface SettingsState {
   currency: string;
   nearbyAlerts: boolean;
   seenCoach: boolean;
+  /** When the traveller last saved a backup file, if ever. */
+  lastBackupAt?: number;
+  setLastBackup: (t: number) => void;
   setSeenCoach: () => void;
   setTheme: (t: ThemePreference) => void;
   setCurrency: (c: string) => void;
@@ -24,6 +27,7 @@ export const useSettings = create<SettingsState>()(
       nearbyAlerts: false,
       seenCoach: false,
       setSeenCoach: () => set({ seenCoach: true }),
+      setLastBackup: (lastBackupAt) => set({ lastBackupAt }),
       setTheme: (theme) => set({ theme }),
       setCurrency: (currency) => set({ currency }),
       setNearbyAlerts: (nearbyAlerts) => set({ nearbyAlerts }),

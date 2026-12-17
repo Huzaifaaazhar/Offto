@@ -47,3 +47,38 @@ export function forgetPhotos(uris: string[]) {
     }
   }
 }
+
+const MIME: Record<string, string> = { jpg: 'image/jpeg', jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic', gif: 'image/gif' };
+const EXT: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/heic': 'heic', 'image/gif': 'gif' };
+
+/** Reads a stored photo as a data link, so it can travel inside a backup file. */
+export async function photoToData(uri: string): Promise<string | null> {
+  if (uri.startsWith('data:')) return uri;
+  try {
+    const f = new File(uri);
+    if (!f.exists) return null;
+    const ext = (uri.split('.').pop() ?? 'jpg').toLowerCase();
+    return `data:${MIME[ext] ?? 'image/jpeg'};base64,${await f.base64()}`;
+  } catch {
+    return null;
+  }
+}
+
+/** Writes a photo from a backup back into the app's own storage and returns its new path. */
+export async function photoFromData(data: string): Promise<string | null> {
+  const m = data.match(/^data:([^;]+);base64,(.*)$/s);
+  if (!m) return null;
+  try {
+    const dir = folder();
+    if (!dir.exists) dir.create();
+    const f = new File(dir, `${uid()}.${EXT[m[1]] ?? 'jpg'}`);
+    const bin = atob(m[2]);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    f.create();
+    await f.write(bytes);
+    return f.uri;
+  } catch {
+    return null;
+  }
+}
