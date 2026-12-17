@@ -41,6 +41,14 @@ Old Man of Storr | @57.5062,-6.1829     exact pin
 !! Some pub | could not identify      listed in the report, not pinned
 ```
 
+### Adding a place by hand
+Put it in `scripts/source/added-places.json` (id, name, country, pin, kinds, description, and **a photo with its credit**) and run
+`node scripts/add-places.mjs`. A place without a photo is refused, because the app has no place without an image.
+
+Places from the first list that still have no pin: **Ellerton Bottle House** (Ellerton Valhalla Road, Kekerengu, NZ) has no photo
+anywhere I can use, so it waits for one of yours; **Miacher Valley** and **Khun Meadows** need a description or a pin from you.
+Miacher Kho Valley is in, with an approximate pin at Miachar village and an openly licensed photo of the village.
+
 ## Search
 Type naturally: *castles in scotland*, *lakes in skardu*, *waterfalls iceland*, *old town tallinn*.
 The query is split into **what** (a kind), **where** (country / region / city / district, or a known hub like Skardu

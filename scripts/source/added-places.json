@@ -1,0 +1,21 @@
+[
+  {
+    "id": "pk-miacher-kho-valley",
+    "name": "Miacher Kho Valley (Miacher Kho Meadows)",
+    "iso": "PK",
+    "country": "Pakistan",
+    "region": "Nagar Valley, Gilgit-Baltistan",
+    "city": "Miachar",
+    "district": "Nagar Valley",
+    "state": "Gilgit-Baltistan",
+    "lat": 36.2468574,
+    "lng": 74.5701285,
+    "kinds": ["valley", "viewpoint"],
+    "approx": true,
+    "blurb": "A high-altitude alpine viewpoint and camping spot in Nagar Valley, Gilgit-Baltistan, sitting above the villages of Miacher and Minapin at roughly 11,000 feet. It is known for wide-open views of Rakaposhi, Diran Peak, Ultar Sar and the Minapin Glacier, without the crowds of Hunza.",
+    "aliases": ["Miacher Kho Meadows", "Miachar Kho", "Miacher Kho"],
+    "photoUrl": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Nasirabad_and_Miachar_%2819541877311%29.jpg/960px-Nasirabad_and_Miachar_%2819541877311%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+    "photoCredit": "Wikimedia Commons · Imran Shah from Islamabad, Pakistan · CC BY-SA 2.0 · photo of Miachar village, below the meadow",
+    "photoPage": "https://commons.wikimedia.org/wiki/File:Nasirabad_and_Miachar_(19541877311).jpg"
+  }
+]

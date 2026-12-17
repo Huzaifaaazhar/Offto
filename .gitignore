@@ -45,3 +45,6 @@ yarn-error.*
 
 scripts/.cache/
 scripts/out/
+
+# Google Play service-account key for `eas submit`; never commit it
+play-service-account.json

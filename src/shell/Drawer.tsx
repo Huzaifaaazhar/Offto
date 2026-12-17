@@ -9,9 +9,12 @@ import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
 import { CurrencyField } from '@/components/forms';
 import { hasGoogle } from '@/lib/places';
+import { router } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { APP_VERSION, LEGAL } from '@/config/legal';
 import { drawerP, setDrawer } from '@/lib/chrome';
 import { exportBackup, importBackup } from '@/lib/backup';
-import { Button, Input, Segmented, Text } from '@/components/ui';
+import { Button, Input, Segmented, Tap, Text } from '@/components/ui';
 import { DRAWER_FRACTION } from './Pager';
 
 /**
@@ -150,6 +153,20 @@ function Inner() {
         <Text variant="small" faint>
           {hasGoogle ? 'Search, photos, ratings and hours come from Google.' : 'Add EXPO_PUBLIC_GOOGLE_PLACES_KEY to search any place with live photos, ratings and hours.'}
         </Text>
+      </View>
+
+      <View style={{ gap: space.sm }}>
+        <Text variant="tiny" faint>ABOUT</Text>
+        {([['privacy', 'Privacy policy', 'shield-checkmark-outline'], ['terms', 'Terms and conditions', 'document-text-outline']] as const).map(([doc, label, icon]) => (
+          <Tap key={doc} onPress={() => { setDrawer(false); setTimeout(() => router.push({ pathname: '/legal/[doc]', params: { doc } }), 260); }}
+            accessibilityRole="button" accessibilityLabel={label}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
+            <Ionicons name={icon} size={20} color={c.textMuted} />
+            <Text variant="body" style={{ flex: 1 }}>{label}</Text>
+            <Ionicons name="chevron-forward" size={16} color={c.textFaint} />
+          </Tap>
+        ))}
+        <Text variant="small" faint>{`Offto ${APP_VERSION} · Policy and terms version ${LEGAL.version}`}</Text>
       </View>
 
       <View style={{ gap: space.sm }}>

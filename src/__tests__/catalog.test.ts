@@ -36,7 +36,7 @@ describe('every place has an image', () => {
   const mine = CATALOG.filter((p) => p.pool !== 'world');
 
   it('keeps the hand-picked places first and does not touch them', () => {
-    expect(mine.length).toBe(469);
+    expect(mine.length).toBe(470);
     expect(CATALOG.slice(0, mine.length).every((p) => p.pool !== 'world')).toBe(true);
   });
   it('has well-known places from many countries', () => {

@@ -29,6 +29,7 @@ function Shell() {
         <Stack.Screen name="index" options={{ contentStyle: { backgroundColor: c.bg } }} />
         <Stack.Screen name="place/[id]" />
         <Stack.Screen name="trip/[id]" />
+        <Stack.Screen name="legal/[doc]" />
       </Stack>
       <Overlays />
     </View>
