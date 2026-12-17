@@ -707,5 +707,15 @@
   "approx": true,
   "district": "County Sligo",
   "city": "Mullaghmore"
+ },
+ "pk-crystal-lake-above-rainbow-lake": {
+  "text": "A small alpine lake above Rainbow Lake in the Minimarg Valley of Astore, reached on foot from Rainbow Lake in roughly 30 to 35 minutes. The area is remote and the road is snowed in for much of the year, so check conditions and go with a local guide or driver.",
+  "url": "https://www.natureadventureclub.pk/?p=10338",
+  "source": "Nature Adventure Club",
+  "lat": 34.751858,
+  "lng": 75.181435,
+  "approx": true,
+  "district": "Astore District",
+  "city": "Minimarg Valley"
  }
 }

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { carouselLock } from '@/lib/chrome';
 import { SwipeBack } from '@/components/SwipeBack';
@@ -15,6 +15,7 @@ import type { Stop, StopCategory, Trip } from '@/data/types';
 import { dayLabel, fmtDuration, fmtTime, mapsRouteUrl, money, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
 import { KINDS, airport, kindOf, modeOf, stopDetail, stopIcon } from '@/lib/tripKinds';
 import { success } from '@/lib/haptics';
+import { tripToText } from '@/lib/tripText';
 import { BudgetBar } from '@/components/BudgetBar';
 import { RubberSheet, SheetFooter } from '@/components/RubberSheet';
 import { Field, OptionalDate, PriceField } from '@/components/forms';
@@ -415,6 +416,7 @@ function TripBody() {
         )}
 
         <View style={{ paddingHorizontal: space.lg, marginTop: space.xxl, gap: space.sm }}>
+          <Button label="Share the whole itinerary" kind="soft" size="md" onPress={() => { Share.share({ title: trip.title, message: tripToText(trip, places) }).catch(() => {}); }} full />
           {trip.days.length > 1 && <Button label="Remove this day" kind="soft" size="md" onPress={() => { removeDay(trip.id, day.id); setDayIdx(0); }} full />}
           {confirmDelete ? (
             <Button label="Tap again to delete this trip" kind="danger" size="md" onPress={() => { deleteTrip(trip.id); router.back(); }} full />
