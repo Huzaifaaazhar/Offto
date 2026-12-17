@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -39,7 +39,11 @@ function PlaceThemed() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { mode, c } = useTheme();
   const place = useApp((s) => s.places[id]);
-  const theme = usePlaceTheme(place?.id, place?.category, mode);
+  const { theme, settled } = usePlaceTheme(place?.photoUrl, place?.category, mode);
+  // The page is mounted at once so its photos start loading, but stays invisible until its colours are known (or 350 ms pass), then fades in.
+  const reveal = useSharedValue(settled ? 1 : 0);
+  useEffect(() => { if (settled) reveal.value = withTiming(1, { duration: 220 }); }, [settled, reveal]);
+  const fade = useAnimatedStyle(() => ({ opacity: reveal.value }));
   const bg = theme?.palette.bg;
   useEffect(() => {
     // The browser's own background shows behind the rubber band, so it follows the place too.
@@ -49,7 +53,11 @@ function PlaceThemed() {
     return () => { document.documentElement.style.backgroundColor = c.bg; document.body.style.backgroundColor = c.bg; };
   }, [bg, c.bg]);
   if (!theme) return <PlaceBody shade="#0A0806" />;
-  return <ThemeOverride palette={theme.palette} mode={mode}><PlaceBody shade={theme.shade} /></ThemeOverride>;
+  return (
+    <ThemeOverride palette={theme.palette} mode={mode}>
+      <Animated.View style={[{ flex: 1 }, fade]}><PlaceBody shade={theme.shade} /></Animated.View>
+    </ThemeOverride>
+  );
 }
 
 function PlaceBody({ shade }: { shade: string }) {

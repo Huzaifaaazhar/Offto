@@ -10,6 +10,7 @@ import { Card, Tap, Text } from './ui';
 import { CrossfadeIcon, PulseRing, useBump, usePulse } from './motion';
 import Animated from 'react-native-reanimated';
 import { success } from '@/lib/haptics';
+import { warmPalette } from '@/lib/palettes';
 import { timeAgo } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
 import { Stars } from './forms';
@@ -33,7 +34,7 @@ export function PostCard({ post, showPlace = true }: { post: Post; showPlace?: b
   return (
     <Card style={{ padding: space.lg, gap: space.sm }}>
       {showPlace && place && (
-        <Tap onPress={() => router.push({ pathname: '/place/[id]', params: { id: place.id } })} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <Tap onPress={() => { warmPalette(place.photoUrl); router.push({ pathname: '/place/[id]', params: { id: place.id } }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="location" size={14} color={c.accent} />
           <Text variant="small" color={c.accent} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name} · {whereLine(place)}</Text>
         </Tap>

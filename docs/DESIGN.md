@@ -95,3 +95,16 @@ Code: `PlaceActions` in `components/MarkButtons.tsx`, `RateHost` in `components/
 
 ## Search and filters
 Frequency of use: search is the first thing in the Explore sheet; filters are one tap away and never block it. Hick's law: the filter sheet has two tabs (Where, What) and the screen shows four controls. The query is parsed in `lib/search.ts` into kinds, locations and free text; what was understood is shown back as chips so the result is never a mystery.
+
+## Place page colours (dynamic)
+A place page is tinted from its own photo, and nothing about it is maintained by hand. The first time a place's main
+photo is needed, the app reads a small copy of it on the device (`lib/pixels.ts` on iOS and Android, `lib/pixels.web.ts`
+in the browser), reduces it to 8 colours by median cut and picks four: dominant, accent, deep and light
+(`lib/imageColors.ts`). `lib/placeTheme.ts` turns them into a full light or dark palette. The four colours are
+remembered per photo (`lib/palettes.ts`, in AsyncStorage), so a place opened again is coloured on its first frame.
+A place added to the catalog tomorrow is coloured the same way, with no step to run.
+
+- **Fade, not snap:** the page mounts at once so its photos start loading, stays invisible until its colours are known
+  (at most 350 ms), then fades in. A place with no readable photo (or a PNG on iOS/Android) keeps its category colours.
+- **Warm start:** opening the place preview, or tapping a place in a post, starts reading the colours before the page opens.
+- **Wikimedia:** colours come from a 250 px thumbnail, sent with the app's descriptive User-Agent on iOS and Android. A 429 is retried with a growing delay.

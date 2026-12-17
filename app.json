@@ -36,6 +36,7 @@
     "plugins": [
       "expo-router",
       "expo-image",
+      "expo-asset",
       "expo-font",
       "expo-splash-screen",
       [

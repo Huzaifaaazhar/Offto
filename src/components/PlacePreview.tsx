@@ -1,4 +1,5 @@
 import { whereLine } from '@/lib/flags';
+import { warmPalette } from '@/lib/palettes';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
@@ -59,6 +60,9 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
   const posts = useApp((s) => s.posts);
   const close = useUI((s) => s.closePreview);
   const openAddToTrip = useUI((s) => s.openAddToTrip);
+  // The preview is the step before the full page, so the page's colours are read while it is open.
+  const photoRef = place?.photoUrl;
+  useEffect(() => { warmPalette(photoRef); }, [photoRef]);
   if (!place) return null;
 
   const votes = monthVotes(place, posts);

@@ -1,17 +1,16 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { dark, light, type Palette } from '@/theme';
 import { CATEGORY } from '@/components/PlaceArt';
 import type { Category } from '@/data/types';
-import palettes from '@/data/palettes.json';
+import { cachedPalette, paletteFor } from '@/lib/palettes';
+import type { Four } from '@/lib/imageColors';
 
 /**
- * A place page is tinted from its own photo. scripts/build-palettes.py picks four colours per photo
- * (dominant, accent, deep, light) ahead of time, so nothing is computed from the image at run time and the
- * page is coloured on the first frame. Places without a photo use the colours of their contour art.
+ * A place page is tinted from its own photo. The four colours (dominant, accent, deep, light) are read from the
+ * picture on the device the first time it is needed (see lib/palettes.ts), so there is no colour table to keep in step
+ * with the catalog. Places without a usable photo use the colours of their contour art.
  * The result is a full theme Palette, so every card, button, chart and chip inside the page re-colours by itself.
  */
-type Four = [string, string, string, string];
-const PALETTES = palettes as unknown as Record<string, Four>;
 
 type HSL = { h: number; s: number; l: number };
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -53,9 +52,9 @@ export const withAlpha = (hex: string, a: number) => { const [r, g, b] = hexToRg
 
 export type PlaceTheme = { palette: Palette; /** Dark shade of the photo, for the hero gradient and the collapsed bar. */ shade: string };
 
-export function derivePlaceTheme(id: string, category: Category, mode: 'light' | 'dark'): PlaceTheme {
+export function derivePlaceTheme(photoFour: Four | undefined, category: Category, mode: 'light' | 'dark'): PlaceTheme {
   const tone = CATEGORY[category].tone;
-  const four: Four = PALETTES[id] ?? [tone.bg, tone.line, tone.dBg, tone.bg];
+  const four: Four = photoFour ?? [tone.bg, tone.line, tone.dBg, tone.bg];
   const dom0 = rgbToHsl(hexToRgb(four[0])), acc = rgbToHsl(hexToRgb(four[1]));
   // A mostly grey or white picture (salt flat, snow, sand) has no hue of its own, so its accent colour leads.
   const dom = dom0.s < 0.18 ? { h: acc.h, s: Math.min(acc.s * 0.7, 0.6), l: dom0.l } : dom0;
@@ -120,6 +119,30 @@ export function derivePlaceTheme(id: string, category: Category, mode: 'light' |
   };
 }
 
-export function usePlaceTheme(id: string | undefined, category: Category | undefined, mode: 'light' | 'dark'): PlaceTheme | null {
-  return useMemo(() => (id && category ? derivePlaceTheme(id, category, mode) : null), [id, category, mode]);
+/** How long a page waits for its photo's colours before it shows anyway. Past this the colours arrive after the page. */
+const WAIT_MS = 350;
+
+/**
+ * The colours of a place's main photo. Known colours are returned on the first render; otherwise they are read in
+ * the background and `settled` turns true when they arrive, when the photo cannot be read, or after WAIT_MS.
+ */
+export function usePlacePalette(ref: string | undefined): { four: Four | undefined; settled: boolean } {
+  const [, bump] = useState(0);
+  const [timedOut, setTimedOut] = useState(false);
+  useEffect(() => {
+    setTimedOut(false);
+    if (!ref || cachedPalette(ref) !== undefined) return;
+    let live = true;
+    void paletteFor(ref).then(() => { if (live) bump((n) => n + 1); });
+    const t = setTimeout(() => { if (live) setTimedOut(true); }, WAIT_MS);
+    return () => { live = false; clearTimeout(t); };
+  }, [ref]);
+  const known = ref ? cachedPalette(ref) : null;
+  return { four: known ?? undefined, settled: !ref || known !== undefined || timedOut };
+}
+
+export function usePlaceTheme(photoRef: string | undefined, category: Category | undefined, mode: 'light' | 'dark'): { theme: PlaceTheme | null; settled: boolean } {
+  const { four, settled } = usePlacePalette(photoRef);
+  const theme = useMemo(() => (category ? derivePlaceTheme(four, category, mode) : null), [four, category, mode]);
+  return { theme, settled };
 }

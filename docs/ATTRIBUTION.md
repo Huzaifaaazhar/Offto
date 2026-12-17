@@ -19,7 +19,6 @@ Built from the traveller's own list with coordinates from OpenStreetMap (© Open
 ## Rebuilding
 ```bash
 node scripts/build-world.mjs        # all stages; resumable, caches in scripts/.cache
-python3 scripts/build-palettes.py   # per-place colours from the photos
 ```
 
 ## Photo rule
