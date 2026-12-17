@@ -41,6 +41,8 @@ export interface Place {
   note?: string;
   /** Pin is a best guess (area or nearest match), not a verified venue. */
   approx?: boolean;
+  /** The traveller moved the pin themselves, so it is exact. */
+  pinSource?: 'you';
   photoUrl?: string;
   photoCredit?: string;
   /** Where the description came from (page URL). Wikipedia unless `blurbSource` says otherwise. */

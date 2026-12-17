@@ -18,6 +18,7 @@ import { enrich } from '@/lib/discover';
 import { googleDirectionsUrl, googleMapsUrl } from '@/lib/places';
 import { CATEGORY, PlaceArt } from '@/components/PlaceArt';
 import { PlaceActions } from '@/components/MarkButtons';
+import { FixPinSheet } from '@/components/FixPinSheet';
 import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
 import { monthRanges } from '@/components/PlacePreview';
@@ -57,6 +58,7 @@ function PlaceBody({ shade }: { shade: string }) {
   const insets = useSafeAreaInsets();
   const win = useWindowDimensions();
   const place = useApp((s) => s.places[id]);
+  const [pinOpen, setPinOpen] = useState(false);
   const posts = useApp((s) => s.posts);
   const saves = useApp((s) => s.saves);
   const mark = useApp((s) => s.marks[id]) ?? EMPTY_MARK;
@@ -169,12 +171,13 @@ function PlaceBody({ shade }: { shade: string }) {
             <View style={{ gap: 2 }}>
               <Text variant="small" muted>Location</Text>
               <Text variant="bodyStrong">{[place.district, place.region, place.state].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ') || whereLine(place, false)}</Text>
-              <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.approx ? ' · approximate pin' : ''}</Text>
+              <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.pinSource === 'you' ? ' · pin set by you' : place.approx ? ' · approximate pin' : ''}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <Button label="Open map" icon="location" kind="soft" size="md" onPress={() => Linking.openURL(googleMapsUrl(place))} style={{ flex: 1 }} />
               <Button label="Directions" icon="navigate" kind="soft" size="md" onPress={() => Linking.openURL(googleDirectionsUrl(place))} style={{ flex: 1 }} />
             </View>
+            <Button label={place.pinSource === 'you' || !place.approx ? 'Fix this pin' : 'Set the exact pin'} icon="pin-outline" kind="ghost" size="md" onPress={() => setPinOpen(true)} full />
           </Card>
 
           <Card style={{ padding: space.lg, gap: space.md }}>
@@ -260,6 +263,7 @@ function PlaceBody({ shade }: { shade: string }) {
           </Tap>
         </View>
       </View>
+      <FixPinSheet placeId={id} open={pinOpen} onClose={() => setPinOpen(false)} />
       {void mark}
     </View>
   );

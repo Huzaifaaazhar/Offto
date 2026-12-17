@@ -24,6 +24,10 @@ interface AppState {
   importPlaces: (list: Partial<Place>[]) => number;
   /** Merge extra fields (photo, blurb...) into an existing place, e.g. after a lazy Wikipedia lookup. */
   patchPlace: (id: string, patch: Partial<Place>) => void;
+  /** Where the traveller says a place really is. Kept apart from the catalog so it survives updates and goes into backups. */
+  pins: Record<string, UserPin>;
+  setPin: (placeId: string, lat: number, lng: number) => void;
+  clearPin: (placeId: string) => void;
   resetAll: () => void;
   /** Merges a backup into what is on this device. Nothing is deleted; for the same item the newer copy wins. */
   restoreData: (d: BackupData) => { trips: number; saves: number; posts: number; places: number };
@@ -82,12 +86,15 @@ const blankMark = (): Mark => ({ wishlist: false, visited: false, favorite: fals
 const mapTrip = (trips: Trip[], id: string, fn: (t: Trip) => Trip) =>
   trips.map((t) => (t.id === id ? touchTrip(fn(t)) : t));
 
-export interface BackupData { marks: Record<string, Mark>; saves: ReelSave[]; trips: Trip[]; posts: Post[]; extraPlaces: Place[] }
+export interface UserPin { lat: number; lng: number; at: number }
+export interface BackupData { marks: Record<string, Mark>; saves: ReelSave[]; trips: Trip[]; posts: Post[]; extraPlaces: Place[]; pins?: Record<string, UserPin> }
+
+const withPin = (p: Place, pin: UserPin): Place => ({ ...p, lat: pin.lat, lng: pin.lng, approx: false, pinSource: 'you' });
 
 /** Everything the traveller created, as it is persisted. This is what a backup holds. */
 export const snapshot = (): BackupData => {
   const s = useApp.getState();
-  return { marks: s.marks, saves: s.saves, trips: s.trips, posts: s.posts.filter((p) => p.mine), extraPlaces: usedExtras(s) };
+  return { marks: s.marks, saves: s.saves, trips: s.trips, posts: s.posts.filter((p) => p.mine), extraPlaces: usedExtras(s), pins: s.pins };
 };
 
 export const useApp = create<AppState>()(
@@ -121,6 +128,25 @@ export const useApp = create<AppState>()(
       patchPlace: (id, patch) =>
         set((s) => (s.places[id] ? { places: { ...s.places, [id]: { ...s.places[id], ...patch } } } : s)),
 
+      pins: {},
+      setPin: (placeId, lat, lng) =>
+        set((s) => {
+          const base = s.places[placeId];
+          if (!base || !(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)) return s;
+          const pin = { lat, lng, at: Date.now() };
+          return { pins: { ...s.pins, [placeId]: pin }, places: { ...s.places, [placeId]: withPin(base, pin) } };
+        }),
+      clearPin: (placeId) =>
+        set((s) => {
+          if (!s.pins[placeId]) return s;
+          const { [placeId]: _gone, ...rest } = s.pins;
+          const orig = CATALOG_INDEX[placeId];
+          const cur = s.places[placeId];
+          if (!cur) return { pins: rest };
+          const back: Place = orig ? { ...cur, lat: orig.lat, lng: orig.lng, approx: orig.approx } : { ...cur };
+          delete back.pinSource;
+          return { pins: rest, places: { ...s.places, [placeId]: back } };
+        }),
       restoreData: (d) => {
         const counts = { trips: 0, saves: 0, posts: 0, places: 0 };
         set((s) => {
@@ -134,10 +160,15 @@ export const useApp = create<AppState>()(
             }
             return [...out.values()];
           };
+          const pins = { ...s.pins };
+          for (const [id, pin] of Object.entries(d.pins ?? {})) {
+            if (!places[id]) continue;
+            if (!pins[id] || pin.at > pins[id].at) { pins[id] = pin; places[id] = withPin(places[id], pin); }
+          }
           const marks = { ...s.marks };
           for (const [id, m] of Object.entries(d.marks ?? {})) if (places[id] && (!marks[id] || m.updatedAt > marks[id].updatedAt)) marks[id] = m;
           return {
-            places, marks,
+            places, marks, pins,
             trips: union(s.trips, d.trips, (t) => t.updatedAt ?? 0, () => counts.trips++),
             saves: union(s.saves, d.saves, (x) => x.createdAt ?? 0, () => counts.saves++),
             posts: union(s.posts, (d.posts ?? []).filter((p) => p.mine), (p) => p.createdAt ?? 0, () => counts.posts++),
@@ -145,7 +176,7 @@ export const useApp = create<AppState>()(
         });
         return counts;
       },
-      resetAll: () => set({ places: CATALOG_INDEX, marks: {}, saves: [], trips: [], posts: [] }),
+      resetAll: () => set({ places: CATALOG_INDEX, marks: {}, saves: [], trips: [], posts: [], pins: {} }),
 
       toggleWishlist: (placeId) => {
         const cur = get().marks[placeId] ?? blankMark();
@@ -314,7 +345,7 @@ export const useApp = create<AppState>()(
       version: 2,
       storage: createJSONStorage(() => AsyncStorage),
       // The catalog ships with the app, so only the user's own data and extra places are stored.
-      partialize: (s) => ({ marks: s.marks, saves: s.saves, trips: s.trips, posts: s.posts, extraPlaces: usedExtras(s) }),
+      partialize: (s) => ({ marks: s.marks, saves: s.saves, trips: s.trips, posts: s.posts, extraPlaces: usedExtras(s), pins: s.pins }),
       // v1 stored sample places and sample posts; keep only what the traveller created.
       migrate: (old: any, version) => {
         if (version < 2) return { marks: old?.marks ?? {}, saves: old?.saves ?? [], trips: old?.trips ?? [], posts: (old?.posts ?? []).filter((p: Post) => p.mine), extraPlaces: [] };
@@ -324,8 +355,10 @@ export const useApp = create<AppState>()(
         const extras: Place[] = persisted?.extraPlaces ?? [];
         const places = { ...current.places, ...indexPlaces(extras) };
         const marks = Object.fromEntries(Object.entries<Mark>(persisted?.marks ?? {}).filter(([id]) => places[id]));
+        const pins: Record<string, UserPin> = Object.fromEntries(Object.entries<UserPin>(persisted?.pins ?? {}).filter(([id]) => places[id]));
+        for (const [id, pin] of Object.entries(pins)) places[id] = withPin(places[id], pin);
         return {
-          ...current, places, marks,
+          ...current, places, marks, pins,
           saves: persisted?.saves ?? [], trips: persisted?.trips ?? [], posts: (persisted?.posts ?? []).filter((p: Post) => p.mine || places[p.placeId]),
         };
       },

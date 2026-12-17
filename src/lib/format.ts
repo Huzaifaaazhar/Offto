@@ -47,7 +47,18 @@ export const parseAmount = (s: string) => {
 export const normCurrency = (s: string) => s.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
 
 /** "31.5204, 74.3587" (as copied from a map) → a pin, or null. */
+const inRange = (lat: number, lng: number) => lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180;
+
+/** Coordinates from text: "31.52, 74.35", or a full Google Maps link that contains them. Short links cannot be read without opening them. */
 export const parseLatLng = (s: string): { lat: number; lng: number } | null => {
+  if (/https?:\/\//i.test(s)) {
+    const pats = [/!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/, /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/, /[?&](?:q|query|ll|center|destination)=(-?\d+(?:\.\d+)?)(?:,|%2C)\s*(-?\d+(?:\.\d+)?)/i];
+    for (const re of pats) {
+      const u = s.match(re);
+      if (u && inRange(Number(u[1]), Number(u[2]))) return { lat: Number(u[1]), lng: Number(u[2]) };
+    }
+    return null;
+  }
   const m = s.match(/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/);
   if (!m) return null;
   const lat = Number(m[1]);
