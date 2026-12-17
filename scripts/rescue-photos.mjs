@@ -18,9 +18,10 @@ import { fileURLToPath } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const CACHE = path.join(here, '.cache');
-const WORLD = path.join(here, '../src/data/world.json');
-const OUTF = path.join(CACHE, 'world-rescue.json');
-const STATE = path.join(CACHE, 'rescue-state.json');
+// RESCUE_INPUT / RESCUE_OUT / RESCUE_STATE let fix-bad-photos.mjs run the same search over places that have a map, flag or logo as their photo.
+const WORLD = process.env.RESCUE_INPUT ?? path.join(here, '../src/data/world.json');
+const OUTF = process.env.RESCUE_OUT ?? path.join(CACHE, 'world-rescue.json');
+const STATE = process.env.RESCUE_STATE ?? path.join(CACHE, 'rescue-state.json');
 const UA = 'PlaceDataBuilder/1.0';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const readJSON = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d);
