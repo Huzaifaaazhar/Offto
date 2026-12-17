@@ -1,5 +1,7 @@
 import type { Category, Place } from './types';
 import raw from './catalog.json';
+import worldRaw from './world.json';
+import voyageRaw from './voyage.json';
 import { KIND_BY_KEY } from '@/lib/kinds';
 import { LOCAL_PHOTO_CREDIT, localPhotos } from './localPhotos';
 
@@ -12,9 +14,12 @@ interface Row {
   id: string; name: string; iso: string; country: string; region?: string; city?: string; district?: string; state?: string;
   lat: number; lng: number; kinds: string[]; category: Category; typicalMinutes: number; blurb?: string;
   sourceUrl?: string; blurbSource?: string; photoUrl?: string; photoCredit?: string; aliases?: string[]; note?: string; approx?: boolean; osm?: string;
+  pool?: 'world'; rank?: number; wikidata?: string; unesco?: boolean;
+  address?: string; hours?: string; priceNote?: string; phone?: string; website?: string; photoPage?: string;
 }
 
-export const CATALOG: Place[] = (raw as unknown as Row[]).map((r) => {
+/** The hand-picked places first, then the worldwide ones (see scripts/build-world.mjs). */
+export const CATALOG: Place[] = [...(raw as unknown as Row[]), ...(worldRaw as unknown as Row[]), ...(voyageRaw as unknown as Row[])].map((r) => {
   const own = localPhotos(r.id);
   return {
   id: r.id,
@@ -42,6 +47,16 @@ export const CATALOG: Place[] = (raw as unknown as Row[]).map((r) => {
   sourceUrl: r.sourceUrl,
   blurbSource: r.blurbSource,
   osm: r.osm,
+  pool: r.pool,
+  rank: r.rank,
+  wikidata: r.wikidata,
+  unesco: r.unesco,
+  address: r.address,
+  hours: r.hours,
+  priceNote: r.priceNote,
+  phone: r.phone,
+  website: r.website,
+  photoPage: r.photoPage,
   source: 'catalog' as const,
   };
 });

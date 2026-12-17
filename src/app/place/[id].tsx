@@ -59,6 +59,7 @@ function PlaceBody({ shade }: { shade: string }) {
   const win = useWindowDimensions();
   const place = useApp((s) => s.places[id]);
   const [pinOpen, setPinOpen] = useState(false);
+  const [creditsOpen, setCreditsOpen] = useState(false);
   const posts = useApp((s) => s.posts);
   const saves = useApp((s) => s.saves);
   const mark = useApp((s) => s.marks[id]) ?? EMPTY_MARK;
@@ -138,12 +139,17 @@ function PlaceBody({ shade }: { shade: string }) {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               <Fact icon="time-outline" text={`Allow ${fmtDuration(place.typicalMinutes)}`} />
               {place.priceLevel !== undefined && <Fact icon="cash-outline" text={place.priceLevel === 0 ? 'Free' : '$'.repeat(place.priceLevel)} />}
-              {place.hours ? <Fact icon="calendar-outline" text={place.hours} /> : null}
             </View>
             {place.blurb ? <Text variant="body" muted>{place.blurb}</Text> : null}
-            {place.kinds && place.kinds.length > 0 && (
+            {((place.kinds && place.kinds.length > 0) || place.unesco) && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-                {place.kinds.map((k) => (
+                {place.unesco && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
+                    <Ionicons name="ribbon-outline" size={13} color={c.onAccent} />
+                    <Text variant="tiny" color={c.onAccent}>UNESCO WORLD HERITAGE</Text>
+                  </View>
+                )}
+                {(place.kinds ?? []).map((k) => (
                   <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
                     <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accent} />
                     <Text variant="tiny" color={c.accent}>{(KIND_BY_KEY[k]?.label ?? k).toUpperCase()}</Text>
@@ -166,6 +172,17 @@ function PlaceBody({ shade }: { shade: string }) {
               ) : null}
             </View>
           </View>
+
+          {(place.address || place.hours || place.priceNote || place.phone || place.website) && (
+            <Card style={{ padding: space.lg, gap: space.md }}>
+              <Text variant="small" muted>Good to know</Text>
+              {place.address ? <Detail icon="location-outline" text={place.address} /> : null}
+              {place.hours ? <Detail icon="time-outline" text={place.hours} /> : null}
+              {place.priceNote ? <Detail icon="cash-outline" text={place.priceNote} /> : null}
+              {place.phone ? <Detail icon="call-outline" text={place.phone} onPress={() => Linking.openURL(`tel:${place.phone!.replace(/[^+\d]/g, '')}`)} /> : null}
+              {place.website ? <Detail icon="globe-outline" text={place.website.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')} onPress={() => Linking.openURL(place.website!)} /> : null}
+            </Card>
+          )}
 
           <Card style={{ padding: space.lg, gap: space.md }}>
             <View style={{ gap: 2 }}>
@@ -206,10 +223,27 @@ function PlaceBody({ shade }: { shade: string }) {
           )}
 
           {(place.sourceUrl || place.photoCredit) && (
-            <Tap onPress={place.sourceUrl ? () => Linking.openURL(place.sourceUrl!) : undefined} minSize={false} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="book-outline" size={14} color={c.textFaint} />
-              <Text variant="tiny" faint>{place.sourceUrl ? `DESCRIPTION: ${(place.blurbSource ?? 'Wikipedia').toUpperCase()}` : ''}{place.photoCredit ? `${place.sourceUrl ? ' · ' : ''}PHOTO: ${place.photoCredit.toUpperCase()}` : ''}</Text>
-            </Tap>
+            <View style={{ gap: space.sm }}>
+              <Tap onPress={() => setCreditsOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Credits" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}>
+                <Ionicons name="information-circle-outline" size={15} color={c.textFaint} />
+                <Text variant="tiny" faint>CREDITS</Text>
+                <Ionicons name={creditsOpen ? 'chevron-up' : 'chevron-down'} size={12} color={c.textFaint} />
+              </Tap>
+              {creditsOpen && (
+                <View style={{ gap: 6 }}>
+                  {place.sourceUrl ? (
+                    <Tap onPress={() => Linking.openURL(place.sourceUrl!)} minSize={false}>
+                      <Text variant="tiny" faint>{`DESCRIPTION: ${(place.blurbSource ?? 'Wikipedia').toUpperCase()} (CC BY-SA)`}</Text>
+                    </Tap>
+                  ) : null}
+                  {place.photoCredit ? (
+                    <Tap onPress={place.photoPage ? () => Linking.openURL(place.photoPage!) : undefined} minSize={false}>
+                      <Text variant="tiny" faint>{`PHOTO: ${place.photoCredit.toUpperCase()}`}</Text>
+                    </Tap>
+                  ) : null}
+                </View>
+              )}
+            </View>
           )}
 
           <View style={{ gap: space.md }}>
@@ -267,6 +301,17 @@ function PlaceBody({ shade }: { shade: string }) {
       {void mark}
     </View>
   );
+}
+
+function Detail({ icon, text, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string; onPress?: () => void }) {
+  const { c } = useTheme();
+  const row = (
+    <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
+      <Ionicons name={icon} size={16} color={onPress ? c.accent : c.textMuted} style={{ marginTop: 2 }} />
+      <Text variant="body" color={onPress ? c.accent : undefined} style={{ flex: 1 }}>{text}</Text>
+    </View>
+  );
+  return onPress ? <Tap onPress={onPress} minSize={false} accessibilityRole="link">{row}</Tap> : row;
 }
 
 function Fact({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {

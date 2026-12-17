@@ -13,6 +13,7 @@ from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 CATALOG = os.path.join(ROOT, 'src/data/catalog.json')
+WORLD = os.path.join(ROOT, 'src/data/world.json')
 OUT = os.path.join(ROOT, 'src/data/palettes.json')
 CACHE = os.path.join(HERE, '.cache')
 os.makedirs(CACHE, exist_ok=True)
@@ -74,6 +75,8 @@ def palette_of(path):
 
 def main():
     places = json.load(open(CATALOG, encoding='utf8'))
+    if os.path.exists(WORLD):
+        places += json.load(open(WORLD, encoding='utf8'))
     places = places if isinstance(places, list) else places['places']
     local = local_files()
     out = json.load(open(OUT)) if os.path.exists(OUT) else {}

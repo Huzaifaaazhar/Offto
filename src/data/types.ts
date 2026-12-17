@@ -54,6 +54,20 @@ export interface Place {
   osm?: string;
   /** Wikipedia article as "en:Title" (from OSM tags). Used to fetch a description and photo on demand. */
   wikipedia?: string;
+  /** "world" for the worldwide places built from Wikidata and Wikipedia; the hand-picked places have no pool. */
+  pool?: 'world';
+  /** How well documented the place is (number of Wikipedia language editions). Higher is better known. */
+  rank?: number;
+  /** Wikidata item, e.g. "Q9141". */
+  wikidata?: string;
+  /** Listed as a UNESCO World Heritage Site. */
+  unesco?: boolean;
+  /** Practical details, where a travel guide gives them. */
+  priceNote?: string;
+  phone?: string;
+  website?: string;
+  /** Page to credit for the photo, when it comes from a site other than Wikimedia Commons. */
+  photoPage?: string;
 }
 
 export interface Mark {

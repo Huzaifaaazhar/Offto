@@ -73,17 +73,20 @@ export default function Explore() {
 
   const all = useMemo(() => Object.values(places), [places]);
   const base = useMemo(() => (mode === 'all' ? all : all.filter((p) => marks[p.id]?.[mode])), [all, marks, mode]);
+  // With no search and no filters the map shows the hand-picked places and anything you saved. Thousands of worldwide places
+  // would bury them and slow the map; they appear as soon as you search or filter.
+  const browse = useMemo(() => base.filter((p) => p.pool !== 'world' || marks[p.id]?.wishlist || marks[p.id]?.visited), [base, marks]);
 
   const compute = (f: Filters) => {
     const active = filterCount(f) > 0;
-    if (!query.trim() && !active) return { results: base, interpreted: { kinds: [], where: [], free: '' } as Interpretation };
+    if (!query.trim() && !active) return { results: browse, interpreted: { kinds: [], where: [], free: '' } as Interpretation };
     if (!query.trim()) {
       // filters only: run the engine with an empty query so the same matching applies
       return searchPlaces('', base, { iso: f.iso, region: f.region, kinds: f.kinds });
     }
     return searchPlaces(query, base, { iso: f.iso, region: f.region, kinds: f.kinds });
   };
-  const { results: local, interpreted } = useMemo(() => compute(filters), [base, query, filters]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { results: local, interpreted } = useMemo(() => compute(filters), [base, browse, query, filters]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Reach past the catalog once typing settles: Google when a key is set, OpenStreetMap otherwise.
   const seq = useRef(0);
