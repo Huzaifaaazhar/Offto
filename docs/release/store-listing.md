@@ -20,7 +20,7 @@ Paste a reel link, pick the real place, and it lives on your map and your wishli
 **Plan the whole trip**
 - Days of places, flights, hotels and how you got around: cab, metro, bus, train, ferry or on foot.
 - Flights with optional flight numbers and times, connections with layovers, and a return ticket priced once.
-- Prices in any currency, with exchange rates you type in yourself. Dates and times are optional.
+- Prices in any currency, with exchange rates you type in yourself, or fill in with a reference rate for about 30 currencies. Dates and times are optional.
 - Split costs with friends and see who pays whom.
 - A journal for each day, your own photos for each stop, and notes on what you would change next time.
 
@@ -44,6 +44,6 @@ Verify these in each console against the build you ship.
 - **Tracking:** none. No advertising identifier, no analytics, no third-party SDKs that collect data.
 - **Location:** used on device only, while the app is open; not collected.
 - **Photos:** only the photos the user picks; kept on the device; not collected.
-- **Third-party services contacted:** Wikimedia (images), OpenStreetMap services (search), and the platform's map (Apple Maps or Google Maps). Check how each store wants a map SDK declared.
+- **Third-party services contacted:** Wikimedia (images), OpenStreetMap services (search), Frankfurter (exchange rates, only on tap), and the platform's map (Apple Maps or Google Maps). Check how each store wants a map SDK declared.
 - **Data deletion:** "Reset app data" in the app, or uninstall. No account to delete.
 - **Privacy policy URL:** required. Host `privacy-policy.md` (after filling it in) and paste the link.

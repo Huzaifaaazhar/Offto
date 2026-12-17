@@ -16,6 +16,7 @@ import { dayLabel, fmtDuration, fmtTime, mapsRouteUrl, money, parseAmount, today
 import { KINDS, airport, kindOf, modeOf, stopDetail, stopIcon } from '@/lib/tripKinds';
 import { success } from '@/lib/haptics';
 import { tripToText } from '@/lib/tripText';
+import { fetchReferenceRates } from '@/lib/rates';
 import { BudgetBar } from '@/components/BudgetBar';
 import { RubberSheet, SheetFooter } from '@/components/RubberSheet';
 import { Field, OptionalDate, PriceField, SplitField } from '@/components/forms';
@@ -551,7 +552,30 @@ function ExpenseSheet({ open, onClose, trip, onBudget }: { open: boolean; onClos
 
 function RatesSheet({ open, onClose, trip, foreign }: { open: boolean; onClose: () => void; trip: Trip; foreign: string[] }) {
   const updateTrip = useApp((s) => s.updateTrip);
+  const toast = useUI((s) => s.showToast);
   const [text, setText] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState('');
+  const empty = foreign.filter((cur) => !((trip.rates?.[cur] ?? 0) > 0));
+  // Fills only what is still empty: a rate the traveller typed is never replaced.
+  const fill = async () => {
+    setBusy(true); setNote('');
+    try {
+      const r = await fetchReferenceRates(trip.currency, empty);
+      const got = Object.keys(r.rates);
+      if (got.length) {
+        updateTrip(trip.id, { rates: { ...(trip.rates ?? {}), ...r.rates } });
+        setText((x) => ({ ...x, ...Object.fromEntries(got.map((k) => [k, String(r.rates[k])])) }));
+        success(); toast(`Filled ${got.join(', ')}`);
+      }
+      setNote([
+        got.length ? `Reference rates for ${r.date} (European Central Bank). Edit them if you got a different rate.` : '',
+        r.missing.length ? `No reference rate for ${r.missing.join(', ')}. Type ${r.missing.length === 1 ? 'it' : 'them'} in.` : '',
+      ].filter(Boolean).join(' '));
+    } catch (e) {
+      setNote(e instanceof Error && e.message.startsWith('No reference') ? `${e.message}. Type the rates in.` : 'Could not reach the rate service. Type the rates in, or try again when you are online.');
+    } finally { setBusy(false); }
+  };
   const set = (cur: string, v: string) => {
     setText((x) => ({ ...x, [cur]: v }));
     const n = parseAmount(v);
@@ -562,8 +586,12 @@ function RatesSheet({ open, onClose, trip, foreign }: { open: boolean; onClose: 
   return (
     <RubberSheet open={open} onClose={onClose} title="Currency rates" maxFraction={0.8}>
       <Text variant="small" muted>
-        Offto has no live exchange rates, so type the rate you actually got. Totals are shown in {trip.currency}.
+        Type the rate you actually got. Or fill the empty ones with a public reference rate, which covers about 30 currencies. Totals are shown in {trip.currency}.
       </Text>
+      {empty.length > 0 && (
+        <Button label={busy ? 'Looking up…' : 'Fill empty with reference rates'} icon="cloud-download-outline" kind="soft" size="md" onPress={fill} disabled={busy} full />
+      )}
+      {note ? <Text variant="small" muted>{note}</Text> : null}
       {foreign.map((cur) => (
         <Field key={cur} label={`1 ${cur} = ? ${trip.currency}`}>
           <Input value={text[cur] ?? (trip.rates?.[cur] ? String(trip.rates[cur]) : '')} onChangeText={(v) => set(cur, v)} placeholder={`How many ${trip.currency} is 1 ${cur}?`} keyboardType="decimal-pad" />

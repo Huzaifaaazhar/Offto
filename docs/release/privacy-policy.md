@@ -28,6 +28,7 @@ The app has no account system, but it loads some content from other organisation
 - **Wikimedia (Wikipedia and Wikimedia Commons):** most place photos are loaded from Wikimedia's servers when you view a place.
 - **OpenStreetMap services (Nominatim and Overpass):** when you search for places beyond the ones built into the app, the text you search for and the area are sent to these services.
 - **Maps:** the map is drawn by Apple Maps on iPhone and by Google Maps on Android, under Apple's and Google's policies.
+- **Exchange rates (only if you tap the button):** "Fill the empty rates" on a trip's rates sheet asks a public rate service (Frankfurter, which publishes European Central Bank reference rates) for those currencies. Only currency codes are sent.
 - **Google Places (only if enabled in your build):** if the app was built with a Google Places key, the text you search for is sent to Google to find places.
 - **Links you open:** "Open map", "Directions" and saved reel links open in another app or your browser, which then handles your data itself. Opening a place in Maps shares that place's coordinates with the maps app you chose.
 

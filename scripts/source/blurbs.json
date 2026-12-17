@@ -85,7 +85,9 @@
  "pk-rainbow-lake-domel": {
   "text": "A remote alpine lake near Domel in the Minimarg Valley of Astore, Gilgit-Baltistan. The road crosses the Burzil Pass, which is snowed in for 7 to 8 months a year. Not the same as the Domel in Neelum Valley.",
   "url": "https://graana.com/blog/rainbow-lake-minimarg-an-enchanting-paradise-on-earth",
-  "source": "Graana"
+  "source": "Graana",
+  "lat": 34.751858,
+  "lng": 75.181435
  },
  "pk-bara-pani-campsite-deosai": {
   "text": "Deosai's most popular campsite, on the Shangoshar river, with the most facilities and good views; also the best spot for trout fishing (permit needed). The plateau is snowbound for about seven months, nights are cold, and Himalayan brown bears live nearby.",
@@ -148,7 +150,9 @@
  "ie-pink-clover": {
   "text": "A café in Drumcliffe, County Sligo, beside the churchyard where W. B. Yeats is buried. Scratch-made baking and sandwiches from a Ballymaloe-trained owner; reported open daily until 5pm.",
   "url": "https://sligo.ie/visit-sligo-taste-of-sligo/",
-  "source": "Visit Sligo"
+  "source": "Visit Sligo",
+  "lat": 54.326007,
+  "lng": -8.494391
  },
  "ie-vintage-lane": {
   "text": "An antique-filled café at the Benbulben Craft Village in Rathcormac, about 5 km from Sligo town, with mismatched bone china and homemade soups, sandwiches and cakes.",
@@ -168,7 +172,9 @@
  "ie-driftwood-rosses-point-dinner": {
   "text": "A waterfront restaurant and B&B at Rosses Point serving Irish seafood and grill. OpenTable lists it Thursday to Sunday and rates it around 4.7; confirm hours by phone.",
   "url": "https://opentable.ie/r/the-driftwood-sligo",
-  "source": "OpenTable"
+  "source": "OpenTable",
+  "lat": 54.305411,
+  "lng": -8.558927
  },
  "ie-rover-lab": {
   "text": "Rover Coffee Lab, a specialty coffee shop on O'Connell Street in Sligo town, with espresso, filter and cold brew, vegan options and outdoor seating.",
@@ -180,13 +186,17 @@
  "ie-tosta": {
   "text": "A small café on Bridge Street in Sligo town known for its toasted sandwiches, with bistro tables inside and out.",
   "url": "https://wanderlog.com/place/details/9783836/t%C3%B3sta-caf%C3%A9",
-  "source": "Wanderlog"
+  "source": "Wanderlog",
+  "lat": 54.27187,
+  "lng": -8.471399
  },
  "ie-tempo-cafe-lunch": {
   "text": "A café in a listed building in Ballisodare village, just outside Sligo town, with a homemade menu that includes vegetarian, vegan and gluten-free options, and free parking.",
   "url": "https://www.discoverireland.ie/sligo/tempo-cafe",
   "source": "Discover Ireland",
-  "city": "Ballisodare"
+  "city": "Ballisodare",
+  "lat": 54.211278,
+  "lng": -8.507613
  },
  "be-ghent-s-medieval-historic-center-and-canals": {
   "text": "The old centre of Ghent is arranged around the Graslei and Korenlei quays on the Leie, once the heart of the medieval grain trade. Many of the 'medieval' façades were rebuilt for the 1913 World Fair; canal boats run along the Leie and Scheldt.",
@@ -305,7 +315,9 @@
  "gb-sct-fairy-bridge-glen-creran-near-barcaldine": {
   "text": "A small old stone bridge in the forest of Glen Creran, thought to date from the 1500s and named the Fairy Bridge in the 1980s. It sits off the main trail with a steep drop nearby, and forest paths have been closed before, so check access first.",
   "url": "https://pressandjournal.co.uk/fp/news/highlands-islands/4628806/plan-to-reopen-highland-forest-track-will-allow-visitors-to-return-to-hidden-gem-fairy-bridge",
-  "source": "Press and Journal"
+  "source": "Press and Journal",
+  "lat": 56.586372,
+  "lng": -5.2142
  },
  "gb-sct-clachaig-gully-glencoe": {
   "text": "A steep gully above the Clachaig Inn, used mainly as a descent from the Aonach Eagach ridge. Guides call it loose, eroded and dangerous, and advise descending by the Pap of Glencoe instead.",
@@ -717,5 +729,9 @@
   "approx": true,
   "district": "Astore District",
   "city": "Minimarg Valley"
+ },
+ "es-unvrs-ibiza": {
+  "lat": 38.957901,
+  "lng": 1.408304
  }
 }
