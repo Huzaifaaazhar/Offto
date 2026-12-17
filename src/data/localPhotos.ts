@@ -342,6 +342,14 @@ const LOCAL: Record<string, number[]> = {
     require('../../assets/places/lilidorei-4.jpg'),
     require('../../assets/places/lilidorei-5.jpg'),
   ],
+  'pl-krakow-old-town': [
+    require('../../assets/places/krakow-old-town-1.jpg'),
+    require('../../assets/places/krakow-old-town-2.jpg'),
+    require('../../assets/places/krakow-old-town-3.jpg'),
+    require('../../assets/places/krakow-old-town-4.jpg'),
+    require('../../assets/places/krakow-old-town-5.jpg'),
+    require('../../assets/places/krakow-old-town-6.jpg'),
+  ],
 };
 
 export const LOCAL_PHOTO_CREDIT = 'Offto';
