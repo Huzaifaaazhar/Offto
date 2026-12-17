@@ -5,7 +5,7 @@ import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
-import type { MoveMode, Pin, Place, PostType, Stop, StopCategory, StopKind } from '@/data/types';
+import type { MoveMode, Pin, Place, PostType, Split, Stop, StopCategory, StopKind } from '@/data/types';
 import { addDaysISO, fmtDay, fmtDuration, nightsBetween, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
 import { norm } from '@/lib/search';
 import { MODES, airport, flightTitle, moveTitle } from '@/lib/tripKinds';
@@ -17,7 +17,7 @@ import { Image } from 'expo-image';
 import { Ionicons } from '@expo/vector-icons';
 import { RubberSheet, SheetFooter } from './RubberSheet';
 import { Button, Chip, Input, Tap, Text } from './ui';
-import { CurrencyField, Field, MonthGrid, OptionalDate, OptionalTime, PinField, PriceField, Stars, Stepper } from './forms';
+import { CurrencyField, Field, MonthGrid, OptionalDate, OptionalTime, PinField, PriceField, SplitField, Stars, Stepper } from './forms';
 import { PulseRing, usePulse } from './motion';
 
 /* ------------------------------ Write a post ------------------------------ */
@@ -176,7 +176,7 @@ const nowMs = () => Date.now();
 
 interface Draft {
   title: string; placeId?: string; start?: number; dur: number; amount: string; currency: string; cat: StopCategory;
-  notes: string; suggestion: string; pin?: Pin;
+  notes: string; suggestion: string; pin?: Pin; split?: Split;
   fFrom: string; fTo: string; airline: string; number: string; departs?: number; arrives?: number; nextDay: boolean; connection: boolean; ref: string;
   checkIn?: string; checkOut?: string;
   mode: MoveMode; mFrom: string; mTo: string;
@@ -263,7 +263,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     amount: existing?.cost ? String(existing.cost) : '',
     currency: existing?.currency ?? tripCur,
     cat: existing?.category ?? (seed?.category === 'food' ? 'food' : seed?.category === 'stay' ? 'stay' : 'sight'),
-    notes: existing?.notes ?? '', suggestion: existing?.suggestion ?? '', pin: existing?.pin,
+    notes: existing?.notes ?? '', suggestion: existing?.suggestion ?? '', pin: existing?.pin, split: existing?.split,
     fFrom: existing?.flight?.from ?? prevFlight?.flight?.to ?? '', fTo: existing?.flight?.to ?? '',
     airline: existing?.flight?.airline ?? '', number: existing?.flight?.number ?? '',
     departs: existing?.flight?.departs, arrives: existing?.flight?.arrives,
@@ -313,6 +313,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
       id: existing?.id ?? uid(), kind, placeId: d.placeId, title: '', start: undefined, durationMin: d.dur, cost,
       currency: d.currency !== tripCur ? d.currency : undefined, category: 'other',
       notes: d.notes.trim() || undefined, suggestion: d.suggestion.trim() || undefined,
+      split: cost > 0 && d.split && !(kind === 'flight' && isBack) ? d.split : undefined,
     };
     let stop: Stop;
     if (kind === 'flight') {
@@ -541,6 +542,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
           tripCurrency={tripCur} also={Object.keys(trip?.rates ?? {})}
         />
       )}
+      {!isBack && parseAmount(d.amount) > 0 && <SplitField people={trip?.people ?? []} value={d.split} onChange={(v) => up({ split: v })} />}
 
       <Field label="Photos from here">
         <PhotoStrip

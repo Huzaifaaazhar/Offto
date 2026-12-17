@@ -2,11 +2,11 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
-  Day, Expense, Mark, Place, Post, ReelSave, Stop, StopCategory, Trip,
+  Day, Expense, Mark, Place, Post, ReelSave, Split, Stop, StopCategory, Trip,
 } from '@/data/types';
 import { CATALOG } from '@/data/catalog';
 import { addDaysISO, platformFromUrl, uid } from '@/lib/format';
-import { moveTicketCost, orderStops } from '@/store/selectors';
+import { ME, moveTicketCost, orderStops } from '@/store/selectors';
 
 /**
  * Local-first store. Every action updates state synchronously so the UI answers
@@ -45,6 +45,12 @@ interface AppState {
   }) => string;
   deleteTrip: (tripId: string) => void;
   updateTrip: (tripId: string, patch: Partial<Pick<Trip, 'title' | 'destination' | 'budget' | 'currency' | 'rates' | 'notes' | 'suggestions'>>) => void;
+  /** The day's own diary entry. An empty text removes it. */
+  setDayJournal: (tripId: string, dayId: string, text: string) => void;
+  /** Adds a friend to share costs with. Names are unique per trip, ignoring case. */
+  addPerson: (tripId: string, name: string) => boolean;
+  /** Removes a friend and takes them out of every shared cost; what they paid becomes yours. */
+  removePerson: (tripId: string, name: string) => void;
   /** Give every day a date from `startDate`, or clear them all when it is null. */
   setTripDates: (tripId: string, startDate: string | null) => void;
   addDay: (tripId: string) => void;
@@ -235,6 +241,37 @@ export const useApp = create<AppState>()(
       },
       deleteTrip: (tripId) => set((s) => ({ trips: s.trips.filter((t) => t.id !== tripId) })),
       updateTrip: (tripId, patch) => set((s) => ({ trips: mapTrip(s.trips, tripId, (t) => ({ ...t, ...patch })) })),
+      setDayJournal: (tripId, dayId, text) =>
+        set((s) => ({
+          trips: mapTrip(s.trips, tripId, (t) => ({
+            ...t, days: t.days.map((d) => (d.id === dayId ? { ...d, journal: text.trim() ? text : undefined } : d)),
+          })),
+        })),
+      addPerson: (tripId, name) => {
+        const n = name.trim().replace(/\s+/g, ' ').slice(0, 24);
+        const t = get().trips.find((x) => x.id === tripId);
+        if (!t || !n) return false;
+        const all = [ME, ...(t.people ?? [])];
+        if (all.some((p) => p.toLowerCase() === n.toLowerCase())) return false;
+        set((s) => ({ trips: mapTrip(s.trips, tripId, (x) => ({ ...x, people: [...(x.people ?? []), n] })) }));
+        return true;
+      },
+      removePerson: (tripId, name) =>
+        set((s) => ({
+          trips: mapTrip(s.trips, tripId, (t) => {
+            const fix = (sp?: Split): Split | undefined => {
+              if (!sp) return sp;
+              const among = sp.among.filter((p) => p !== name);
+              return among.length ? { paidBy: sp.paidBy === name ? ME : sp.paidBy, among } : undefined;
+            };
+            return {
+              ...t,
+              people: (t.people ?? []).filter((p) => p !== name),
+              days: t.days.map((d) => ({ ...d, stops: d.stops.map((x) => (x.split ? { ...x, split: fix(x.split) } : x)) })),
+              expenses: t.expenses.map((e) => (e.split ? { ...e, split: fix(e.split) } : e)),
+            };
+          }),
+        })),
       addDay: (tripId) =>
         set((s) => ({
           trips: mapTrip(s.trips, tripId, (t) => {

@@ -10,15 +10,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
-import { dayPins, inTripCurrency, overlaps, tickets, tripSpent } from '@/store/selectors';
-import type { Stop, StopCategory, Trip } from '@/data/types';
+import { ME, dayPins, inTripCurrency, overlaps, settle, tickets, tripSpent } from '@/store/selectors';
+import type { Split, Stop, StopCategory, Trip } from '@/data/types';
 import { dayLabel, fmtDuration, fmtTime, mapsRouteUrl, money, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
 import { KINDS, airport, kindOf, modeOf, stopDetail, stopIcon } from '@/lib/tripKinds';
 import { success } from '@/lib/haptics';
 import { tripToText } from '@/lib/tripText';
 import { BudgetBar } from '@/components/BudgetBar';
 import { RubberSheet, SheetFooter } from '@/components/RubberSheet';
-import { Field, OptionalDate, PriceField } from '@/components/forms';
+import { Field, OptionalDate, PriceField, SplitField } from '@/components/forms';
 import { MaskReveal, PulseRing, usePulse } from '@/components/motion';
 import { Button, Card, Chip, EmptyState, IconButton, Input, Tap, Text } from '@/components/ui';
 import { PlaceArt } from '@/components/PlaceArt';
@@ -71,6 +71,8 @@ function TripBody() {
   const [ratesOpen, setRatesOpen] = useState(false);
   const [notesOpen, setNotesOpen] = useState(false);
   const [datesOpen, setDatesOpen] = useState(false);
+  const [peopleOpen, setPeopleOpen] = useState(false);
+  const [journalOpen, setJournalOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({ onScroll: (e) => { y.value = e.contentOffset.y; } });
@@ -224,12 +226,17 @@ function TripBody() {
                 <Chip label={`Currency rates · ${spent.foreign.join(', ')}`} icon="swap-horizontal" onPress={() => setRatesOpen(true)} />
               )}
             </View>
-            {trip.budget === 0 && (
+            {trip.budget === 0 && spent.total === 0 && (
               <Tap onPress={() => setExpenseOpen(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
                 <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Add expenses to see where the money goes</Text>
               </Tap>
             )}
           </Card>
+        </View>
+
+        {/* Splitting costs with friends */}
+        <View style={{ paddingHorizontal: space.lg, marginTop: space.md }}>
+          <SplitCard trip={trip} onManage={() => setPeopleOpen(true)} />
         </View>
 
         {/* Notes on the whole trip */}
@@ -267,6 +274,17 @@ function TripBody() {
             <Text variant="title">{dayLabel(day, dayIdx)}</Text>
             <Text variant="small" muted>{day.stops.length} {day.stops.length === 1 ? 'item' : 'items'}{dt.total || dt.pending ? ` · ${money(dt.total, trip.currency)}${dt.pending ? '+' : ''}` : ''}</Text>
           </View>
+
+          <Tap onPress={() => setJournalOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={day.journal ? 'Edit this day\'s journal' : 'Write this day\'s journal'}>
+            <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', paddingVertical: 4 }}>
+              <Ionicons name="book-outline" size={16} color={day.journal ? c.accent : c.textFaint} style={{ marginTop: 3 }} />
+              {day.journal ? (
+                <Text variant="body" style={{ flex: 1, fontStyle: 'italic' }} numberOfLines={6}>{day.journal}</Text>
+              ) : (
+                <Text variant="small" color={c.accent} style={{ fontWeight: '700', minHeight: 24 }}>Write about this day</Text>
+              )}
+            </View>
+          </Tap>
 
           {stayNotes.map((n) => (
             <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -342,6 +360,7 @@ function TripBody() {
                           {[k === 'move' ? modeOf(s.move?.mode).label : '', stopDetail(s), priceText(s, trip)].filter(Boolean).join(' · ')}
                         </Text>
                         {k === 'flight' && f?.connection ? <Text variant="tiny" faint>CONNECTING FLIGHT</Text> : null}
+                        {s.split ? <Text variant="tiny" faint>{`SPLIT ${s.split.among.length} WAYS · PAID BY ${s.split.paidBy.toUpperCase()}`}</Text> : null}
                         {(visited || ownStars) ? (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                             {visited && <Ionicons name="checkmark-circle" size={13} color={c.visited} />}
@@ -407,7 +426,10 @@ function TripBody() {
             {trip.expenses.map((e) => (
               <Card key={e.id} style={{ padding: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 <Ionicons name={CAT[e.category].icon} size={20} color={c.textMuted} />
-                <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>{e.title}</Text>
+                <View style={{ flex: 1 }}>
+                  <Text variant="bodyStrong" numberOfLines={1}>{e.title}</Text>
+                  {e.split ? <Text variant="tiny" faint>{`SPLIT ${e.split.among.length} WAYS · PAID BY ${e.split.paidBy.toUpperCase()}`}</Text> : null}
+                </View>
                 <Text variant="bodyStrong">{money(e.amount, e.currency ?? trip.currency)}</Text>
                 <IconButton name="close" label="Remove expense" onPress={() => useApp.getState().removeExpense(trip.id, e.id)} />
               </Card>
@@ -446,6 +468,8 @@ function TripBody() {
       <RatesSheet open={ratesOpen} onClose={() => setRatesOpen(false)} trip={trip} foreign={spent.foreign} />
       <NotesSheet open={notesOpen} onClose={() => setNotesOpen(false)} trip={trip} />
       <DatesSheet open={datesOpen} onClose={() => setDatesOpen(false)} trip={trip} />
+      <PeopleSheet open={peopleOpen} onClose={() => setPeopleOpen(false)} trip={trip} />
+      <JournalSheet key={day.id} open={journalOpen} onClose={() => setJournalOpen(false)} trip={trip} day={day} label={dayLabel(day, dayIdx)} />
     </View>
   );
 }
@@ -486,14 +510,15 @@ function ExpenseSheet({ open, onClose, trip, onBudget }: { open: boolean; onClos
   const [currency, setCurrency] = useState(trip.currency);
   const [cat, setCat] = useState<StopCategory>('food');
   const [bud, setBud] = useState(trip.budget ? String(trip.budget) : '');
+  const [split, setSplit] = useState<Split | undefined>(undefined);
   const { tick, fire } = usePulse();
 
   const add = () => {
     const n = parseAmount(amount);
     if (!n) return;
-    addExpense(trip.id, { title: title.trim() || CAT[cat].label, amount: n, category: cat, currency: currency !== trip.currency ? currency : undefined });
+    addExpense(trip.id, { title: title.trim() || CAT[cat].label, amount: n, category: cat, currency: currency !== trip.currency ? currency : undefined, split });
     fire(); success(); toast('Expense added');
-    setTitle(''); setAmount('');
+    setTitle(''); setAmount(''); setSplit(undefined);
     setTimeout(onClose, 220);
   };
 
@@ -501,6 +526,7 @@ function ExpenseSheet({ open, onClose, trip, onBudget }: { open: boolean; onClos
     <RubberSheet open={open} onClose={onClose} title="Add expense">
       <PriceField label="Amount" amount={amount} onAmount={setAmount} currency={currency} onCurrency={setCurrency} tripCurrency={trip.currency} also={Object.keys(trip.rates ?? {})} />
       <Field label="For"><Input value={title} onChangeText={setTitle} placeholder="Lunch, taxi, tickets…" /></Field>
+      {parseAmount(amount) > 0 && <SplitField people={trip.people ?? []} value={split} onChange={setSplit} />}
       <Field label="Type">
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {(['food', 'transport', 'stay', 'sight'] as StopCategory[]).map((k) => (
@@ -577,6 +603,131 @@ function DatesSheet({ open, onClose, trip }: { open: boolean; onClose: () => voi
     <RubberSheet open={open} onClose={onClose} title="Trip dates" maxFraction={0.7}>
       <OptionalDate label="First day" value={trip.days[0]?.date} onChange={(v) => setTripDates(trip.id, v ?? null)} anchor={todayISO()} />
       <Text variant="small" muted>Every day moves with the first one. Leave the dates out and the days are just Day 1, Day 2…</Text>
+      <SheetFooter>
+        <Button label="Done" onPress={onClose} full />
+      </SheetFooter>
+    </RubberSheet>
+  );
+}
+
+/* ----------------------------------------- Splitting costs ----------------------------------------- */
+
+function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
+  const { c } = useTheme();
+  const s = useMemo(() => settle(trip), [trip]);
+  const others = (trip.people ?? []).length;
+  if (!others) {
+    return (
+      <Tap onPress={onManage} scaleTo={0.99} accessibilityRole="button" accessibilityLabel="Split costs with friends">
+        <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+          <Ionicons name="people-outline" size={22} color={c.accent} />
+          <View style={{ flex: 1 }}>
+            <Text variant="bodyStrong">Split costs with friends</Text>
+            <Text variant="small" muted>Add who you travelled with, then mark what each person paid.</Text>
+          </View>
+        </Card>
+      </Tap>
+    );
+  }
+  const unconv = Object.entries(s.unconverted);
+  return (
+    <Card style={{ padding: space.lg, gap: space.sm }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Text variant="tiny" faint>SPLITTING · {s.people.join(', ').toUpperCase()}</Text>
+        <Tap onPress={onManage} accessibilityRole="button" accessibilityLabel="Edit friends" style={{ minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' }}>
+          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Edit</Text>
+        </Tap>
+      </View>
+      {s.shared === 0 && unconv.length === 0 ? (
+        <Text variant="body" muted>Nothing shared yet. When you add a price, choose “Split it” to share it.</Text>
+      ) : (
+        <>
+          <Text variant="small" muted>{money(s.shared, trip.currency)} shared in total</Text>
+          {s.transfers.length === 0 ? (
+            <Text variant="bodyStrong">{s.shared > 0 ? 'Everyone is even.' : ''}</Text>
+          ) : (
+            s.transfers.map((x, i) => (
+              <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Ionicons name="arrow-forward-circle-outline" size={18} color={c.accent} />
+                <Text variant="bodyStrong" style={{ flex: 1 }}>
+                  {x.from === ME ? 'You pay' : `${x.from} pays`} {x.to === ME ? 'you' : x.to}
+                </Text>
+                <Text variant="bodyStrong">{money(x.amount, trip.currency)}</Text>
+              </View>
+            ))
+          )}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+            {s.people.map((p) => (
+              <View key={p} style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+                <Text variant="small">{p}: paid {money(s.paid[p] ?? 0, trip.currency)}, share {money(s.owes[p] ?? 0, trip.currency)}</Text>
+              </View>
+            ))}
+          </View>
+          {unconv.length > 0 && (
+            <Text variant="small" color={c.warning}>
+              Not counted yet: {unconv.map(([cur, n]) => money(n, cur)).join(' + ')}. Set a rate on the trip to include {unconv.length === 1 ? 'it' : 'them'}.
+            </Text>
+          )}
+        </>
+      )}
+    </Card>
+  );
+}
+
+function PeopleSheet({ open, onClose, trip }: { open: boolean; onClose: () => void; trip: Trip }) {
+  const { c } = useTheme();
+  const addPerson = useApp((s) => s.addPerson);
+  const removePerson = useApp((s) => s.removePerson);
+  const toast = useUI((s) => s.showToast);
+  const [name, setName] = useState('');
+  const add = () => {
+    if (!name.trim()) return;
+    if (!addPerson(trip.id, name)) { toast(name.trim().toLowerCase() === ME.toLowerCase() ? '“You” is already on the trip' : 'That name is already on the trip'); return; }
+    success(); setName('');
+  };
+  return (
+    <RubberSheet open={open} onClose={onClose} title="Who is on this trip?" maxFraction={0.8}>
+      <Text variant="small" muted>Add the friends you share costs with. Splits are even between the people you pick on each price.</Text>
+      <Field label="Add a friend">
+        <View style={{ flexDirection: 'row', gap: space.sm }}>
+          <View style={{ flex: 1 }}><Input value={name} onChangeText={setName} placeholder="Name" onSubmitEditing={add} maxLength={24} /></View>
+          <Button label="Add" icon="add" onPress={add} disabled={!name.trim()} />
+        </View>
+      </Field>
+      <View style={{ gap: space.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
+          <Ionicons name="person-circle-outline" size={22} color={c.textMuted} />
+          <Text variant="bodyStrong" style={{ flex: 1 }}>{ME}</Text>
+        </View>
+        {(trip.people ?? []).map((p) => (
+          <View key={p} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
+            <Ionicons name="person-outline" size={20} color={c.textMuted} />
+            <Text variant="bodyStrong" style={{ flex: 1 }}>{p}</Text>
+            <IconButton name="close" label={`Remove ${p}`} onPress={() => removePerson(trip.id, p)} />
+          </View>
+        ))}
+      </View>
+      <Text variant="tiny" faint>REMOVING SOMEONE TAKES THEM OUT OF EVERY SHARED PRICE, AND WHAT THEY PAID BECOMES YOURS.</Text>
+      <SheetFooter>
+        <Button label="Done" onPress={onClose} full />
+      </SheetFooter>
+    </RubberSheet>
+  );
+}
+
+/* ----------------------------------------- Journal ----------------------------------------- */
+
+function JournalSheet({ open, onClose, trip, day, label }: { open: boolean; onClose: () => void; trip: Trip; day: Trip['days'][number]; label: string }) {
+  const setDayJournal = useApp((s) => s.setDayJournal);
+  return (
+    <RubberSheet open={open} onClose={onClose} title={`Journal · ${label}`}>
+      <Field label="What happened">
+        <Input
+          defaultValue={day.journal ?? ''} onChangeText={(v) => setDayJournal(trip.id, day.id, v)}
+          placeholder="The best bit, what went wrong, what you ate, who you met…" multiline style={{ minHeight: 180, paddingTop: 12, textAlignVertical: 'top' }}
+        />
+      </Field>
+      <Text variant="tiny" faint>SAVED ON THIS PHONE AS YOU TYPE. IT GOES INTO YOUR BACKUP AND THE SHARED ITINERARY.</Text>
       <SheetFooter>
         <Button label="Done" onPress={onClose} full />
       </SheetFooter>

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { hit, radius, space, useTheme } from '@/theme';
 import { COMMON_CURRENCIES, MONTHS, addDaysISO, fmtDay, fmtTime, mapsPinUrl, normCurrency, parseLatLng, todayISO } from '@/lib/format';
-import type { Pin } from '@/data/types';
+import type { Pin, Split } from '@/data/types';
+import { ME } from '@/store/selectors';
 import { useGeo } from '@/hooks/useGeo';
 import { CrossfadeIcon } from './motion';
 import { Button, Chip, IconButton, Input, Tap, Text } from './ui';
@@ -170,6 +171,43 @@ export function PinField({ value, onChange, query }: { value: Pin | undefined; o
         {ok && <Button label="Check pin" icon="open-outline" kind="ghost" size="md" onPress={() => Linking.openURL(mapsPinUrl(parseLatLng(text)!))} />}
       </View>
       {msg ? <Text variant="tiny" color={c.warning}>{msg.toUpperCase()}</Text> : null}
+    </Field>
+  );
+}
+
+/* ------------------------------ Sharing a cost with friends ------------------------------ */
+
+/**
+ * "Paid by" and "split between". Off by default: most costs are just yours. Only shown when the trip has friends on it.
+ * The split is even; if you need an uneven one, add the unequal part as its own expense.
+ */
+export function SplitField({ people, value, onChange }: { people: string[]; value: Split | undefined; onChange: (v: Split | undefined) => void }) {
+  if (!people.length) return null;
+  const all = [ME, ...people];
+  const among = value?.among ?? [];
+  const toggle = (p: string) => {
+    if (!value) return;
+    const next = among.includes(p) ? among.filter((x) => x !== p) : [...among, p];
+    if (next.length) onChange({ ...value, among: next });
+  };
+  return (
+    <Field label={value ? `Shared · ${among.length} ${among.length === 1 ? 'person' : 'people'}` : 'Shared with friends?'}>
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        <Chip label="Just mine" active={!value} onPress={() => onChange(undefined)} />
+        <Chip label="Split it" icon="people-outline" active={!!value} onPress={() => onChange(value ?? { paidBy: ME, among: all })} />
+      </View>
+      {value && (
+        <>
+          <Text variant="tiny" faint>PAID BY</Text>
+          <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+            {all.map((p) => <Chip key={p} label={p} active={value.paidBy === p} onPress={() => onChange({ ...value, paidBy: p })} />)}
+          </View>
+          <Text variant="tiny" faint>SPLIT EVENLY BETWEEN</Text>
+          <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+            {all.map((p) => <Chip key={p} label={p} active={among.includes(p)} onPress={() => toggle(p)} />)}
+          </View>
+        </>
+      )}
     </Field>
   );
 }

@@ -1,4 +1,4 @@
-import type { Mark, Place, Post, Stop, Trip } from '@/data/types';
+import type { Split, Mark, Place, Post, Stop, Trip } from '@/data/types';
 
 export const EMPTY_MARK: Mark = { wishlist: false, visited: false, favorite: false, updatedAt: 0 };
 
@@ -160,7 +160,76 @@ export function moveTicketCost(trip: Trip, removed: Stop[]): Trip {
     let target: string | undefined;
     for (const d of days) for (const s of d.stops) if (!target && !gone.has(s.id) && s.flight?.ticket === tid) target = s.id;
     if (!target) continue;
-    days = days.map((d) => ({ ...d, stops: d.stops.map((s) => (s.id === target ? { ...s, cost: r.cost, currency: r.currency } : s)) }));
+    days = days.map((d) => ({ ...d, stops: d.stops.map((s) => (s.id === target ? { ...s, cost: r.cost, currency: r.currency, split: r.split } : s)) }));
   }
   return { ...trip, days };
+}
+
+/** The name that stands for the person holding the phone. */
+export const ME = 'You';
+
+export interface Transfer { from: string; to: string; amount: number }
+export interface Settlement {
+  /** Everyone on the trip, You first. */
+  people: string[];
+  /** What each person paid, and what each owes as their share, in the trip's currency. */
+  paid: Record<string, number>;
+  owes: Record<string, number>;
+  /** Positive: is owed money. Negative: owes money. */
+  net: Record<string, number>;
+  /** The fewest payments that settle everyone up. */
+  transfers: Transfer[];
+  /** The shared money that was counted, in the trip's currency. */
+  shared: number;
+  /** Shared amounts in currencies with no typed rate: left out, like in the trip total. */
+  unconverted: Record<string, number>;
+}
+
+const cents = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Who owes whom, from the costs marked as shared. A shared cost is paid by one person and split evenly
+ * between the people it names. Rates are the ones typed on the trip; a currency without a rate is listed, never guessed.
+ */
+export function settle(trip: Trip): Settlement {
+  const people = [ME, ...(trip.people ?? []).filter((p) => p && p !== ME)];
+  const known = new Set(people);
+  const paid: Record<string, number> = {};
+  const owes: Record<string, number> = {};
+  const unconverted: Record<string, number> = {};
+  let shared = 0;
+  const add = (amount: number, currency: string | undefined, split: Split | undefined) => {
+    if (!split || !(amount > 0)) return;
+    const among = [...new Set(split.among)].filter((p) => known.has(p));
+    if (!among.length) return;
+    const payer = known.has(split.paidBy) ? split.paidBy : ME;
+    const v = inTripCurrency(amount, currency, trip);
+    if (v === null) {
+      unconverted[currency!] = (unconverted[currency!] ?? 0) + amount;
+      return;
+    }
+    shared += v;
+    paid[payer] = (paid[payer] ?? 0) + v;
+    for (const p of among) owes[p] = (owes[p] ?? 0) + v / among.length;
+  };
+  trip.days.forEach((d) => d.stops.forEach((s) => add(s.cost, s.currency, s.split)));
+  trip.expenses.forEach((e) => add(e.amount, e.currency, e.split));
+
+  const net: Record<string, number> = {};
+  for (const p of people) net[p] = cents((paid[p] ?? 0) - (owes[p] ?? 0));
+  // Greedy matching of the biggest debtor with the biggest creditor gives at most (people - 1) payments.
+  const give = people.filter((p) => net[p] < -0.005).map((p) => ({ p, v: -net[p] })).sort((a, b) => b.v - a.v);
+  const get = people.filter((p) => net[p] > 0.005).map((p) => ({ p, v: net[p] })).sort((a, b) => b.v - a.v);
+  const transfers: Transfer[] = [];
+  let i = 0;
+  let j = 0;
+  while (i < give.length && j < get.length) {
+    const x = Math.min(give[i].v, get[j].v);
+    if (x > 0.005) transfers.push({ from: give[i].p, to: get[j].p, amount: cents(x) });
+    give[i].v -= x;
+    get[j].v -= x;
+    if (give[i].v < 0.005) i++;
+    if (get[j].v < 0.005) j++;
+  }
+  return { people, paid: Object.fromEntries(Object.entries(paid).map(([k, v]) => [k, cents(v)])), owes: Object.fromEntries(Object.entries(owes).map(([k, v]) => [k, cents(v)])), net, transfers, shared: cents(shared), unconverted };
 }

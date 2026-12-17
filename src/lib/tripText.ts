@@ -1,7 +1,7 @@
 import type { Place, Stop, Trip } from '@/data/types';
 import { dayLabel, fmtDuration, fmtTime, money, tripRange } from '@/lib/format';
 import { airport, kindOf, modeOf, stopDetail } from '@/lib/tripKinds';
-import { tripSpent } from '@/store/selectors';
+import { ME, settle, tripSpent } from '@/store/selectors';
 
 const price = (s: Stop, trip: Trip) => (s.cost ? money(s.cost, s.currency ?? trip.currency) : '');
 
@@ -12,8 +12,18 @@ export function tripToText(trip: Trip, places: Record<string, Place>): string {
   out.push(`Planned + spent: ${money(spent.total, trip.currency)}${Object.keys(spent.unconverted).length ? ` (+ ${Object.entries(spent.unconverted).map(([k, v]) => money(v, k)).join(', ')} not converted)` : ''}`);
   if (trip.notes) out.push('', `Notes: ${trip.notes}`);
   if (trip.suggestions) out.push(`What I'd change: ${trip.suggestions}`);
+  const sp = settle(trip);
+  if ((trip.people ?? []).length) {
+    out.push(`Splitting with: ${sp.people.join(', ')}`);
+    if (sp.shared > 0) {
+      out.push(`Shared costs: ${money(sp.shared, trip.currency)}`);
+      if (sp.transfers.length === 0) out.push('Everyone is even.');
+      for (const x of sp.transfers) out.push(`${x.from === ME ? 'You pay' : `${x.from} pays`} ${x.to === ME ? 'you' : x.to} ${money(x.amount, trip.currency)}`);
+    }
+  }
   trip.days.forEach((d, i) => {
     out.push('', `— ${dayLabel(d, i)} —`);
+    if (d.journal) out.push(`Journal: ${d.journal.trim().replace(/\n+/g, ' ')}`);
     for (const s of d.stops) {
       const k = kindOf(s);
       const when = s.start !== undefined ? `${fmtTime(s.start)}  ` : '';

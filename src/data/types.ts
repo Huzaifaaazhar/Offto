@@ -121,6 +121,12 @@ export interface Pin {
   label?: string;
 }
 
+/** Who paid, and who shares the cost. "You" is the person holding the phone; the others are named on the trip. */
+export interface Split {
+  paidBy: string;
+  among: string[];
+}
+
 export interface Stop {
   id: string;
   placeId?: string;
@@ -131,6 +137,8 @@ export interface Stop {
   /** The price in `currency` (the trip's currency when that is not set). */
   cost: number;
   currency?: string;
+  /** Set when the cost is shared with the friends on the trip. */
+  split?: Split;
   category: StopCategory;
   notes?: string;
   kind?: StopKind;
@@ -157,6 +165,8 @@ export interface Day {
   id: string;
   /** YYYY-MM-DD. Optional: a trip can be planned before it has dates. */
   date?: string;
+  /** What happened that day, in the traveller's own words. */
+  journal?: string;
   stops: Stop[];
 }
 
@@ -167,6 +177,7 @@ export interface Expense {
   currency?: string;
   category: StopCategory;
   dayId?: string;
+  split?: Split;
 }
 
 export interface Trip {
@@ -181,6 +192,8 @@ export interface Trip {
   /** Notes on the whole trip and what to change next time. */
   notes?: string;
   suggestions?: string;
+  /** Friends sharing costs on this trip, by name. "You" is always implied. */
+  people?: string[];
   days: Day[];
   expenses: Expense[];
   createdAt: number;
