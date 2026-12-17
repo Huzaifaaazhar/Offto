@@ -65,6 +65,10 @@ create table trips (
   title text not null, destination text,
   currency text not null default 'USD',
   budget numeric not null default 0,
+  -- Rates the traveller typed in: units of `currency` per 1 unit of the key, e.g. {"EUR": 1.08}.
+  rates jsonb not null default '{}'::jsonb,
+  notes text,
+  suggestions text,                                  -- what to change next time
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -72,8 +76,9 @@ create table trips (
 create table trip_days (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references trips on delete cascade,
-  day_date date not null,
-  unique (trip_id, day_date)
+  position int not null default 0,
+  day_date date,                                     -- null while the trip has no dates yet
+  unique (trip_id, position)
 );
 
 create table trip_stops (
@@ -81,17 +86,33 @@ create table trip_stops (
   day_id uuid not null references trip_days on delete cascade,
   place_id text references places on delete set null,
   title text not null,
-  start_min int not null check (start_min between 0 and 1439),   -- minutes after midnight
+  position int not null default 0,                   -- order within the day; untimed items keep their place
+  kind text not null default 'place' check (kind in ('place','flight','stay','move')),
+  start_min int check (start_min between 0 and 1439),            -- minutes after midnight, null when not set
   duration_min int not null default 60,
   cost numeric not null default 0,
+  currency text,                                     -- null = the trip's currency
   category text not null default 'sight' check (category in ('sight','food','stay','transport','other')),
-  notes text
+  notes text,
+  suggestion text,                                   -- what to change next time
+  photos jsonb,                                      -- the traveller's own photos: storage paths once a backend is connected
+  flight jsonb,                                      -- {from,to,airline,number,departs,arrives,nextDay,connection,ref,ticket,leg}; legs on one ticket share `ticket`, the price sits on one leg
+  stay jsonb,                                        -- {checkIn,checkOut,ref}
+  move jsonb,                                        -- {mode: walk|cab|metro|bus|train|ferry|own|other, from, to}
+  pin jsonb,                                         -- {lat,lng,label} for places that are not in the catalog
+  visited boolean not null default false,
+  visited_at timestamptz,
+  actual_start_min int,
+  actual_min int,
+  rating smallint check (rating between 1 and 5),
+  review text
 );
 
 create table expenses (
   id uuid primary key default gen_random_uuid(),
   trip_id uuid not null references trips on delete cascade,
   title text not null, amount numeric not null,
+  currency text,                                     -- null = the trip's currency
   category text not null default 'other' check (category in ('sight','food','stay','transport','other'))
 );
 

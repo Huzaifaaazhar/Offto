@@ -14,7 +14,19 @@ interface UIState {
   preview: { placeId: string; origin: Rect } | null;
   compose: { placeId: string } | null;
   rate: { placeId: string; origin?: Rect } | null;
-  stopEditor: { tripId: string; dayId: string; stopId?: string; placeId?: string } | null;
+  stopEditor: {
+    tripId: string; dayId: string; stopId?: string; placeId?: string;
+    /** What to add when there is no stopId: a place or activity, a flight, a hotel, or a journey. */
+    kind?: import('@/data/types').StopKind;
+    /** New items go right after this stop. */
+    afterId?: string;
+    /** For a journey: where from and to, filled in from the stops either side. */
+    from?: string; to?: string;
+  } | null;
+  /** Full-screen look at a stop's photos. */
+  viewer: { photos: string[]; index: number } | null;
+  openViewer: (photos: string[], index?: number) => void;
+  closeViewer: () => void;
   newTrip: boolean;
   addToTrip: { placeId: string } | null;
   fabRect: Rect | null;
@@ -88,6 +100,9 @@ export const useUI = create<UIState>((set) => ({
   closeRate: () => set({ rate: null }),
   openStopEditor: (stopEditor) => set({ stopEditor }),
   closeStopEditor: () => set({ stopEditor: null }),
+  viewer: null,
+  openViewer: (photos, index = 0) => set({ viewer: { photos, index } }),
+  closeViewer: () => set({ viewer: null }),
   setNewTrip: (newTrip) => set({ newTrip }),
   openAddToTrip: (placeId) => set({ addToTrip: { placeId } }),
   closeAddToTrip: () => set({ addToTrip: null }),

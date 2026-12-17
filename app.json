@@ -38,6 +38,14 @@
       "expo-font",
       "expo-splash-screen",
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Offto lets you attach your own photos to the places you visited on a trip.",
+          "cameraPermission": false,
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-location",
         {
           "locationWhenInUsePermission": "Offto uses your location to show saved places near you."

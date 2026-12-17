@@ -75,22 +75,86 @@ export interface ReelSave {
 
 export type StopCategory = 'sight' | 'food' | 'stay' | 'transport' | 'other';
 
+/** What an itinerary item is. Older stops have no kind and are places. */
+export type StopKind = 'place' | 'flight' | 'stay' | 'move';
+
+export type MoveMode = 'walk' | 'cab' | 'metro' | 'bus' | 'train' | 'ferry' | 'own' | 'other';
+
+export interface FlightInfo {
+  /** Airport code or name, e.g. "LHE" or "Lahore". */
+  from: string;
+  to: string;
+  airline?: string;
+  number?: string;
+  /** Minutes after midnight, local time. Both times are optional. */
+  departs?: number;
+  arrives?: number;
+  /** The flight lands the day after it leaves. */
+  nextDay?: boolean;
+  /** Continues from the flight before it: a connection, not a new journey. */
+  connection?: boolean;
+  ref?: string;
+  /** Flights bought together (outbound, connections and the way back) share a ticket id. The price is kept once, on the first leg. */
+  ticket?: string;
+  /** Which way this leg of a return ticket goes. */
+  leg?: 'out' | 'back';
+}
+
+export interface StayInfo {
+  /** YYYY-MM-DD, both optional. */
+  checkIn?: string;
+  checkOut?: string;
+  ref?: string;
+}
+
+export interface MoveInfo {
+  mode: MoveMode;
+  from?: string;
+  to?: string;
+}
+
+export interface Pin {
+  lat: number;
+  lng: number;
+  label?: string;
+}
+
 export interface Stop {
   id: string;
   placeId?: string;
   title: string;
-  /** Minutes after midnight. */
-  start: number;
+  /** Minutes after midnight. Optional: leave it out when the time doesn't matter or isn't known. */
+  start?: number;
   durationMin: number;
+  /** The price in `currency` (the trip's currency when that is not set). */
   cost: number;
+  currency?: string;
   category: StopCategory;
   notes?: string;
+  kind?: StopKind;
+  flight?: FlightInfo;
+  stay?: StayInfo;
+  move?: MoveInfo;
+  /** A pin for something that is not one of the catalog places, or to override its pin. */
+  pin?: Pin;
+  /** Filled in after the visit. */
+  visited?: boolean;
+  visitedAt?: number;
+  actualStart?: number;
+  actualMin?: number;
+  /** Review for stops that are not catalog places; catalog places use the place review. */
+  rating?: number;
+  review?: string;
+  /** "What I would change next time". */
+  suggestion?: string;
+  /** The traveller's own photos from this stop (local file paths, or small data links on web). */
+  photos?: string[];
 }
 
 export interface Day {
   id: string;
-  /** YYYY-MM-DD */
-  date: string;
+  /** YYYY-MM-DD. Optional: a trip can be planned before it has dates. */
+  date?: string;
   stops: Stop[];
 }
 
@@ -98,6 +162,7 @@ export interface Expense {
   id: string;
   title: string;
   amount: number;
+  currency?: string;
   category: StopCategory;
   dayId?: string;
 }
@@ -106,8 +171,14 @@ export interface Trip {
   id: string;
   title: string;
   destination: string;
+  /** The currency totals and the budget are shown in. */
   currency: string;
   budget: number;
+  /** Rates the traveller typed in: how many units of `currency` one unit of the key is worth. */
+  rates?: Record<string, number>;
+  /** Notes on the whole trip and what to change next time. */
+  notes?: string;
+  suggestions?: string;
   days: Day[];
   expenses: Expense[];
   createdAt: number;

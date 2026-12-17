@@ -5,7 +5,8 @@ import type {
   Day, Expense, Mark, Place, Post, ReelSave, Stop, StopCategory, Trip,
 } from '@/data/types';
 import { CATALOG } from '@/data/catalog';
-import { addDaysISO, platformFromUrl, todayISO, uid } from '@/lib/format';
+import { addDaysISO, platformFromUrl, uid } from '@/lib/format';
+import { moveTicketCost, orderStops } from '@/store/selectors';
 
 /**
  * Local-first store. Every action updates state synchronously so the UI answers
@@ -34,14 +35,19 @@ interface AppState {
   removeSave: (saveId: string) => void;
 
   createTrip: (input: {
-    title: string; destination: string; startDate: string; dayCount: number; currency: string; budget: number;
+    title: string; destination: string; /** Leave out to plan without dates. */ startDate?: string; dayCount: number; currency: string; budget: number;
   }) => string;
   deleteTrip: (tripId: string) => void;
-  updateTrip: (tripId: string, patch: Partial<Pick<Trip, 'title' | 'destination' | 'budget' | 'currency'>>) => void;
+  updateTrip: (tripId: string, patch: Partial<Pick<Trip, 'title' | 'destination' | 'budget' | 'currency' | 'rates' | 'notes' | 'suggestions'>>) => void;
+  /** Give every day a date from `startDate`, or clear them all when it is null. */
+  setTripDates: (tripId: string, startDate: string | null) => void;
   addDay: (tripId: string) => void;
   removeDay: (tripId: string, dayId: string) => void;
-  saveStop: (tripId: string, dayId: string, stop: Stop) => void;
+  /** `afterId` puts a new stop right after that one, e.g. the taxi ride between two places. */
+  saveStop: (tripId: string, dayId: string, stop: Stop, afterId?: string) => void;
   removeStop: (tripId: string, dayId: string, stopId: string) => void;
+  /** Saves an outbound flight and its return leg together, adding a day at the end if the return needs one. */
+  saveTicket: (tripId: string, dayId: string, out: Stop, back: Stop, backDayId: string, afterId?: string) => void;
   addExpense: (tripId: string, e: Omit<Expense, 'id'>) => void;
   removeExpense: (tripId: string, expenseId: string) => void;
 
@@ -153,7 +159,7 @@ export const useApp = create<AppState>()(
       createTrip: ({ title, destination, startDate, dayCount, currency, budget }) => {
         const id = uid();
         const days: Day[] = Array.from({ length: Math.max(1, dayCount) }, (_, i) => ({
-          id: uid() + i, date: addDaysISO(startDate || todayISO(), i), stops: [],
+          id: uid() + i, date: startDate ? addDaysISO(startDate, i) : undefined, stops: [],
         }));
         const trip: Trip = {
           id, title: title.trim() || `Trip to ${destination || 'somewhere'}`, destination: destination.trim(),
@@ -168,30 +174,73 @@ export const useApp = create<AppState>()(
         set((s) => ({
           trips: mapTrip(s.trips, tripId, (t) => {
             const last = t.days[t.days.length - 1];
-            return { ...t, days: [...t.days, { id: uid(), date: addDaysISO(last?.date ?? todayISO(), 1), stops: [] }] };
+            return { ...t, days: [...t.days, { id: uid(), date: last?.date ? addDaysISO(last.date, 1) : undefined, stops: [] }] };
           }),
+        })),
+      setTripDates: (tripId, startDate) =>
+        set((s) => ({
+          trips: mapTrip(s.trips, tripId, (t) => ({
+            ...t, days: t.days.map((d, i) => ({ ...d, date: startDate ? addDaysISO(startDate, i) : undefined })),
+          })),
         })),
       removeDay: (tripId, dayId) =>
         set((s) => ({
-          trips: mapTrip(s.trips, tripId, (t) => ({ ...t, days: t.days.length > 1 ? t.days.filter((d) => d.id !== dayId) : t.days })),
+          trips: mapTrip(s.trips, tripId, (t) => {
+            if (t.days.length <= 1) return t;
+            const gone = t.days.find((d) => d.id === dayId);
+            const moved = moveTicketCost(t, gone?.stops ?? []);
+            return { ...moved, days: moved.days.filter((d) => d.id !== dayId) };
+          }),
         })),
-      saveStop: (tripId, dayId, stop) =>
+      saveStop: (tripId, dayId, stop, afterId) =>
         set((s) => ({
           trips: mapTrip(s.trips, tripId, (t) => ({
             ...t,
             days: t.days.map((d) => {
               if (d.id !== dayId) return d;
               const exists = d.stops.some((x) => x.id === stop.id);
-              const stops = exists ? d.stops.map((x) => (x.id === stop.id ? stop : x)) : [...d.stops, stop];
-              return { ...d, stops: stops.sort((a, b) => a.start - b.start) };
+              let stops: Stop[];
+              if (exists) stops = d.stops.map((x) => (x.id === stop.id ? stop : x));
+              else {
+                const at = afterId ? d.stops.findIndex((x) => x.id === afterId) : -1;
+                stops = at >= 0 ? [...d.stops.slice(0, at + 1), stop, ...d.stops.slice(at + 1)] : [...d.stops, stop];
+              }
+              return { ...d, stops: orderStops(stops) };
             }),
           })),
         })),
       removeStop: (tripId, dayId, stopId) =>
         set((s) => ({
-          trips: mapTrip(s.trips, tripId, (t) => ({
-            ...t, days: t.days.map((d) => (d.id === dayId ? { ...d, stops: d.stops.filter((x) => x.id !== stopId) } : d)),
-          })),
+          trips: mapTrip(s.trips, tripId, (t) => {
+            const gone = t.days.find((d) => d.id === dayId)?.stops.find((x) => x.id === stopId);
+            const moved = gone ? moveTicketCost(t, [gone]) : t;
+            return { ...moved, days: moved.days.map((d) => (d.id === dayId ? { ...d, stops: d.stops.filter((x) => x.id !== stopId) } : d)) };
+          }),
+        })),
+      saveTicket: (tripId, dayId, out, back, backDayId, afterId) =>
+        set((s) => ({
+          trips: mapTrip(s.trips, tripId, (t) => {
+            let days = t.days;
+            let target = backDayId;
+            if (backDayId === 'new') {
+              const last = days[days.length - 1];
+              target = uid();
+              days = [...days, { id: target, date: last?.date ? addDaysISO(last.date, 1) : undefined, stops: [] }];
+            }
+            const put = (ds: typeof days, id: string, stop: Stop, after?: string) => ds.map((d) => {
+              if (d.id !== id) return d;
+              const exists = d.stops.some((x) => x.id === stop.id);
+              let stops: Stop[];
+              if (exists) stops = d.stops.map((x) => (x.id === stop.id ? stop : x));
+              else {
+                const at = after ? d.stops.findIndex((x) => x.id === after) : -1;
+                stops = at >= 0 ? [...d.stops.slice(0, at + 1), stop, ...d.stops.slice(at + 1)] : [...d.stops, stop];
+              }
+              return { ...d, stops: orderStops(stops) };
+            });
+            days = put(put(days, dayId, out, afterId), target, back);
+            return { ...t, days };
+          }),
         })),
       addExpense: (tripId, e) =>
         set((s) => ({ trips: mapTrip(s.trips, tripId, (t) => ({ ...t, expenses: [{ ...e, id: uid() }, ...t.expenses] })) })),

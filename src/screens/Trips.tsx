@@ -6,7 +6,7 @@ import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { tripSpent } from '@/store/selectors';
-import { fmtDay, money } from '@/lib/format';
+import { money, tripRange } from '@/lib/format';
 import { Screen } from '@/components/Screen';
 import { BudgetBar } from '@/components/BudgetBar';
 import { Button, Card, EmptyState, Tap, Text } from '@/components/ui';
@@ -27,7 +27,8 @@ export default function Trips() {
           </Card>
         )}
         {trips.map((t, ti) => {
-          const { total } = tripSpent(t);
+          const { total, unconverted } = tripSpent(t);
+          const pending = Object.keys(unconverted).length;
           const stops = t.days.reduce((n, d) => n + d.stops.length, 0);
           return (
             <Stagger key={t.id} i={ti}>
@@ -39,13 +40,13 @@ export default function Trips() {
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text variant="heading" numberOfLines={1}>{t.title}</Text>
-                    <Text variant="small" muted>{fmtDay(t.days[0].date)} → {fmtDay(t.days[t.days.length - 1].date)}</Text>
+                    <Text variant="small" muted>{tripRange(t.days)}</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={20} color={c.textFaint} />
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text variant="small" muted>{t.days.length} days · {stops} {stops === 1 ? 'stop' : 'stops'}</Text>
-                  <Text variant="small" muted>{money(total, t.currency)}{t.budget ? ` of ${money(t.budget, t.currency)}` : ''}</Text>
+                  <Text variant="small" muted>{stops} {stops === 1 ? 'item' : 'items'}</Text>
+                  <Text variant="small" muted>{money(total, t.currency)}{t.budget ? ` of ${money(t.budget, t.currency)}` : ''}{pending ? ' + other currencies' : ''}</Text>
                 </View>
                 {t.budget > 0 && <BudgetBar spent={total} budget={t.budget} />}
               </Card>

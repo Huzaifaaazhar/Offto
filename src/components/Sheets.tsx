@@ -1,17 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
-import type { PostType, Stop, StopCategory } from '@/data/types';
-import { CURRENCIES, addDaysISO, fmtDay, fmtDuration, fmtTime, todayISO, uid } from '@/lib/format';
+import type { MoveMode, Pin, Place, PostType, Stop, StopCategory, StopKind } from '@/data/types';
+import { addDaysISO, fmtDay, fmtDuration, nightsBetween, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
+import { norm } from '@/lib/search';
+import { MODES, airport, flightTitle, moveTitle } from '@/lib/tripKinds';
+import { myReview } from '@/store/selectors';
 import { success } from '@/lib/haptics';
 import { whereLine } from '@/lib/flags';
+import { forgetPhotos, pickPhotos } from '@/lib/photos';
+import { Image } from 'expo-image';
+import { Ionicons } from '@expo/vector-icons';
 import { RubberSheet, SheetFooter } from './RubberSheet';
 import { Button, Chip, Input, Tap, Text } from './ui';
-import { Field, MonthGrid, Stars, Stepper } from './forms';
+import { CurrencyField, Field, MonthGrid, OptionalDate, OptionalTime, PinField, PriceField, Stars, Stepper } from './forms';
 import { PulseRing, usePulse } from './motion';
 
 /* ------------------------------ Write a post ------------------------------ */
@@ -146,19 +152,59 @@ const STOP_CATS: { value: StopCategory; label: string; icon: any }[] = [
   { value: 'sight', label: 'Sight', icon: 'camera-outline' },
   { value: 'food', label: 'Food', icon: 'restaurant-outline' },
   { value: 'stay', label: 'Stay', icon: 'bed-outline' },
-  { value: 'transport', label: 'Travel', icon: 'car-outline' },
+  { value: 'other', label: 'Other', icon: 'ellipsis-horizontal' },
 ];
-const QUICK_TIMES = [{ l: 'Morning', m: 9 * 60 }, { l: 'Noon', m: 12 * 60 }, { l: 'Afternoon', m: 15 * 60 }, { l: 'Evening', m: 19 * 60 }];
+
+const TITLES: Record<StopKind, string> = { place: 'place', flight: 'flight', stay: 'hotel', move: 'journey' };
 
 export function StopEditorHost() {
   const ed = useUI((s) => s.stopEditor);
   const close = useUI((s) => s.closeStopEditor);
+  const trips = useApp((s) => s.trips);
   const [shown, setShown] = useState<typeof ed>(null);
   useEffect(() => { if (ed) setShown(ed); }, [ed]);
+  const existing = shown?.stopId ? trips.find((t) => t.id === shown.tripId)?.days.find((d) => d.id === shown.dayId)?.stops.find((s) => s.id === shown.stopId) : undefined;
+  const kind: StopKind = existing?.kind ?? shown?.kind ?? 'place';
   return (
-    <RubberSheet open={!!ed} onClose={close} onClosed={() => setShown(null)} title={shown?.stopId ? 'Edit stop' : 'Add stop'}>
-      {shown && <StopForm key={`${shown.dayId}-${shown.stopId ?? 'new'}`} ed={shown} />}
+    <RubberSheet open={!!ed} onClose={close} onClosed={() => setShown(null)} title={`${shown?.stopId ? 'Edit' : 'Add'} ${TITLES[kind]}`}>
+      {shown && <StopForm key={`${shown.dayId}-${shown.stopId ?? 'new'}-${shown.kind ?? ''}`} ed={shown} />}
     </RubberSheet>
+  );
+}
+
+interface Draft {
+  title: string; placeId?: string; start?: number; dur: number; amount: string; currency: string; cat: StopCategory;
+  notes: string; suggestion: string; pin?: Pin;
+  fFrom: string; fTo: string; airline: string; number: string; departs?: number; arrives?: number; nextDay: boolean; connection: boolean; ref: string;
+  checkIn?: string; checkOut?: string;
+  mode: MoveMode; mFrom: string; mTo: string;
+  visited: boolean; actualStart?: number; actualMin: number; rating: number; review: string;
+  photos: string[];
+  /** Return flight, bought on the same ticket. */
+  round: boolean; rFrom?: string; rTo?: string; rDay: string; rNumber: string; rDeparts?: number; rArrives?: number; rNext: boolean;
+}
+
+function PhotoStrip({ photos, onAdd, onRemove, onOpen }: { photos: string[]; onAdd: () => void; onRemove: (u: string) => void; onOpen: (i: number) => void }) {
+  const { c } = useTheme();
+  return (
+    <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+      {photos.map((u, i) => (
+        <View key={`${i}-${u.slice(-20)}`} style={{ width: 84, height: 84 }}>
+          <Tap onPress={() => onOpen(i)} accessibilityRole="imagebutton" accessibilityLabel={`Open photo ${i + 1}`} style={{ width: 84, height: 84, borderRadius: radius.md, overflow: 'hidden' }}>
+            <Image source={{ uri: u }} style={{ width: 84, height: 84 }} contentFit="cover" />
+          </Tap>
+          <Tap onPress={() => onRemove(u)} accessibilityRole="button" accessibilityLabel={`Remove photo ${i + 1}`} style={{ position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 14, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="close" size={16} color={c.bg} />
+          </Tap>
+        </View>
+      ))}
+      {photos.length < 12 && (
+        <Tap onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add photos" style={{ width: 84, height: 84, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+          <Ionicons name="image-outline" size={22} color={c.textMuted} />
+          <Text variant="tiny" muted>Add</Text>
+        </Tap>
+      )}
+    </View>
   );
 }
 
@@ -166,65 +212,334 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
   const { c } = useTheme();
   const trip = useApp((s) => s.trips.find((t) => t.id === ed.tripId));
   const places = useApp((s) => s.places);
+  const posts = useApp((s) => s.posts);
+  const marks = useApp((s) => s.marks);
   const saveStop = useApp((s) => s.saveStop);
+  const saveTicket = useApp((s) => s.saveTicket);
   const removeStop = useApp((s) => s.removeStop);
+  const ratePlace = useApp((s) => s.ratePlace);
+  const toggleVisited = useApp((s) => s.toggleVisited);
   const close = useUI((s) => s.closeStopEditor);
   const toast = useUI((s) => s.showToast);
   const day = trip?.days.find((d) => d.id === ed.dayId);
   const existing = day?.stops.find((s) => s.id === ed.stopId);
-  const place = (existing?.placeId ?? ed.placeId) ? places[(existing?.placeId ?? ed.placeId)!] : undefined;
+  const kind: StopKind = existing?.kind ?? ed.kind ?? 'place';
+  const tripCur = trip?.currency ?? 'USD';
+  const seed = (existing?.placeId ?? ed.placeId) ? places[(existing?.placeId ?? ed.placeId)!] : undefined;
 
-  const lastEnd = day?.stops.length ? Math.max(...day.stops.map((s) => s.start + s.durationMin)) : 9 * 60;
-  const [title, setTitle] = useState(existing?.title ?? place?.name ?? '');
-  const [start, setStart] = useState(existing?.start ?? Math.min(lastEnd, 22 * 60));
-  const [dur, setDur] = useState(existing?.durationMin ?? place?.typicalMinutes ?? 60);
-  const [cost, setCost] = useState(existing ? String(existing.cost || '') : '');
-  const [cat, setCat] = useState<StopCategory>(existing?.category ?? (place?.category === 'food' ? 'food' : place?.category === 'stay' ? 'stay' : 'sight'));
-  const [notes, setNotes] = useState(existing?.notes ?? '');
+  const lastEnd = day?.stops.filter((s) => s.start !== undefined).length ? Math.max(...day!.stops.filter((s) => s.start !== undefined).map((s) => s.start! + s.durationMin)) : 9 * 60;
+  const lastFlight = (() => {
+    let f: Stop | undefined;
+    trip?.days.forEach((d) => d.stops.forEach((s) => { if (s.kind === 'flight' && s.id !== existing?.id) f = s; }));
+    return f;
+  })();
+  const mine = seed ? myReview(seed.id, posts) : undefined;
+  const dayIdx = trip ? trip.days.findIndex((x) => x.id === ed.dayId) : 0;
+  // The way back defaults to the last day, or to a new day when this is already the last one.
+  const defaultReturnDay = trip && dayIdx >= 0 && dayIdx < trip.days.length - 1 ? trip.days[trip.days.length - 1].id : 'new';
+  const ticketLegs = existing?.flight?.ticket && trip ? trip.days.flatMap((x) => x.stops).filter((s) => s.flight?.ticket === existing.flight!.ticket).length : 0;
+  // The way back of a ticket carries no price of its own, unless the outbound leg was removed and the price moved here.
+  const isBack = existing?.flight?.leg === 'back' && !(existing.cost > 0);
+
+  const [d, setD] = useState<Draft>(() => ({
+    title: existing?.title ?? seed?.name ?? '',
+    placeId: existing?.placeId ?? ed.placeId,
+    start: existing ? existing.start : kind === 'place' && !existing ? Math.min(lastEnd, 22 * 60) : undefined,
+    dur: existing?.durationMin ?? (kind === 'move' ? 20 : kind === 'flight' || kind === 'stay' ? 0 : seed?.typicalMinutes ?? 60),
+    amount: existing?.cost ? String(existing.cost) : '',
+    currency: existing?.currency ?? tripCur,
+    cat: existing?.category ?? (seed?.category === 'food' ? 'food' : seed?.category === 'stay' ? 'stay' : 'sight'),
+    notes: existing?.notes ?? '', suggestion: existing?.suggestion ?? '', pin: existing?.pin,
+    fFrom: existing?.flight?.from ?? lastFlight?.flight?.to ?? '', fTo: existing?.flight?.to ?? '',
+    airline: existing?.flight?.airline ?? '', number: existing?.flight?.number ?? '',
+    departs: existing?.flight?.departs, arrives: existing?.flight?.arrives,
+    nextDay: existing?.flight?.nextDay ?? false, connection: existing?.flight?.connection ?? false, ref: existing?.flight?.ref ?? existing?.stay?.ref ?? '',
+    checkIn: existing?.stay?.checkIn ?? (kind === 'stay' ? day?.date : undefined), checkOut: existing?.stay?.checkOut,
+    mode: existing?.move?.mode ?? 'cab', mFrom: existing?.move?.from ?? ed.from ?? '', mTo: existing?.move?.to ?? ed.to ?? '',
+    visited: existing?.visited ?? false, actualStart: existing?.actualStart,
+    actualMin: existing?.actualMin ?? existing?.durationMin ?? seed?.typicalMinutes ?? 60,
+    rating: mine?.rating ?? existing?.rating ?? 0, review: mine?.body ?? existing?.review ?? '',
+    photos: existing?.photos ?? [],
+    round: false, rDay: defaultReturnDay, rNumber: '', rNext: false,
+  }));
+  const up = (patch: Partial<Draft>) => setD((x) => ({ ...x, ...patch }));
   const { tick, fire } = usePulse();
 
+  const linked = d.placeId ? places[d.placeId] : undefined;
+  const matches = useMemo(() => {
+    const q = norm(d.title);
+    if (d.placeId || q.length < 3 || (kind !== 'place' && kind !== 'stay')) return [];
+    return Object.values(places).filter((p) => norm(p.name).includes(q)).slice(0, 4);
+  }, [d.title, d.placeId, kind, places]);
+
+  const link = (p: Place) => up({ placeId: p.id, title: p.name, dur: kind === 'place' ? p.typicalMinutes : d.dur, cat: kind === 'stay' ? 'stay' : p.category === 'food' ? 'food' : p.category === 'stay' ? 'stay' : 'sight', pin: undefined });
+
+  const nights = d.checkIn && d.checkOut ? nightsBetween(d.checkIn, d.checkOut) : undefined;
+  const flightDur = d.departs !== undefined && d.arrives !== undefined ? (() => { const x = d.arrives + (d.nextDay ? 1440 : 0) - d.departs; return x >= 0 ? x : x + 1440; })() : 0;
+  const blocked = (kind === 'flight' && !d.fFrom.trim() && !d.fTo.trim());
+
   const save = () => {
-    const stop: Stop = {
-      id: existing?.id ?? uid(), placeId: existing?.placeId ?? ed.placeId, title: title.trim() || 'Untitled stop',
-      start, durationMin: dur, cost: Number(cost.replace(/[^0-9.]/g, '')) || 0, category: cat, notes: notes.trim() || undefined,
+    const cost = parseAmount(d.amount);
+    const base: Stop = {
+      id: existing?.id ?? uid(), kind, placeId: d.placeId, title: '', start: undefined, durationMin: d.dur, cost,
+      currency: d.currency !== tripCur ? d.currency : undefined, category: 'other',
+      notes: d.notes.trim() || undefined, suggestion: d.suggestion.trim() || undefined,
     };
-    saveStop(ed.tripId, ed.dayId, stop);
-    fire(); success(); toast(existing ? 'Stop updated' : 'Stop added');
+    let stop: Stop;
+    if (kind === 'flight') {
+      stop = {
+        ...base, title: flightTitle(d.fFrom, d.fTo), category: 'transport', start: d.departs, durationMin: flightDur, placeId: undefined,
+        flight: {
+          from: airport(d.fFrom), to: airport(d.fTo), airline: d.airline.trim() || undefined, number: d.number.trim().toUpperCase() || undefined,
+          departs: d.departs, arrives: d.arrives, nextDay: d.arrives !== undefined && d.nextDay ? true : undefined,
+          connection: isBack ? undefined : d.connection || undefined, ref: d.ref.trim() || undefined,
+          ticket: existing?.flight?.ticket, leg: existing?.flight?.leg,
+        },
+      };
+      if (isBack) { stop.cost = 0; stop.currency = existing?.currency; }
+    } else if (kind === 'stay') {
+      stop = {
+        ...base, title: d.title.trim() || 'Hotel', category: 'stay', start: d.start, durationMin: 0, pin: d.placeId ? undefined : d.pin,
+        stay: { checkIn: d.checkIn, checkOut: d.checkOut, ref: d.ref.trim() || undefined },
+      };
+    } else if (kind === 'move') {
+      stop = {
+        ...base, title: moveTitle(d.mode, d.mFrom, d.mTo), category: 'transport', start: d.start, placeId: undefined,
+        move: { mode: d.mode, from: d.mFrom.trim() || undefined, to: d.mTo.trim() || undefined },
+      };
+    } else {
+      stop = { ...base, title: d.title.trim() || 'Untitled stop', category: d.cat, start: d.start, pin: d.placeId ? undefined : d.pin };
+    }
+    if (kind === 'place' || kind === 'stay') {
+      stop.visited = d.visited || undefined;
+      stop.visitedAt = d.visited ? existing?.visitedAt ?? Date.now() : undefined;
+      stop.actualStart = d.visited ? d.actualStart : undefined;
+      stop.actualMin = d.visited ? d.actualMin : undefined;
+      if (!d.placeId) { stop.rating = d.rating || undefined; stop.review = d.review.trim() || undefined; }
+    }
+    stop.photos = d.photos.length ? d.photos : undefined;
+    const gone = (existing?.photos ?? []).filter((u) => !d.photos.includes(u));
+    if (gone.length) forgetPhotos(gone);
+    if (kind === 'flight' && d.round && !existing?.flight?.ticket && stop.flight) {
+      // One ticket for both ways: the price stays on this leg and counts once; the way back is its own leg.
+      const ticket = uid();
+      stop.flight = { ...stop.flight, ticket, leg: 'out' };
+      const rf = (d.rFrom ?? d.fTo).trim() || d.fTo;
+      const rt = (d.rTo ?? d.fFrom).trim() || d.fFrom;
+      const rDur = d.rDeparts !== undefined && d.rArrives !== undefined ? (() => { const x = d.rArrives + (d.rNext ? 1440 : 0) - d.rDeparts; return x >= 0 ? x : x + 1440; })() : 0;
+      const back: Stop = {
+        id: uid(), kind: 'flight', title: flightTitle(rf, rt), start: d.rDeparts, durationMin: rDur, cost: 0, currency: stop.currency, category: 'transport',
+        flight: {
+          from: airport(rf), to: airport(rt), airline: d.airline.trim() || undefined, number: d.rNumber.trim().toUpperCase() || undefined,
+          departs: d.rDeparts, arrives: d.rArrives, nextDay: d.rArrives !== undefined && d.rNext ? true : undefined,
+          ref: d.ref.trim() || undefined, ticket, leg: 'back',
+        },
+      };
+      saveTicket(ed.tripId, ed.dayId, stop, back, d.rDay, existing ? undefined : ed.afterId);
+    } else {
+      saveStop(ed.tripId, ed.dayId, stop, existing ? undefined : ed.afterId);
+    }
+    // What happened on the trip also counts in the passport and as a review of the place.
+    if (d.placeId && d.visited && !marks[d.placeId]?.visited) toggleVisited(d.placeId);
+    if (d.placeId && d.rating > 0) ratePlace(d.placeId, d.rating, d.review);
+    fire(); success(); toast(existing ? 'Updated' : 'Added to your trip');
     setTimeout(close, 220);
   };
 
+  const showVisit = kind === 'place' || kind === 'stay';
+
   return (
     <>
-      <Field label="What">
-        <Input value={title} onChangeText={setTitle} placeholder="Place or activity" />
+      {kind === 'flight' && (
+        <>
+          <Field label="From">
+            <Input value={d.fFrom} onChangeText={(v) => up({ fFrom: v })} placeholder="Airport or city, e.g. LHE" autoCapitalize="characters" autoCorrect={false} />
+          </Field>
+          <Field label="To">
+            <Input value={d.fTo} onChangeText={(v) => up({ fTo: v })} placeholder="e.g. DXB" autoCapitalize="characters" autoCorrect={false} />
+          </Field>
+          {!isBack && (
+            <Field label="Connection">
+              <Chip label="Continues the flight before it" icon="git-merge-outline" active={d.connection} onPress={() => up({ connection: !d.connection })} />
+            </Field>
+          )}
+          {existing?.flight?.ticket && (isBack || ticketLegs > 1) && (
+            <Text variant="small" muted>
+              {isBack ? 'The way back of a return ticket. Its price is counted once, on the way out.' : `Part of a ticket with ${ticketLegs} flights. One price covers them all.`}
+            </Text>
+          )}
+          <Field label="Airline and flight number · optional">
+            <Input value={d.airline} onChangeText={(v) => up({ airline: v })} placeholder="Airline (optional)" />
+            <Input value={d.number} onChangeText={(v) => up({ number: v })} placeholder="Flight number (optional), e.g. EK623" autoCapitalize="characters" autoCorrect={false} />
+          </Field>
+          <OptionalTime label="Departs" value={d.departs} onChange={(v) => up({ departs: v })} fallback={8 * 60} />
+          <OptionalTime label="Lands" value={d.arrives} onChange={(v) => up({ arrives: v })} fallback={12 * 60} />
+          {d.arrives !== undefined && (
+            <Field label="Lands the next day?">
+              <Chip label="Next day (+1)" icon="moon-outline" active={d.nextDay} onPress={() => up({ nextDay: !d.nextDay })} />
+            </Field>
+          )}
+          <Field label="Booking reference">
+            <Input value={d.ref} onChangeText={(v) => up({ ref: v })} placeholder="Optional" autoCapitalize="characters" autoCorrect={false} />
+          </Field>
+          {!existing?.flight?.ticket && trip && (
+            <>
+              <Field label="Return ticket">
+                <Chip label={d.round ? 'Return flight included' : 'Add the return flight'} icon="swap-horizontal" active={d.round} onPress={() => up({ round: !d.round })} />
+              </Field>
+              {d.round && (
+                <>
+                  <Text variant="small" muted>One ticket price covers both ways. It is counted once in your budget.</Text>
+                  <Field label="Coming back from">
+                    <Input value={d.rFrom ?? d.fTo} onChangeText={(v) => up({ rFrom: v })} placeholder="Airport or city" autoCapitalize="characters" autoCorrect={false} />
+                  </Field>
+                  <Field label="Landing at">
+                    <Input value={d.rTo ?? d.fFrom} onChangeText={(v) => up({ rTo: v })} placeholder="Airport or city" autoCapitalize="characters" autoCorrect={false} />
+                  </Field>
+                  <Field label="Return day">
+                    <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+                      {trip.days.map((x, i) => (i < dayIdx ? null : <Chip key={x.id} label={`Day ${i + 1}`} active={d.rDay === x.id} onPress={() => up({ rDay: x.id })} />))}
+                      <Chip label="New day" icon="add" active={d.rDay === 'new'} onPress={() => up({ rDay: 'new' })} />
+                    </View>
+                  </Field>
+                  <Field label="Return flight number · optional">
+                    <Input value={d.rNumber} onChangeText={(v) => up({ rNumber: v })} placeholder="Optional, e.g. EK624" autoCapitalize="characters" autoCorrect={false} />
+                  </Field>
+                  <OptionalTime label="Return departs" value={d.rDeparts} onChange={(v) => up({ rDeparts: v })} fallback={20 * 60} />
+                  <OptionalTime label="Return lands" value={d.rArrives} onChange={(v) => up({ rArrives: v })} fallback={23 * 60} />
+                  {d.rArrives !== undefined && (
+                    <Field label="Lands the next day?">
+                      <Chip label="Next day (+1)" icon="moon-outline" active={d.rNext} onPress={() => up({ rNext: !d.rNext })} />
+                    </Field>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </>
+      )}
+
+      {kind === 'move' && (
+        <>
+          <Field label="How you travelled">
+            <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+              {MODES.map((m) => <Chip key={m.value} label={m.label} icon={m.icon} active={d.mode === m.value} onPress={() => up({ mode: m.value })} />)}
+            </View>
+          </Field>
+          <Field label="From">
+            <Input value={d.mFrom} onChangeText={(v) => up({ mFrom: v })} placeholder="Where you set off" />
+          </Field>
+          <Field label="To">
+            <Input value={d.mTo} onChangeText={(v) => up({ mTo: v })} placeholder="Where you were going" />
+          </Field>
+          <Field label="How long">
+            <Stepper value={d.dur} onChange={(v) => up({ dur: v })} step={5} format={fmtDuration} min={5} max={12 * 60} />
+          </Field>
+          <OptionalTime label="Set off at" value={d.start} onChange={(v) => up({ start: v })} />
+        </>
+      )}
+
+      {(kind === 'place' || kind === 'stay') && (
+        <>
+          <Field label={kind === 'stay' ? 'Hotel or stay' : 'What'}>
+            <Input value={d.title} onChangeText={(v) => up({ title: v, placeId: linked && v !== linked.name ? undefined : d.placeId })} placeholder={kind === 'stay' ? 'Hotel, hostel, apartment…' : 'Place or activity'} />
+            {linked ? (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <Chip label={`Offto place · ${linked.name}`} icon="location" active onPress={() => up({ placeId: undefined })} />
+                <Text variant="tiny" faint>TAP TO UNLINK</Text>
+              </View>
+            ) : matches.length > 0 ? (
+              <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+                {matches.map((p) => <Chip key={p.id} label={p.name} icon="location-outline" onPress={() => link(p)} />)}
+              </View>
+            ) : null}
+          </Field>
+          {!linked && <PinField value={d.pin} onChange={(pin) => up({ pin })} query={d.title} />}
+        </>
+      )}
+
+      {kind === 'stay' && (
+        <>
+          <OptionalDate label="Check in" value={d.checkIn} onChange={(v) => up({ checkIn: v })} anchor={day?.date} anchorLabel={day?.date ? 'This day' : 'Today'} />
+          <OptionalDate label="Check out" value={d.checkOut} onChange={(v) => up({ checkOut: v })} anchor={d.checkIn ?? day?.date} anchorLabel="Next day" chipOffset={1} />
+          {nights !== undefined && <Text variant="small" muted>{nights} {nights === 1 ? 'night' : 'nights'}</Text>}
+          <OptionalTime label="Check-in time" value={d.start} onChange={(v) => up({ start: v })} fallback={14 * 60} />
+          <Field label="Booking reference">
+            <Input value={d.ref} onChangeText={(v) => up({ ref: v })} placeholder="Optional" autoCapitalize="characters" autoCorrect={false} />
+          </Field>
+        </>
+      )}
+
+      {kind === 'place' && (
+        <>
+          <OptionalTime label="Starts at" value={d.start} onChange={(v) => up({ start: v })} />
+          <Field label="How long">
+            <Stepper value={d.dur} onChange={(v) => up({ dur: v })} step={15} format={fmtDuration} min={15} max={12 * 60} />
+          </Field>
+          <Field label="Type">
+            <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+              {STOP_CATS.map((k) => <Chip key={k.value} label={k.label} icon={k.icon} active={d.cat === k.value} onPress={() => up({ cat: k.value })} />)}
+            </View>
+          </Field>
+        </>
+      )}
+
+      {!isBack && (
+        <PriceField
+          label={kind === 'move' ? 'Fare' : kind === 'stay' ? 'Total price' : kind === 'flight' && (d.round || existing?.flight?.ticket) ? 'Ticket price, all flights on it' : 'Price'}
+          amount={d.amount} onAmount={(v) => up({ amount: v })} currency={d.currency} onCurrency={(v) => up({ currency: v })}
+          tripCurrency={tripCur} also={Object.keys(trip?.rates ?? {})}
+        />
+      )}
+
+      <Field label="Photos from here">
+        <PhotoStrip
+          photos={d.photos}
+          onAdd={async () => { const got = await pickPhotos(12 - d.photos.length); if (got.length) up({ photos: [...d.photos, ...got] }); }}
+          onRemove={(u) => up({ photos: d.photos.filter((x) => x !== u) })}
+          onOpen={(i) => useUI.getState().openViewer(d.photos, i)}
+        />
       </Field>
-      <Field label={`Starts at ${fmtTime(start)}`}>
-        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          {QUICK_TIMES.map((q) => <Chip key={q.l} label={q.l} active={start === q.m} onPress={() => setStart(q.m)} />)}
-        </View>
-        <Stepper value={start} onChange={setStart} step={15} format={fmtTime} min={0} max={23 * 60 + 45} />
-      </Field>
-      <Field label="How long">
-        <Stepper value={dur} onChange={setDur} step={15} format={fmtDuration} min={15} max={12 * 60} />
-      </Field>
-      <Field label={`Cost (${trip?.currency ?? ''})`}>
-        <Input value={cost} onChangeText={setCost} placeholder="0" keyboardType="numeric" />
-      </Field>
-      <Field label="Type">
-        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          {STOP_CATS.map((k) => <Chip key={k.value} label={k.label} icon={k.icon} active={cat === k.value} onPress={() => setCat(k.value)} />)}
-        </View>
-      </Field>
+
       <Field label="Notes">
-        <Input value={notes} onChangeText={setNotes} placeholder="Tickets, meeting point, reminders…" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
+        <Input value={d.notes} onChangeText={(v) => up({ notes: v })} placeholder="Tickets, meeting point, reminders…" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
       </Field>
+
+      {showVisit && (
+        <>
+          <Field label="After you went">
+            <Chip label={d.visited ? 'Visited' : 'Mark as visited'} icon={d.visited ? 'checkmark-circle' : 'eye-outline'} active={d.visited} onPress={() => up({ visited: !d.visited })} />
+          </Field>
+          {d.visited && (
+            <>
+              {kind === 'place' && (
+                <>
+                  <OptionalTime label="You got there at" value={d.actualStart} onChange={(v) => up({ actualStart: v })} fallback={d.start ?? 9 * 60} />
+                  <Field label="Time you spent">
+                    <Stepper value={d.actualMin} onChange={(v) => up({ actualMin: v })} step={15} format={fmtDuration} min={15} max={24 * 60} />
+                  </Field>
+                </>
+              )}
+              <Field label="Your rating">
+                <Stars value={d.rating} onChange={(v) => up({ rating: v })} />
+                <Input value={d.review} onChangeText={(v) => up({ review: v })} placeholder="How was it?" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
+              </Field>
+            </>
+          )}
+        </>
+      )}
+
+      <Field label="What I'd change next time">
+        <Input value={d.suggestion} onChangeText={(v) => up({ suggestion: v })} placeholder="Go earlier, skip it, book ahead…" multiline style={{ minHeight: 60, paddingTop: 12, textAlignVertical: 'top' }} />
+      </Field>
+
       <SheetFooter>
         <View>
-          <Button label={existing ? 'Save changes' : 'Add to day'} onPress={save} full />
+          <Button label={existing ? 'Save changes' : 'Add to day'} onPress={save} disabled={blocked} full />
           <PulseRing trigger={tick} color={c.accent} radius={radius.pill} />
         </View>
         {existing && (
-          <Button label="Remove stop" kind="danger" size="md" onPress={() => { removeStop(ed.tripId, ed.dayId, existing.id); toast('Stop removed'); close(); }} full />
+          <Button label="Remove" kind="danger" size="md" onPress={() => { removeStop(ed.tripId, ed.dayId, existing.id); toast('Removed'); close(); }} full />
         )}
       </SheetFooter>
     </>
@@ -254,6 +569,7 @@ function NewTripForm() {
   const [destination, setDestination] = useState('');
   const [title, setTitle] = useState('');
   const [offset, setOffset] = useState(0);
+  const [dated, setDated] = useState(true);
   const [days, setDays] = useState(3);
   const [budget, setBudget] = useState('');
   const [currency, setCurrency] = useState(defCurrency);
@@ -261,7 +577,7 @@ function NewTripForm() {
   const startDate = addDaysISO(todayISO(), offset);
 
   const create = () => {
-    const id = createTrip({ title, destination, startDate, dayCount: days, currency, budget: Number(budget.replace(/[^0-9.]/g, '')) || 0 });
+    const id = createTrip({ title, destination, startDate: dated ? startDate : undefined, dayCount: days, currency, budget: parseAmount(budget) });
     fire(); success(); toast('Trip created');
     setTimeout(() => { setOpen(false); router.push({ pathname: '/trip/[id]', params: { id } }); }, 220);
   };
@@ -274,22 +590,21 @@ function NewTripForm() {
       <Field label="Trip name (optional)">
         <Input value={title} onChangeText={setTitle} placeholder={destination ? `Trip to ${destination}` : 'Trip name'} />
       </Field>
-      <Field label={`Starts ${fmtDay(startDate)}`}>
+      <Field label={dated ? `Starts ${fmtDay(startDate)}` : 'Dates · not set yet'}>
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+          <Chip label="Dates later" icon="calendar-clear-outline" active={!dated} onPress={() => setDated(false)} />
           {[{ l: 'Today', o: 0 }, { l: 'Next week', o: 7 }, { l: 'In a month', o: 30 }].map((o) => (
-            <Chip key={o.l} label={o.l} active={offset === o.o} onPress={() => setOffset(o.o)} />
+            <Chip key={o.l} label={o.l} active={dated && offset === o.o} onPress={() => { setDated(true); setOffset(o.o); }} />
           ))}
         </View>
-        <Stepper value={offset} onChange={setOffset} step={1} format={() => fmtDay(startDate)} min={0} />
+        {dated && <Stepper value={offset} onChange={setOffset} step={1} format={() => fmtDay(startDate)} min={0} />}
       </Field>
       <Field label="How many days">
         <Stepper value={days} onChange={setDays} step={1} format={(v) => `${v} ${v === 1 ? 'day' : 'days'}`} min={1} max={30} />
       </Field>
       <Field label="Budget (optional)">
-        <Input value={budget} onChangeText={setBudget} placeholder="0" keyboardType="numeric" />
-        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          {CURRENCIES.map((cur) => <Chip key={cur.code} label={cur.code} active={currency === cur.code} onPress={() => setCurrency(cur.code)} />)}
-        </View>
+        <Input value={budget} onChangeText={setBudget} placeholder="0" keyboardType="decimal-pad" />
+        <CurrencyField value={currency} onChange={setCurrency} />
       </Field>
       <SheetFooter>
         <View>
@@ -328,7 +643,8 @@ function AddToTripForm({ placeId }: { placeId: string }) {
 
   const add = (dayId: string) => {
     const day = trip!.days.find((d) => d.id === dayId)!;
-    const start = day.stops.length ? Math.min(Math.max(...day.stops.map((s) => s.start + s.durationMin)), 22 * 60) : 9 * 60;
+    const timed = day.stops.filter((s) => s.start !== undefined);
+    const start = timed.length ? Math.min(Math.max(...timed.map((s) => s.start! + s.durationMin)), 22 * 60) : 9 * 60;
     saveStop(trip!.id, dayId, {
       id: uid(), placeId, title: place.name, start, durationMin: place.typicalMinutes, cost: 0,
       category: place.category === 'food' ? 'food' : place.category === 'stay' ? 'stay' : 'sight',
@@ -355,14 +671,14 @@ function AddToTripForm({ placeId }: { placeId: string }) {
             style={{ padding: space.lg, borderRadius: radius.md, backgroundColor: t.id === tripId ? c.accentSoft : c.surfaceAlt, borderWidth: t.id === tripId ? 1.5 : 0, borderColor: c.accent }}
           >
             <Text variant="bodyStrong">{t.title}</Text>
-            <Text variant="small" muted>{t.days.length} days · from {fmtDay(t.days[0].date)}</Text>
+            <Text variant="small" muted>{tripRange(t.days)}</Text>
           </Tap>
         ))}
       </View>
       {trip && (
         <Field label="Which day?">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {trip.days.map((d, i) => <Chip key={d.id} label={`Day ${i + 1} · ${fmtDay(d.date)}`} onPress={() => add(d.id)} />)}
+            {trip.days.map((d, i) => <Chip key={d.id} label={d.date ? `Day ${i + 1} · ${fmtDay(d.date)}` : `Day ${i + 1}`} onPress={() => add(d.id)} />)}
           </View>
         </Field>
       )}

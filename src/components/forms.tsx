@@ -1,9 +1,11 @@
-import React from 'react';
-import { View } from 'react-native';
+import React, { useState } from 'react';
+import { Linking, View } from 'react-native';
 import { hit, radius, space, useTheme } from '@/theme';
-import { MONTHS } from '@/lib/format';
+import { COMMON_CURRENCIES, MONTHS, addDaysISO, fmtDay, fmtTime, mapsPinUrl, normCurrency, parseLatLng, todayISO } from '@/lib/format';
+import type { Pin } from '@/data/types';
+import { useGeo } from '@/hooks/useGeo';
 import { CrossfadeIcon } from './motion';
-import { IconButton, Tap, Text } from './ui';
+import { Button, Chip, IconButton, Input, Tap, Text } from './ui';
 
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
@@ -60,5 +62,114 @@ export function Stars({ value, onChange, size = 30 }: { value: number; onChange?
         </Tap>
       ))}
     </View>
+  );
+}
+
+/* ----------------------------- Currency and price ---------------------------- */
+
+/** A few common currencies, the one in use, and "Other" for any 3-letter code. */
+export function CurrencyField({ value, onChange, also = [] }: { value: string; onChange: (c: string) => void; also?: string[] }) {
+  const common = COMMON_CURRENCIES.map((c) => c.code);
+  const shown = [...new Set([...common, ...also, value])].filter(Boolean);
+  const [other, setOther] = useState(false);
+  const [text, setText] = useState('');
+  return (
+    <View style={{ gap: space.sm }}>
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+        {shown.map((code) => <Chip key={code} label={code} active={value === code} onPress={() => { setOther(false); onChange(code); }} />)}
+        <Chip label="Other" icon="add" active={other} onPress={() => setOther((v) => !v)} />
+      </View>
+      {other && (
+        <Input
+          value={text} onChangeText={(s) => { const n = normCurrency(s); setText(n); if (n.length === 3) onChange(n); }}
+          placeholder="Any 3-letter code, e.g. JPY, THB, TRY" autoCapitalize="characters" autoCorrect={false} maxLength={3} autoFocus
+        />
+      )}
+    </View>
+  );
+}
+
+/** A price and the currency it is in. The currency does not have to be the trip's. */
+export function PriceField({
+  label = 'Price', amount, onAmount, currency, onCurrency, tripCurrency, also,
+}: { label?: string; amount: string; onAmount: (v: string) => void; currency: string; onCurrency: (c: string) => void; tripCurrency: string; also?: string[] }) {
+  return (
+    <Field label={label}>
+      <Input value={amount} onChangeText={onAmount} placeholder="0" keyboardType="decimal-pad" />
+      <CurrencyField value={currency} onChange={onCurrency} also={also} />
+      {currency !== tripCurrency && (
+        <Text variant="tiny" faint>IN {currency}. SET THE RATE TO {tripCurrency} ON THE TRIP PAGE TO COUNT IT IN THE TOTAL.</Text>
+      )}
+    </Field>
+  );
+}
+
+/* ----------------------------- Optional time and date ---------------------------- */
+
+const QUICK_TIMES = [{ l: 'Morning', m: 9 * 60 }, { l: 'Noon', m: 12 * 60 }, { l: 'Afternoon', m: 15 * 60 }, { l: 'Evening', m: 19 * 60 }];
+
+/** A time of day that can be left out. */
+export function OptionalTime({ label, value, onChange, fallback = 9 * 60 }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; fallback?: number }) {
+  return (
+    <Field label={`${label} ${value === undefined ? '· not set' : fmtTime(value)}`}>
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        <Chip label="No time" active={value === undefined} onPress={() => onChange(undefined)} />
+        {QUICK_TIMES.map((q) => <Chip key={q.l} label={q.l} active={value === q.m} onPress={() => onChange(q.m)} />)}
+      </View>
+      {value !== undefined && <Stepper value={value} onChange={onChange} step={15} format={fmtTime} min={0} max={23 * 60 + 45} />}
+      {value === undefined && <Tap onPress={() => onChange(fallback)} style={{ minHeight: 44, justifyContent: 'center' }}><Text variant="small" faint>Or set an exact time</Text></Tap>}
+    </Field>
+  );
+}
+
+/** A date that can be left out, moved a day at a time. The quick chip jumps to `anchor` plus `chipOffset` days. */
+export function OptionalDate({
+  label, value, onChange, anchor, anchorLabel = 'Today', chipOffset = 0,
+}: { label: string; value: string | undefined; onChange: (v: string | undefined) => void; anchor?: string; anchorLabel?: string; chipOffset?: number }) {
+  const base = anchor ?? todayISO();
+  const quick = addDaysISO(base, chipOffset);
+  const offset = value ? Math.round((new Date(value + 'T00:00:00').getTime() - new Date(quick + 'T00:00:00').getTime()) / 86400000) : 0;
+  return (
+    <Field label={`${label} ${value ? fmtDay(value) : '· not set'}`}>
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        <Chip label="Not set" active={!value} onPress={() => onChange(undefined)} />
+        <Chip label={anchorLabel} active={value === quick} onPress={() => onChange(quick)} />
+      </View>
+      {value && <Stepper value={offset} onChange={(n) => onChange(addDaysISO(quick, n))} step={1} format={() => fmtDay(value)} min={-3650} max={3650} />}
+    </Field>
+  );
+}
+
+/** A pin for a place that is not in the catalog: paste coordinates from any map, or use where you are now. */
+export function PinField({ value, onChange, query }: { value: Pin | undefined; onChange: (p: Pin | undefined) => void; query?: string }) {
+  const { c } = useTheme();
+  const [text, setText] = useState(value ? `${value.lat.toFixed(5)}, ${value.lng.toFixed(5)}` : '');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const set = (s: string) => {
+    setText(s); setMsg('');
+    const p = parseLatLng(s);
+    onChange(p ? { ...p, label: value?.label } : s.trim() ? value : undefined);
+  };
+  const here = async () => {
+    setBusy(true); setMsg('');
+    await useGeo.getState().request();
+    const pos = useGeo.getState().pos;
+    setBusy(false);
+    if (!pos) { setMsg('Location is off. Paste coordinates instead.'); return; }
+    setText(`${pos.lat.toFixed(5)}, ${pos.lng.toFixed(5)}`);
+    onChange({ lat: pos.lat, lng: pos.lng, label: value?.label });
+  };
+  const ok = !!parseLatLng(text);
+  return (
+    <Field label="Pin">
+      <Input value={text} onChangeText={set} placeholder="Paste coordinates, e.g. 31.5204, 74.3587" autoCapitalize="none" autoCorrect={false} />
+      <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        <Button label={busy ? 'Finding you…' : 'Use my location'} icon="locate" kind="soft" size="md" onPress={here} disabled={busy} />
+        {query ? <Button label="Find on a map" icon="map-outline" kind="ghost" size="md" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`)} /> : null}
+        {ok && <Button label="Check pin" icon="open-outline" kind="ghost" size="md" onPress={() => Linking.openURL(mapsPinUrl(parseLatLng(text)!))} />}
+      </View>
+      {msg ? <Text variant="tiny" color={c.warning}>{msg.toUpperCase()}</Text> : null}
+    </Field>
   );
 }

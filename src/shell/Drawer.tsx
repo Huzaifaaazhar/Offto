@@ -7,10 +7,10 @@ import { ThemeOverride, dark, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
-import { CURRENCIES } from '@/lib/format';
+import { CurrencyField } from '@/components/forms';
 import { hasGoogle } from '@/lib/places';
 import { drawerP, setDrawer } from '@/lib/chrome';
-import { Button, Chip, Input, Segmented, Text } from '@/components/ui';
+import { Button, Input, Segmented, Text } from '@/components/ui';
 import { DRAWER_FRACTION } from './Pager';
 
 /**
@@ -94,9 +94,7 @@ function Inner() {
 
       <View style={{ gap: space.sm }}>
         <Text variant="tiny" faint>CURRENCY FOR NEW TRIPS</Text>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-          {CURRENCIES.map((cur) => <Chip key={cur.code} label={cur.code} active={currency === cur.code} onPress={() => setCurrency(cur.code)} />)}
-        </View>
+        <CurrencyField value={currency} onChange={setCurrency} />
       </View>
 
       <View style={{ gap: space.sm }}>

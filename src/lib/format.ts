@@ -5,15 +5,63 @@ export const CURRENCIES = [
   { code: 'EUR', sym: '€' },
   { code: 'GBP', sym: '£' },
   { code: 'INR', sym: '₹' },
-  { code: 'PKR', sym: 'Rs' },
+  { code: 'PKR', sym: 'Rs ' },
   { code: 'AED', sym: 'AED ' },
+  { code: 'JPY', sym: '¥' },
+  { code: 'CNY', sym: 'CN¥' },
+  { code: 'THB', sym: '฿' },
+  { code: 'TRY', sym: '₺' },
+  { code: 'AUD', sym: 'A$' },
+  { code: 'CAD', sym: 'C$' },
+  { code: 'CHF', sym: 'CHF ' },
+  { code: 'SGD', sym: 'S$' },
+  { code: 'MYR', sym: 'RM ' },
+  { code: 'KRW', sym: '₩' },
+  { code: 'IDR', sym: 'Rp ' },
+  { code: 'SAR', sym: 'SAR ' },
+  { code: 'EGP', sym: 'E£' },
+  { code: 'ZAR', sym: 'R ' },
 ];
+
+/** The few shown first in every currency picker. Any other 3-letter code can be typed in. */
+export const COMMON_CURRENCIES = CURRENCIES.slice(0, 6);
 
 export const symbolFor = (code: string) => CURRENCIES.find((c) => c.code === code)?.sym ?? code + ' ';
 
+/** Whole amounts stay whole; fares like 2.5 keep their decimals. */
 export const money = (amount: number, currency: string) => {
-  const n = Math.round(amount);
-  return `${symbolFor(currency)}${n.toLocaleString('en-US')}`;
+  const n = Math.round(amount * 100) / 100;
+  const s = Number.isInteger(n)
+    ? n.toLocaleString('en-US')
+    : n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return `${symbolFor(currency)}${s}`;
+};
+
+/** "1,250.50" or "Rs 1250" → 1250.5 / 1250. Anything that is not a number → 0. */
+export const parseAmount = (s: string) => {
+  const n = Number(s.replace(/,/g, '').replace(/[^0-9.]/g, ''));
+  return Number.isFinite(n) ? n : 0;
+};
+
+/** Keep only a 3-letter upper-case code while typing. */
+export const normCurrency = (s: string) => s.replace(/[^a-zA-Z]/g, '').toUpperCase().slice(0, 3);
+
+/** "31.5204, 74.3587" (as copied from a map) → a pin, or null. */
+export const parseLatLng = (s: string): { lat: number; lng: number } | null => {
+  const m = s.match(/(-?\d+(?:\.\d+)?)\s*[,; ]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  if (!(lat >= -90 && lat <= 90 && lng >= -180 && lng <= 180)) return null;
+  return { lat, lng };
+};
+
+/** A Google Maps link for a pin, or for a directions route through several pins. */
+export const mapsPinUrl = (p: { lat: number; lng: number }) => `https://www.google.com/maps/search/?api=1&query=${p.lat},${p.lng}`;
+export const mapsRouteUrl = (pts: { lat: number; lng: number }[]) => {
+  const f = (p: { lat: number; lng: number }) => `${p.lat},${p.lng}`;
+  const mid = pts.slice(1, -1).map(f).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${f(pts[0])}&destination=${f(pts[pts.length - 1])}${mid ? `&waypoints=${encodeURIComponent(mid)}` : ''}`;
 };
 
 export const pad = (n: number) => String(n).padStart(2, '0');
@@ -48,6 +96,24 @@ export const fmtDay = (iso: string) => {
   const [y, m, d] = iso.split('-').map(Number);
   const dt = new Date(y, m - 1, d);
   return dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+};
+
+/** "Mon, 3 Mar", or "Day 2" when the trip has no dates yet. */
+export const dayLabel = (day: { date?: string }, index: number) => (day.date ? fmtDay(day.date) : `Day ${index + 1}`);
+
+/** "Mon, 3 Mar → Fri, 7 Mar · 5 days", or just "5 days" without dates. */
+export const tripRange = (days: { date?: string }[]) => {
+  const first = days[0]?.date;
+  const last = days[days.length - 1]?.date;
+  const n = `${days.length} ${days.length === 1 ? 'day' : 'days'}`;
+  return first && last ? `${fmtDay(first)} → ${fmtDay(last)} · ${n}` : n;
+};
+
+/** Nights between two YYYY-MM-DD dates. */
+export const nightsBetween = (a: string, b: string) => {
+  const [y1, m1, d1] = a.split('-').map(Number);
+  const [y2, m2, d2] = b.split('-').map(Number);
+  return Math.round((new Date(y2, m2 - 1, d2).getTime() - new Date(y1, m1 - 1, d1).getTime()) / 86400000);
 };
 
 export const timeAgo = (ts: number) => {
