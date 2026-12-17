@@ -45,5 +45,5 @@ Verify these in each console against the build you ship.
 - **Location:** used on device only, while the app is open; not collected.
 - **Photos:** only the photos the user picks; kept on the device; not collected.
 - **Third-party services contacted:** Wikimedia (images), OpenStreetMap services (search), and the platform's map (Apple Maps or Google Maps). Check how each store wants a map SDK declared.
-- **Data deletion:** "Reset all my data" in the app, or uninstall. No account to delete.
+- **Data deletion:** "Reset app data" in the app, or uninstall. No account to delete.
 - **Privacy policy URL:** required. Host `privacy-policy.md` (after filling it in) and paste the link.

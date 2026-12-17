@@ -13,9 +13,9 @@ Offto keeps what you create on your own phone. We have no accounts, no servers t
 ## What the app stores, and where
 Your wishlist and visited places, saved reel links and captions, trips (days, flights, hotels, journeys, prices, notes, reviews, shared-cost names, journal entries), the photos you attach to a trip, your own posts and reviews, and exact pins you set. **All of it stays on your device.** Nothing is uploaded to us.
 
-- **Your backup file.** "Back up my data" creates a file that you send wherever you choose (Files, a cloud drive, email). We never receive it. Anyone who has the file can read what is in it, including your trips and photos, so keep it somewhere you trust.
+- **Your backup file.** "Back up to Drive or Files" creates a file that you send wherever you choose (Files, a cloud drive, email). We never receive it. Anyone who has the file can read what is in it, including your trips and photos, so keep it somewhere you trust.
 - **Android backup.** On Android, the operating system may include the app's data in your Google account's device backup if you have that turned on. That is controlled by Google and your phone settings.
-- **Deleting your data.** Use "Reset all my data" in the app's menu, or uninstall the app.
+- **Deleting your data.** Use "Reset app data" in the app's menu, or uninstall the app.
 
 ## Permissions
 - **Location (only while the app is open).** Used on your phone to show saved places near you and, if you tap "Use my location", to set an exact pin. It is not sent to us. A pin you save is stored on your device as coordinates.
