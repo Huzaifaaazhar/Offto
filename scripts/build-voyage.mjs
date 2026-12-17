@@ -56,14 +56,12 @@ const destFile = path.join(CACHE, 'voyage-dest.json');
 async function stageDest() {
   if (fs.existsSync(destFile)) return;
   const q = `SELECT ?item ?itemLabel ?sl ?vtitle ?iso ?countryLabel WHERE {
-    ?item wikibase:sitelinks ?sl. FILTER(?sl >= 30)
+    ?item wdt:P31 wd:Q515; wikibase:sitelinks ?sl. FILTER(?sl >= 40)
     ?v schema:about ?item; schema:isPartOf <https://en.wikivoyage.org/>; schema:name ?vtitle.
-    ?item wdt:P625 ?c.
-    ?item wdt:P31/wdt:P279* wd:Q515.
     OPTIONAL { ?item wdt:P17 ?country. OPTIONAL { ?country wdt:P297 ?iso. } }
     SERVICE wikibase:label { bd:serviceParam wikibase:language "en". }
   } ORDER BY DESC(?sl) LIMIT ${NDEST * 2}`;
-  const j = curl('https://query.wikidata.org/sparql', { query: q, format: 'json' }, { accept: 'application/sparql-results+json' });
+  const j = curl('https://query.wikidata.org/sparql', { query: q, format: 'json' }, { accept: 'application/sparql-results+json', tries: 4 });
   const seen = new Set();
   const rows = (j?.results?.bindings ?? []).map((b) => ({ qid: b.item.value.split('/').pop(), label: b.itemLabel?.value, sl: Number(b.sl.value), title: b.vtitle.value, iso: b.iso?.value, country: b.countryLabel?.value }))
     .filter((r) => r.iso && r.country && !seen.has(r.qid) && seen.add(r.qid)).slice(0, NDEST);

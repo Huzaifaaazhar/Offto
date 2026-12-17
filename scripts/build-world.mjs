@@ -259,7 +259,10 @@ function stageBuild() {
   const mine = JSON.parse(fs.readFileSync(CATALOG, 'utf8'));
   const mineTitles = new Set(mine.map((p) => p.wikiTitle).filter(Boolean).map((t) => t.toLowerCase()));
   const mineNames = mine.map((p) => ({ n: norm(p.name.split(/\s+[—–-]\s+|,|\(/)[0]), lat: p.lat, lng: p.lng }));
-  const stats = { candidates: 0, noArticle: 0, thin: 0, dup: 0, noCountry: 0, kept: 0, withPhoto: 0, photoRejected: 0, capped: 0 };
+  const rescue = readJSON(path.join(CACHE, 'world-rescue.json'), {});
+  const KEEP_NO_PHOTO = !!process.env.KEEP_NO_PHOTO;
+  const dropped = [];
+  const stats = { rescued: 0, noPhotoDropped: 0, candidates: 0, noArticle: 0, thin: 0, dup: 0, noCountry: 0, kept: 0, withPhoto: 0, photoRejected: 0, capped: 0 };
 
   const all = candidates();
   stats.candidates = all.length;
@@ -300,10 +303,15 @@ function stageBuild() {
       row.photoCredit = ['Wikimedia Commons', im.author, im.lic].filter(Boolean).join(' · ');
       stats.withPhoto++;
     } else if (w.thumb) stats.photoRejected++;
+    const rescued = rescue[row.id];
+    if (!row.photoUrl && rescued) { Object.assign(row, rescued); stats.rescued++; stats.withPhoto++; }
+    // Every place must have a photo; those that don't are dropped (and listed in the cache for reference).
+    if (!row.photoUrl && !KEEP_NO_PHOTO) { stats.noPhotoDropped++; dropped.push({ id: row.id, name: row.name, country: row.country, wikiTitle: row.wikiTitle }); continue; }
     out.push(row);
     stats.kept++;
   }
   out.sort((a, b) => a.country.localeCompare(b.country) || b.rank - a.rank);
+  fs.writeFileSync(path.join(CACHE, 'world-dropped.json'), JSON.stringify(dropped));
   fs.writeFileSync(OUT, JSON.stringify(out));
   const kinds = {};
   out.forEach((r) => { kinds[r.kinds[0]] = (kinds[r.kinds[0]] ?? 0) + 1; });
