@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Circle, Path } from 'react-native-svg';
@@ -58,6 +58,40 @@ function contours(id: string) {
   return out;
 }
 
+/** Small list thumbnails ask Wikimedia for a 330 px copy (about 6x smaller than the 960 px hero). */
+const STEP = /\/(960|1280)px-/;
+export function thumbUri(uri: string, width: number | undefined): string {
+  return width !== undefined && width <= 120 && uri.includes('/thumb/') ? uri.replace(STEP, '/330px-') : uri;
+}
+
+const RETRY_MS = [1500, 4000, 9000, 20000];
+
+/**
+ * Photo that retries. Wikimedia sometimes answers a burst of image requests with "429 too many requests";
+ * without a retry the photo would stay blank until the screen is reopened. Each retry remounts the image
+ * after a growing delay, and a place whose photo never loads keeps its contour art.
+ */
+function Photo({ uri }: { uri: string }) {
+  const [attempt, setAttempt] = useState(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+  useEffect(() => { setAttempt(0); }, [uri]);
+  return (
+    <Image
+      key={attempt}
+      source={photoSource(uri)}
+      style={StyleSheet.absoluteFill}
+      contentFit="cover"
+      transition={220}
+      cachePolicy="memory-disk"
+      onError={() => {
+        if (typeof photoSource(uri) === 'number' || attempt >= RETRY_MS.length) return;
+        timer.current = setTimeout(() => setAttempt((a) => a + 1), RETRY_MS[attempt] + Math.random() * 800);
+      }}
+    />
+  );
+}
+
 /**
  * Visual for a place. A real photo when we have one; otherwise a contour map drawn from the
  * place's id, so every place without a photo still looks like itself instead of a stock icon on a gradient.
@@ -69,6 +103,8 @@ export const PlaceArt = React.memo(function PlaceArt({
   const tone = CATEGORY[place.category].tone;
   const art = useMemo(() => contours(place.id ?? place.category), [place.id, place.category]);
   const dark = mode === 'dark';
+  const w = StyleSheet.flatten(style)?.width;
+  const uri = place.photoUrl ? thumbUri(place.photoUrl, typeof w === 'number' ? w : undefined) : null;
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: dark ? tone.dBg : tone.bg }, style]}>
       <Svg style={StyleSheet.absoluteFill} viewBox="0 0 100 100" preserveAspectRatio="xMidYMid slice">
@@ -77,9 +113,7 @@ export const PlaceArt = React.memo(function PlaceArt({
         ))}
         <Circle cx={art.cx} cy={art.cy} r={0.9} fill={dark ? tone.dLine : tone.line} />
       </Svg>
-      {place.photoUrl ? (
-        <Image source={photoSource(place.photoUrl)} style={StyleSheet.absoluteFill} contentFit="cover" transition={220} />
-      ) : null}
+      {uri ? <Photo uri={uri} /> : null}
       {children}
     </View>
   );
