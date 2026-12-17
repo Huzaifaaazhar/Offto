@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 /**
  * Photos that ship inside the app (assets/places/), for places that have no suitable
  * openly licensed photo online. Keyed by catalog id; the first photo is the hero image.
@@ -350,11 +352,17 @@ export function localPhotos(id: string): string[] | undefined {
 }
 
 /** An expo-image source for a photo reference: a bundled asset for "local:…", otherwise a remote uri. */
-export function photoSource(ref: string): number | { uri: string } {
+/** Wikimedia asks apps that show its photos to send a descriptive User-Agent; anonymous generic ones are throttled first. */
+const WIKIMEDIA = /^https:\/\/(thumb|upload)\.wikimedia\.org\//;
+const APP_UA = 'Offto/1.0 (travel app; shows openly licensed Wikimedia Commons photos with credit)';
+
+export function photoSource(ref: string): number | { uri: string; headers?: Record<string, string> } {
   if (ref.startsWith('local:')) {
     const [, id, i] = ref.split(':');
     const mod = LOCAL[id]?.[Number(i)];
     if (mod !== undefined) return mod;
   }
+  // Browsers do not let a page set User-Agent, so this only applies on iOS and Android.
+  if (Platform.OS !== 'web' && WIKIMEDIA.test(ref)) return { uri: ref, headers: { 'User-Agent': APP_UA } };
   return { uri: ref };
 }
