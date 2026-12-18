@@ -117,6 +117,9 @@ function TripBody() {
   const clash = overlaps(day.stops);
   const dt = dayTotal(day.stops, trip);
   const dp = dayProgress(day);
+  // Times are optional. A day with none gets no time column at all, so the cards use the whole width.
+  const hasTimes = day.stops.some((x) => x.start !== undefined);
+  const indent = hasTimes ? 56 : 0;
   const inTrip = new Set(day.stops.map((s) => s.placeId).filter(Boolean));
   const tix = tickets(trip);
   const hasFlights = tix.length > 0;
@@ -290,7 +293,7 @@ function TripBody() {
           <Chip label="Add day" icon="add" onPress={() => { addDay(trip.id); setDayIdx(trip.days.length); }} />
         </ScrollView>
 
-        <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
+        <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text variant="title">{dayLabel(day, dayIdx)}</Text>
             <Text variant="small" muted>{dp.done + dp.skipped > 0 ? `${dp.done} of ${dp.total} done` : `${day.stops.length} ${day.stops.length === 1 ? 'item' : 'items'}`}{dt.total || dt.pending ? ` · ${money(dt.total, trip.currency)}${dt.pending ? '+' : ''}` : ''}</Text>
@@ -341,7 +344,7 @@ function TripBody() {
                 {askHow && (
                   <Tap
                     onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, kind: 'move', afterId: prev.id, from: hopFrom, to: hopTo })}
-                    style={{ marginLeft: 64, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                    style={{ marginLeft: indent, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
                     accessibilityRole="button" accessibilityLabel={`Add how you got from ${hopFrom} to ${hopTo}`}
                   >
                     <Ionicons name="add-circle-outline" size={16} color={c.accent} />
@@ -349,13 +352,13 @@ function TripBody() {
                   </Tap>
                 )}
                 {!askHow && i > 0 && gap > 0 && layover === undefined && (
-                  <Text variant="tiny" faint style={{ marginLeft: 64 }}>{fmtDuration(gap)} free</Text>
+                  <Text variant="tiny" faint style={{ marginLeft: indent }}>{fmtDuration(gap)} free</Text>
                 )}
                 {layover !== undefined && (
-                  <Text variant="tiny" faint style={{ marginLeft: 64 }}>{fmtDuration(layover)} layover</Text>
+                  <Text variant="tiny" faint style={{ marginLeft: indent }}>{fmtDuration(layover)} layover</Text>
                 )}
-                <View style={{ flexDirection: 'row', gap: space.md }}>
-                  <View style={{ width: 52, alignItems: 'flex-end', paddingTop: 14 }}>
+                <View style={{ flexDirection: 'row', gap: space.sm }}>
+                  {hasTimes && <View style={{ width: 48, alignItems: 'flex-end', paddingTop: 14 }}>
                     {s.start !== undefined ? (
                       <>
                         <Text variant="bodyStrong">{fmtTime(s.start)}</Text>
@@ -366,7 +369,7 @@ function TripBody() {
                     ) : (
                       <Ionicons name="time-outline" size={16} color={c.textFaint} />
                     )}
-                  </View>
+                  </View>}
                   <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, stopId: s.id })} scaleTo={0.985} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Edit ${s.title}`}>
                     <Card style={{ padding: k === 'move' ? space.sm + 2 : space.md, flexDirection: 'row', gap: space.md, alignItems: 'center', borderColor: clash.has(s.id) ? c.warning : c.border, opacity: st === 'skipped' ? 0.55 : 1 }}>
                       {p && k === 'place' ? (
@@ -430,7 +433,7 @@ function TripBody() {
                   </Tap>
                 </View>
                 {k === 'drive' && (
-                  <View style={{ marginLeft: 64, flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+                  <View style={{ marginLeft: indent, flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
                     <Chip label="Route" icon="map-outline" onPress={() => setRoute({ dayId: day.id, stopId: s.id })} />
                     <Chip label="Drop a pin" icon="navigate-outline" onPress={async () => { const n = await dropPin(trip.id, day.id, s); if (n === false) toast('Location is off. Add the pin by hand instead.'); else { success(); toast(`Pin ${n} dropped`); } }} />
                     <Chip label="Fuel stop" icon="color-fill-outline" onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, kind: 'fuel', driveId: s.id, afterId: (stats?.fuelStops.length ? stats.fuelStops[stats.fuelStops.length - 1] : s).id })} />
