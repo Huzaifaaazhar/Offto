@@ -26,6 +26,8 @@ import { Field, OptionalDate, PriceField, SplitField } from '@/components/forms'
 import { MaskReveal, PulseRing, usePulse } from '@/components/motion';
 import { Button, Card, Chip, EmptyState, IconButton, Input, Tap, Text } from '@/components/ui';
 import { PlaceArt } from '@/components/PlaceArt';
+import { TickButton, TripStatusCard } from '@/components/TripProgress';
+import { dayProgress, liveCost, stopState } from '@/lib/tripStatus';
 
 const CAT: Record<StopCategory, { label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }> = {
   sight: { label: 'Sights', icon: 'camera-outline' },
@@ -44,8 +46,9 @@ function dayTotal(stops: Stop[], trip: Trip) {
   let total = 0;
   let pending = false;
   stops.forEach((s) => {
-    if (!s.cost) return;
-    const v = inTripCurrency(s.cost, s.currency, trip);
+    const cost = liveCost(s);
+    if (!cost) return;
+    const v = inTripCurrency(cost, s.currency, trip);
     if (v === null) pending = true; else total += v;
   });
   return { total, pending };
@@ -53,6 +56,13 @@ function dayTotal(stops: Stop[], trip: Trip) {
 
 function priceText(s: Stop, trip: Trip) {
   return s.cost ? money(s.cost, s.currency ?? trip.currency) : '';
+}
+
+/** "Planned £120, really £135", only when the real price is not the plan. */
+function planVsReal(s: Stop, trip: Trip) {
+  if (s.plannedCost === undefined || s.plannedCost === s.cost) return '';
+  const cur = s.currency ?? trip.currency;
+  return `PLANNED ${money(s.plannedCost, cur)} · REAL ${money(s.cost, cur)}`.toUpperCase();
 }
 
 function TripBody() {
@@ -67,6 +77,7 @@ function TripBody() {
   const deleteTrip = useApp((s) => s.deleteTrip);
   const updateTrip = useApp((s) => s.updateTrip);
   const saveStop = useApp((s) => s.saveStop);
+  const setStopState = useApp((s) => s.setStopState);
   const openStopEditor = useUI((s) => s.openStopEditor);
   const toast = useUI((s) => s.showToast);
   const [dayIdx, setDayIdx] = useState(0);
@@ -104,6 +115,7 @@ function TripBody() {
   const spent = tripSpent(trip);
   const clash = overlaps(day.stops);
   const dt = dayTotal(day.stops, trip);
+  const dp = dayProgress(day);
   const inTrip = new Set(day.stops.map((s) => s.placeId).filter(Boolean));
   const tix = tickets(trip);
   const hasFlights = tix.length > 0;
@@ -145,6 +157,10 @@ function TripBody() {
           <Tap onPress={() => setDatesOpen(true)} style={{ minHeight: 44, justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Change trip dates">
             <Text variant="body" muted>{tripRange(trip.days)}{trip.days[0].date ? '' : '  ·  Add dates'}</Text>
           </Tap>
+        </View>
+
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
+          <TripStatusCard trip={trip} />
         </View>
 
         {/* The way there: every flight and train, grouped into journeys, connections included. */}
@@ -281,7 +297,7 @@ function TripBody() {
         <View style={{ paddingHorizontal: space.lg, gap: space.sm }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text variant="title">{dayLabel(day, dayIdx)}</Text>
-            <Text variant="small" muted>{day.stops.length} {day.stops.length === 1 ? 'item' : 'items'}{dt.total || dt.pending ? ` · ${money(dt.total, trip.currency)}${dt.pending ? '+' : ''}` : ''}</Text>
+            <Text variant="small" muted>{dp.done + dp.skipped > 0 ? `${dp.done} of ${dp.total} done` : `${day.stops.length} ${day.stops.length === 1 ? 'item' : 'items'}`}{dt.total || dt.pending ? ` · ${money(dt.total, trip.currency)}${dt.pending ? '+' : ''}` : ''}</Text>
           </View>
 
           <Tap onPress={() => setJournalOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={day.journal ? 'Edit this day\'s journal' : 'Write this day\'s journal'}>
@@ -322,6 +338,8 @@ function TripBody() {
               ? f.departs - rideOf(prev)!.arrives! : undefined;
             const visited = s.visited;
             const ownStars = s.rating;
+            const st = stopState(s);
+            const real = planVsReal(s, trip);
             return (
               <View key={s.id} style={{ gap: space.sm }}>
                 {askHow && (
@@ -354,7 +372,7 @@ function TripBody() {
                     )}
                   </View>
                   <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, stopId: s.id })} scaleTo={0.985} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Edit ${s.title}`}>
-                    <Card style={{ padding: k === 'move' ? space.sm + 2 : space.md, flexDirection: 'row', gap: space.md, alignItems: 'center', borderColor: clash.has(s.id) ? c.warning : c.border }}>
+                    <Card style={{ padding: k === 'move' ? space.sm + 2 : space.md, flexDirection: 'row', gap: space.md, alignItems: 'center', borderColor: clash.has(s.id) ? c.warning : c.border, opacity: st === 'skipped' ? 0.55 : 1 }}>
                       {p && k === 'place' ? (
                         <PlaceArt place={p} style={{ width: 52, height: 52, borderRadius: radius.md }} iconSize={20} />
                       ) : (
@@ -363,7 +381,7 @@ function TripBody() {
                         </View>
                       )}
                       <View style={{ flex: 1, gap: 2 }}>
-                        <Text variant="bodyStrong" numberOfLines={1}>{s.title}</Text>
+                        <Text variant="bodyStrong" numberOfLines={1} style={st === 'skipped' ? { textDecorationLine: 'line-through' } : undefined}>{s.title}</Text>
                         {k === 'stay' && s.stay && (s.stay.checkIn || s.stay.checkOut) ? (
                           <Text variant="small" muted>
                             {s.stay.checkIn ? `In ${dayLabel({ date: s.stay.checkIn }, 0)}` : ''}{s.stay.checkIn && s.stay.checkOut ? ' → ' : ''}{s.stay.checkOut ? `out ${dayLabel({ date: s.stay.checkOut }, 0)}` : ''}
@@ -376,6 +394,9 @@ function TripBody() {
                         {stats && (stats.fuelStops.length > 0 || stats.km) ? (
                           <Text variant="small" muted>{[stats.fuelStops.length ? `${stats.fuelStops.length} fuel ${stats.fuelStops.length === 1 ? 'stop' : 'stops'}${stats.fuelCost ? ` · ${money(stats.fuelCost, trip.currency)}` : ''}` : '', stats.lPer100 ? `${Math.round(stats.lPer100 * 10) / 10} L/100 km` : ''].filter(Boolean).join(' · ')}</Text>
                         ) : null}
+                        {real ? <Text variant="tiny" faint>{real}</Text> : null}
+                        {st === 'skipped' ? <Text variant="tiny" faint>SKIPPED</Text> : null}
+                        {s.addedOnTrip ? <Text variant="tiny" faint>ADDED ON THE TRIP</Text> : null}
                         {s.split ? <Text variant="tiny" faint>{`SPLIT ${s.split.among.length} WAYS · PAID BY ${s.split.paidBy.toUpperCase()}`}</Text> : null}
                         {(visited || ownStars) ? (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -408,6 +429,7 @@ function TripBody() {
                           </View>
                         )}
                       </View>
+                      <TickButton state={st} label={st === 'done' ? `Undo: ${s.title} is done` : `Mark ${s.title} as done`} onPress={() => setStopState(trip.id, day.id, s.id, st === 'done' ? 'todo' : 'done')} />
                     </Card>
                   </Tap>
                 </View>

@@ -6,6 +6,8 @@ import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { tripSpent } from '@/store/selectors';
+import { StatusTag } from '@/components/TripProgress';
+import { tripProgress } from '@/lib/tripStatus';
 import { money, tripRange } from '@/lib/format';
 import { Screen } from '@/components/Screen';
 import { BudgetBar } from '@/components/BudgetBar';
@@ -30,6 +32,7 @@ export default function Trips() {
           const { total, unconverted } = tripSpent(t);
           const pending = Object.keys(unconverted).length;
           const stops = t.days.reduce((n, d) => n + d.stops.length, 0);
+          const pg = tripProgress(t);
           return (
             <Stagger key={t.id} i={ti}>
             <Tap onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} scaleTo={0.985} accessibilityRole="button">
@@ -41,11 +44,12 @@ export default function Trips() {
                   <View style={{ flex: 1 }}>
                     <Text variant="heading" numberOfLines={1}>{t.title}</Text>
                     <Text variant="small" muted>{tripRange(t.days)}</Text>
+                    <StatusTag trip={t} />
                   </View>
                   <Ionicons name="chevron-forward" size={20} color={c.textFaint} />
                 </View>
                 <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                  <Text variant="small" muted>{stops} {stops === 1 ? 'item' : 'items'}</Text>
+                  <Text variant="small" muted>{pg.done + pg.skipped > 0 ? `${pg.done} of ${stops} done` : `${stops} ${stops === 1 ? 'item' : 'items'}`}</Text>
                   <Text variant="small" muted>{money(total, t.currency)}{t.budget ? ` of ${money(t.budget, t.currency)}` : ''}{pending ? ' + other currencies' : ''}</Text>
                 </View>
                 {t.budget > 0 && <BudgetBar spent={total} budget={t.budget} />}

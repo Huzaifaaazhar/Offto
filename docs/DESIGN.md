@@ -108,3 +108,16 @@ A place added to the catalog tomorrow is coloured the same way, with no step to 
   (at most 350 ms), then fades in. A place with no readable photo (or a PNG on iOS/Android) keeps its category colours.
 - **Warm start:** opening the place preview, or tapping a place in a post, starts reading the colours before the page opens.
 - **Wikimedia:** colours come from a 250 px thumbnail, sent with the app's descriptive User-Agent on iOS and Android. A 429 is retried with a growing delay.
+
+
+## Planned first, ticked off on the trip
+
+A trip is made in advance and then lived. The rules live in `src/lib/tripStatus.ts` so the screens, the store and the tests agree.
+
+- **Status:** Planning, On the trip, Done. It follows the dates unless set by hand; a trip whose last day has passed says "Ended, not finished" until it is finished, because only the traveller knows it is over.
+- **Frequency of use / Fitts:** the round check on each stop is the biggest control on the card, on the thumb's side, and one tap ticks it (48 pt). The icon crossfades with a blur and a ring pulses out with a haptic (pulse to confirm). Ticking a catalog place also puts it in the passport; undoing the tick leaves the passport alone.
+- **Von Restorff:** done is green, skipped is greyed and struck through, and only the status card's primary action is loud.
+- **Hick:** the status card has three choices and one button; the finish sheet has one toggle and one button; the stop sheet's "How it went" has three chips.
+- **Honest record:** skipped stops stay, greyed out, and their price stops counting (a flight or train ticket keeps counting, because it was bought). Stops added once the trip is under way are tagged "Added on the trip" and were never part of the plan.
+- **Planned against real:** a done stop keeps its first price as the plan when the real one differs ("Planned £28 · Real £35"); the finish sheet and the trip summary compare the two against the budget.
+- **Peak-end:** finishing a trip ends on a summary: done, skipped, added, money planned and spent, photos and ratings.

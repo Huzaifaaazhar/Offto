@@ -1,5 +1,6 @@
 import type { Split, Mark, Place, Post, Stop, Trip } from '@/data/types';
 import { isRide, rideOf } from '@/lib/ride';
+import { allStops, liveCost, plannedCostOf, tripProgress } from '@/lib/tripStatus';
 
 export const EMPTY_MARK: Mark = { wishlist: false, visited: false, favorite: false, updatedAt: 0 };
 
@@ -38,6 +39,8 @@ export interface Spent {
   byCategory: Record<string, number>;
   planned: number;
   extra: number;
+  /** What the stops were planned to cost, skipped ones included, in the trip's currency. Compare with `planned`, which is what counts now. */
+  plan: number;
   /** Amounts in currencies that have no rate yet, per currency. They are not in `total`. */
   unconverted: Record<string, number>;
   /** Every currency other than the trip's that is used on this trip. */
@@ -49,6 +52,7 @@ export function tripSpent(t: Trip): Spent {
   const unconverted: Record<string, number> = {};
   let planned = 0;
   let extra = 0;
+  let plan = 0;
   const add = (amount: number, currency: string | undefined, category: string, plannedItem: boolean) => {
     if (!amount) return;
     const v = inTripCurrency(amount, currency, t);
@@ -59,12 +63,17 @@ export function tripSpent(t: Trip): Spent {
     if (plannedItem) planned += v; else extra += v;
     byCategory[category] = (byCategory[category] ?? 0) + v;
   };
-  t.days.forEach((d) => d.stops.forEach((s) => add(s.cost, s.currency, s.category, true)));
+  t.days.forEach((d) => d.stops.forEach((s) => {
+    add(liveCost(s), s.currency, s.category, true);
+    const was = plannedCostOf(s);
+    const v = was ? inTripCurrency(was, s.currency, t) : 0;
+    if (v) plan += v;
+  }));
   t.expenses.forEach((e) => add(e.amount, e.currency, e.category, false));
   const foreign = new Set<string>();
-  t.days.forEach((d) => d.stops.forEach((s) => { if (s.cost && s.currency && s.currency !== t.currency) foreign.add(s.currency); }));
+  t.days.forEach((d) => d.stops.forEach((s) => { if (liveCost(s) && s.currency && s.currency !== t.currency) foreign.add(s.currency); }));
   t.expenses.forEach((e) => { if (e.currency && e.currency !== t.currency) foreign.add(e.currency); });
-  return { total: planned + extra, byCategory, planned, extra, unconverted, foreign: [...foreign] };
+  return { total: planned + extra, byCategory, planned, extra, plan, unconverted, foreign: [...foreign] };
 }
 
 /** Stops on a day that overlap the previous one. Stops without a start time are never compared. Used to warn, never to block. */
@@ -235,4 +244,22 @@ export function settle(trip: Trip): Settlement {
     if (get[j].v < 0.005) j++;
   }
   return { people, paid: Object.fromEntries(Object.entries(paid).map(([k, v]) => [k, cents(v)])), owes: Object.fromEntries(Object.entries(owes).map(([k, v]) => [k, cents(v)])), net, transfers, shared: cents(shared), unconverted };
+}
+
+export interface TripSummary {
+  done: number; skipped: number; todo: number; added: number; total: number;
+  /** What was planned, what it came to, and the budget. */
+  plan: number; actual: number; budget: number;
+  /** Photos taken and places rated on the trip. */
+  photos: number; rated: number;
+}
+
+/** The numbers behind "how did the trip go": ticked, skipped, added, and money planned against money spent. */
+export function tripSummary(t: Trip): TripSummary {
+  const sp = tripSpent(t);
+  const stops = allStops(t);
+  return {
+    ...tripProgress(t), plan: sp.plan, actual: sp.total, budget: t.budget,
+    photos: stops.reduce((n, s) => n + (s.photos?.length ?? 0), 0), rated: stops.filter((s) => s.rating).length,
+  };
 }

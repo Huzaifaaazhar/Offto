@@ -2,10 +2,11 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type {
-  Day, Expense, Mark, Place, Post, ReelSave, Split, Stop, StopCategory, Trip,
+  Day, Expense, Mark, Place, Post, ReelSave, Split, Stop, StopCategory, Trip, TripStatus,
 } from '@/data/types';
 import { CATALOG } from '@/data/catalog';
-import { addDaysISO, platformFromUrl, uid } from '@/lib/format';
+import { addDaysISO, platformFromUrl, todayISO, uid } from '@/lib/format';
+import { effectiveStatus, stopState, type StopState } from '@/lib/tripStatus';
 import { ME, moveTicketCost, orderStops } from '@/store/selectors';
 
 /**
@@ -58,6 +59,10 @@ interface AppState {
   /** `afterId` puts a new stop right after that one, e.g. the taxi ride between two places. */
   saveStop: (tripId: string, dayId: string, stop: Stop, afterId?: string) => void;
   removeStop: (tripId: string, dayId: string, stopId: string) => void;
+  /** Ticks a stop off (done), leaves it out (skipped) or puts it back (todo). Done on a catalog place also puts it in the passport. */
+  setStopState: (tripId: string, dayId: string, stopId: string, state: StopState) => void;
+  /** Moves a trip between planning, on the trip and done. Finishing can also mark everything not yet done as skipped. */
+  setTripStatus: (tripId: string, status: TripStatus, opts?: { skipLeft?: boolean }) => void;
   /** Saves an outbound flight and its return leg together, adding a day at the end if the return needs one. */
   saveTicket: (tripId: string, dayId: string, out: Stop, backs: Stop[], backDayId: string, afterId?: string) => void;
   addExpense: (tripId: string, e: Omit<Expense, 'id'>) => void;
@@ -304,11 +309,43 @@ export const useApp = create<AppState>()(
               let stops: Stop[];
               if (exists) stops = d.stops.map((x) => (x.id === stop.id ? stop : x));
               else {
+                // Something added once the trip is under way was not part of the plan.
+                if (effectiveStatus(t, todayISO()) === 'active') stop = { ...stop, addedOnTrip: true };
                 const at = afterId ? d.stops.findIndex((x) => x.id === afterId) : -1;
                 stops = at >= 0 ? [...d.stops.slice(0, at + 1), stop, ...d.stops.slice(at + 1)] : [...d.stops, stop];
               }
               return { ...d, stops: orderStops(stops) };
             }),
+          })),
+        })),
+      setStopState: (tripId, dayId, stopId, state) => {
+        let placeId: string | undefined;
+        set((s) => ({
+          trips: mapTrip(s.trips, tripId, (t) => ({
+            ...t,
+            days: t.days.map((d) => (d.id !== dayId ? d : {
+              ...d,
+              stops: d.stops.map((x) => {
+                if (x.id !== stopId) return x;
+                if (state === 'done') { placeId = x.placeId; return { ...x, visited: true, skipped: undefined, visitedAt: x.visitedAt ?? Date.now() }; }
+                if (state === 'skipped') return { ...x, skipped: true, visited: undefined, visitedAt: undefined, actualStart: undefined, actualMin: undefined };
+                return { ...x, visited: undefined, skipped: undefined, visitedAt: undefined };
+              }),
+            })),
+          })),
+        }));
+        // Going there counts in the passport. Undoing the tick leaves the passport alone: you may have been before.
+        if (placeId && !get().marks[placeId]?.visited) get().toggleVisited(placeId);
+      },
+      setTripStatus: (tripId, status, opts) =>
+        set((s) => ({
+          trips: mapTrip(s.trips, tripId, (t) => ({
+            ...t,
+            status,
+            finishedAt: status === 'done' ? Date.now() : undefined,
+            days: status === 'done' && opts?.skipLeft
+              ? t.days.map((d) => ({ ...d, stops: d.stops.map((x) => (stopState(x) === 'todo' ? { ...x, skipped: true } : x)) }))
+              : t.days,
           })),
         })),
       removeStop: (tripId, dayId, stopId) =>

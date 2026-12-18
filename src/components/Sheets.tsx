@@ -6,7 +6,7 @@ import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
 import type { FuelType, MoveMode, Pin, Place, PostType, Split, Stop, StopCategory, StopKind, Vehicle } from '@/data/types';
-import { addDaysISO, fmtDay, fmtDuration, nightsBetween, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
+import { addDaysISO, fmtDay, fmtDuration, money, nightsBetween, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
 import { norm } from '@/lib/search';
 import { FUELS, MODES, VEHICLE_INFO, airport, driveTitle, flightTitle, fuelOf, fuelTitle, moveTitle, station, trainTitle } from '@/lib/tripKinds';
 import { clockMinutes, fuelMath, pathFromRows, rideOf, rowsFromPath, type PinRow } from '@/lib/ride';
@@ -181,7 +181,7 @@ interface Draft {
   fFrom: string; fTo: string; airline: string; number: string; departs?: number; arrives?: number; nextDay: boolean; connection: boolean; ref: string;
   checkIn?: string; checkOut?: string;
   mode: MoveMode; mFrom: string; mTo: string;
-  visited: boolean; actualStart?: number; actualMin: number; rating: number; review: string;
+  visited: boolean; skipped: boolean; actualStart?: number; actualMin: number; rating: number; review: string;
   photos: string[];
   /** Time on board, typed (0 = use the clock times). Class and seat are for trains. */
   minutes: number; cls: string; seat: string;
@@ -296,7 +296,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     nextDay: rideInfo?.nextDay ?? existing?.drive?.nextDay ?? false, connection: rideInfo?.connection ?? false, ref: rideInfo?.ref ?? existing?.drive?.ref ?? existing?.stay?.ref ?? '',
     checkIn: existing?.stay?.checkIn ?? (kind === 'stay' ? day?.date : undefined), checkOut: existing?.stay?.checkOut,
     mode: existing?.move?.mode ?? 'cab', mFrom: existing?.move?.from ?? ed.from ?? '', mTo: existing?.move?.to ?? ed.to ?? '',
-    visited: existing?.visited ?? false, actualStart: existing?.actualStart,
+    visited: existing?.visited ?? false, skipped: existing?.skipped ?? false, actualStart: existing?.actualStart,
     actualMin: existing?.actualMin ?? existing?.durationMin ?? seed?.typicalMinutes ?? 60,
     rating: mine?.rating ?? existing?.rating ?? 0, review: mine?.body ?? existing?.review ?? '',
     photos: existing?.photos ?? [],
@@ -341,6 +341,14 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
   const legsBlocked = ride && d.round && d.rLegs.some((l, i) => i < d.rLegs.length - 1 && !(l.to ?? '').trim());
   const blocked = (ride && !d.fFrom.trim() && !d.fTo.trim()) || legsBlocked;
 
+  // The first price stays as the plan when the real one differs. Done: the new price is the real one. Not done: a changed price is a change of plan.
+  const wasPlanned = existing ? existing.plannedCost ?? existing.cost : undefined;
+  const plannedAfter = (cost: number) => {
+    if (!existing || isBack) return undefined;
+    if (d.visited) return wasPlanned !== undefined && wasPlanned !== cost ? wasPlanned : undefined;
+    return existing.plannedCost !== undefined && cost === existing.cost ? existing.plannedCost : undefined;
+  };
+
   const save = () => {
     const cost = fm?.total ?? parseAmount(d.amount);
     const base: Stop = {
@@ -348,6 +356,8 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
       currency: d.currency !== tripCur ? d.currency : undefined, category: 'other',
       notes: d.notes.trim() || undefined, suggestion: d.suggestion.trim() || undefined,
       split: cost > 0 && d.split && !(ride && isBack) ? d.split : undefined,
+      addedOnTrip: existing?.addedOnTrip,
+      plannedCost: plannedAfter(cost),
     };
     let stop: Stop;
     if (ride) {
@@ -394,9 +404,10 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     } else {
       stop = { ...base, title: d.title.trim() || 'Untitled stop', category: d.cat, start: d.start, pin: d.placeId ? undefined : d.pin };
     }
+    stop.visited = d.visited || undefined;
+    stop.skipped = d.skipped || undefined;
+    stop.visitedAt = d.visited ? existing?.visitedAt ?? nowMs() : undefined;
     if (kind === 'place' || kind === 'stay') {
-      stop.visited = d.visited || undefined;
-      stop.visitedAt = d.visited ? existing?.visitedAt ?? nowMs() : undefined;
       stop.actualStart = d.visited ? d.actualStart : undefined;
       stop.actualMin = d.visited ? d.actualMin : undefined;
       if (!d.placeId) { stop.rating = d.rating || undefined; stop.review = d.review.trim() || undefined; }
@@ -429,7 +440,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     }
     // What happened on the trip also counts in the passport and as a review of the place.
     if (d.placeId && d.visited && !marks[d.placeId]?.visited) toggleVisited(d.placeId);
-    if (d.placeId && d.rating > 0) ratePlace(d.placeId, d.rating, d.review);
+    if (d.placeId && d.visited && d.rating > 0) ratePlace(d.placeId, d.rating, d.review);
     fire(); success(); toast(existing ? 'Updated' : 'Added to your trip');
     setTimeout(close, 220);
   };
@@ -669,6 +680,9 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
           tripCurrency={tripCur} also={Object.keys(trip?.rates ?? {})}
         />
       )}
+      {!isBack && existing && d.visited && wasPlanned !== undefined && wasPlanned > 0 && (
+        <Text variant="tiny" faint>{`PLANNED ${money(wasPlanned, existing.currency ?? tripCur).toUpperCase()}. THE PRICE ABOVE IS WHAT IT REALLY COST.`}</Text>
+      )}
       {!isBack && parseAmount(d.amount) > 0 && <SplitField people={trip?.people ?? []} value={d.split} onChange={(v) => up({ split: v })} />}
 
       <Field label="Photos from here">
@@ -684,27 +698,30 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
         <Input value={d.notes} onChangeText={(v) => up({ notes: v })} placeholder="Tickets, meeting point, reminders…" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
       </Field>
 
-      {showVisit && (
+      <Field label="How it went">
+        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+          <Chip label="To do" icon="ellipse-outline" active={!d.visited && !d.skipped} onPress={() => up({ visited: false, skipped: false })} />
+          <Chip label="Done" icon="checkmark-circle" active={d.visited} onPress={() => up({ visited: true, skipped: false })} />
+          <Chip label="Skipped" icon="remove-circle-outline" active={d.skipped} onPress={() => up({ visited: false, skipped: true })} />
+        </View>
+        {d.skipped && (
+          <Text variant="tiny" faint>{ride ? 'STAYS IN YOUR RECORD. A TICKET YOU BOUGHT STILL COUNTS IN THE TOTAL.' : 'STAYS IN YOUR RECORD, GREYED OUT. ITS PRICE IS NOT COUNTED.'}</Text>
+        )}
+      </Field>
+      {showVisit && d.visited && (
         <>
-          <Field label="After you went">
-            <Chip label={d.visited ? 'Visited' : 'Mark as visited'} icon={d.visited ? 'checkmark-circle' : 'eye-outline'} active={d.visited} onPress={() => up({ visited: !d.visited })} />
-          </Field>
-          {d.visited && (
+          {kind === 'place' && (
             <>
-              {kind === 'place' && (
-                <>
-                  <OptionalTime label="You got there at" value={d.actualStart} onChange={(v) => up({ actualStart: v })} fallback={d.start ?? 9 * 60} />
-                  <Field label="Time you spent">
-                    <Stepper value={d.actualMin} onChange={(v) => up({ actualMin: v })} step={15} format={fmtDuration} min={15} max={24 * 60} />
-                  </Field>
-                </>
-              )}
-              <Field label="Your rating">
-                <Stars value={d.rating} onChange={(v) => up({ rating: v })} />
-                <Input value={d.review} onChangeText={(v) => up({ review: v })} placeholder="How was it?" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
+              <OptionalTime label="You got there at" value={d.actualStart} onChange={(v) => up({ actualStart: v })} fallback={d.start ?? 9 * 60} />
+              <Field label="Time you spent">
+                <Stepper value={d.actualMin} onChange={(v) => up({ actualMin: v })} step={15} format={fmtDuration} min={15} max={24 * 60} />
               </Field>
             </>
           )}
+          <Field label="Your rating">
+            <Stars value={d.rating} onChange={(v) => up({ rating: v })} />
+            <Input value={d.review} onChangeText={(v) => up({ review: v })} placeholder="How was it?" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
+          </Field>
         </>
       )}
 

@@ -223,6 +223,12 @@ export interface Stop {
   /** Filled in after the visit. */
   visited?: boolean;
   visitedAt?: number;
+  /** Planned but not done. The stop stays in the record, greyed out, and its cost is not counted. */
+  skipped?: boolean;
+  /** What it was planned to cost, kept when the real price differs. `cost` is then the real price. */
+  plannedCost?: number;
+  /** Added after the trip had begun, so it was not part of the plan. */
+  addedOnTrip?: boolean;
   actualStart?: number;
   actualMin?: number;
   /** Review for stops that are not catalog places; catalog places use the place review. */
@@ -253,6 +259,9 @@ export interface Expense {
   split?: Split;
 }
 
+/** Where a trip is: still being planned, under way, or finished. */
+export type TripStatus = 'planning' | 'active' | 'done';
+
 export interface Trip {
   id: string;
   title: string;
@@ -262,6 +271,9 @@ export interface Trip {
   budget: number;
   /** Rates the traveller typed in: how many units of `currency` one unit of the key is worth. */
   rates?: Record<string, number>;
+  /** Set by hand. When it is left out, the status follows the trip's dates. */
+  status?: TripStatus;
+  finishedAt?: number;
   /** Notes on the whole trip and what to change next time. */
   notes?: string;
   suggestions?: string;
