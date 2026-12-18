@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
-import { radius, space, useTheme } from '@/theme';
+import { radius, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { EMPTY_MARK } from '@/store/selectors';
 import { compactCount, placeCounts } from '@/lib/crowd';
@@ -17,36 +17,33 @@ function Count({ value, color }: { value: number; color: string }) {
     s.value = withSequence(withTiming(1.22, { duration: 110 }), withTiming(1, { duration: 200 }));
   }, [value, s]);
   const st = useAnimatedStyle(() => ({ transform: [{ scale: s.value }] }));
-  return <Animated.View style={st}><Text variant="title" color={color}>{compactCount(value)}</Text></Animated.View>;
+  return <Animated.View style={st}><Text variant="small" color={color}>{compactCount(value)}</Text></Animated.View>;
 }
 
-function CountItem({ icon, label, value, color }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: number; color: string }) {
+function Signal({ icon, label, value, tint }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: number; tint: string }) {
   const { c } = useTheme();
   return (
     <View
       accessible
       accessibilityLabel={`${value} ${value === 1 ? 'traveller has' : 'travellers have'} ${label}`}
-      style={{ flex: 1, backgroundColor: c.surfaceAlt, borderRadius: radius.md, paddingVertical: space.md, paddingHorizontal: space.md, gap: 2 }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, minWidth: 34, paddingHorizontal: 10, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: c.surfaceAlt }}
     >
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <Ionicons name={icon} size={14} color={color} />
-        <Text variant="tiny" faint>{label.toUpperCase()}</Text>
-      </View>
-      <View style={{ alignItems: 'flex-start' }}><Count value={value} color={c.text} /></View>
+      <Ionicons name={icon} size={14} color={tint} />
+      <Count value={value} color={c.text} />
     </View>
   );
 }
 
-/** Two numbers on the place page: travellers who visited, and travellers who wishlisted. */
+/** Two small round signals, sized to sit in the row of facts: travellers who visited, and who wishlisted. */
 export function PlaceCountsRow({ placeId }: { placeId: string }) {
   const { c } = useTheme();
   const mark = useApp((s) => s.marks[placeId]) ?? EMPTY_MARK;
   const n = placeCounts(placeId, mark);
   return (
-    <View style={{ flexDirection: 'row', gap: space.sm }}>
-      <CountItem icon="checkmark-circle" label="visited" value={n.visited} color={c.visited} />
-      <CountItem icon="heart" label="wishlisted" value={n.wishlisted} color={c.accent} />
-    </View>
+    <>
+      <Signal icon="checkmark-circle" label="visited" value={n.visited} tint={c.visited} />
+      <Signal icon="heart" label="wishlisted" value={n.wishlisted} tint={c.accent} />
+    </>
   );
 }
 

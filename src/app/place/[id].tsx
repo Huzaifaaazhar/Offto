@@ -148,6 +148,7 @@ function PlaceBody({ shade }: { shade: string }) {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               <Fact icon="time-outline" text={`Allow ${fmtDuration(place.typicalMinutes)}`} />
               {place.priceLevel !== undefined && <Fact icon="cash-outline" text={place.priceLevel === 0 ? 'Free' : '$'.repeat(place.priceLevel)} />}
+              <PlaceCountsRow placeId={place.id} />
             </View>
             {place.blurb ? <Text variant="body" muted>{place.blurb}</Text> : null}
             {((place.kinds && place.kinds.length > 0) || place.unesco) && (
@@ -172,7 +173,6 @@ function PlaceBody({ shade }: { shade: string }) {
                 <Text variant="small" muted style={{ flex: 1 }}>{place.note}</Text>
               </View>
             ) : null}
-            <PlaceCountsRow placeId={place.id} />
             <View style={{ flexDirection: 'row', gap: space.xl, marginTop: space.sm }}>
               {place.googleRating ? (
                 <View>
