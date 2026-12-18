@@ -6,6 +6,7 @@ import { elevation, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { Text } from './ui';
 import { easeExit, springs } from './motion';
+import { Glass } from './Glass';
 
 /** Small, non-blocking confirmation that sits above the tab bar. Auto-dismisses. */
 export function ToastHost() {
@@ -32,10 +33,11 @@ export function ToastHost() {
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { justifyContent: 'flex-end', alignItems: 'center', paddingBottom: insets.bottom + 96 }]}>
       <Animated.View
         style={[
-          { ...elevation(3, mode === 'dark'), backgroundColor: mode === 'light' ? '#16130F' : '#F4F1EC', paddingHorizontal: space.lg, minHeight: 44, borderRadius: radius.pill, justifyContent: 'center', maxWidth: '90%' },
+          { ...elevation(3, mode === 'dark'), overflow: 'hidden', paddingHorizontal: space.lg, minHeight: 44, borderRadius: radius.pill, justifyContent: 'center', maxWidth: '90%' },
           style,
         ]}
       >
+        <Glass tone={mode === 'light' ? 'dark' : 'light'} />
         <Text variant="small" color={mode === 'light' ? '#fff' : '#16130F'} numberOfLines={1}>{text}</Text>
       </Animated.View>
     </View>

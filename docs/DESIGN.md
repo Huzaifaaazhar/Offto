@@ -121,3 +121,16 @@ A trip is made in advance and then lived. The rules live in `src/lib/tripStatus.
 - **Honest record:** skipped stops stay, greyed out, and their price stops counting (a flight or train ticket keeps counting, because it was bought). Stops added once the trip is under way are tagged "Added on the trip" and were never part of the plan.
 - **Planned against real:** a done stop keeps its first price as the plan when the real one differs ("Planned £28 · Real £35"); the finish sheet and the trip summary compare the two against the budget.
 - **Peak-end:** finishing a trip ends on a summary: done, skipped, added, money planned and spent, photos and ratings.
+
+## Spatial layer
+
+The app is built as layers at different distances from the viewer, not one flat sheet. Everything below follows the principles above.
+
+| Layer | What it does | Principle |
+|---|---|---|
+| Glass (`src/components/Glass.tsx`) | The tab pill, toast, the place page's action bar and its back button are frosted glass: content shows through, blurred, and the upper edge catches the light. iOS and web blur; Android gets a translucent wash because its blur needs a target view. | Solid drawing (one light source, one shadow rule), von Restorff (the `+` is still the only vermilion glass-free element) |
+| Tilt parallax (`src/lib/tilt.ts`, `tiltMath.ts`) | On a phone the motion sensor, on the web the pointer, gives two numbers in -1..1. On a place page the photo is the far layer and the title the near one, and they slide against each other opposite ways. Feed tiles drift their photo inside the frame. The pose slowly follows how you hold the phone, so it measures a tilt, not an angle. Off when the phone is set to reduce motion, and the sensor runs only while such a screen is open. | Secondary action, exaggeration (small and bounded), interruptible (values re-target every frame) |
+| Recede (`src/lib/depth.ts`) | While a bottom sheet is open the whole app steps back: a little smaller, lower, rounder and dimmer, as the sheet comes forward. Overlays that grow out of a tapped element (the `+`, a card, the rate button) don't recede the app, because the thing they grow from must stay where the eye last saw it. | Stage the focus, origin awareness, slow in slow out |
+| Depth already there | The drawer turns away in perspective, the hero stretches on pull and collapses on scroll, the saved dot flies in an arc. | Arcs, squash and stretch, rubber band |
+
+Limits: this is depth on a phone screen. There is no visionOS target, camera or AR, and Android shows glass as a translucent wash, not a blur.

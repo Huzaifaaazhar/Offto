@@ -19,6 +19,8 @@ import { googleDirectionsUrl, googleMapsUrl } from '@/lib/places';
 import { CATEGORY, PlaceArt } from '@/components/PlaceArt';
 import { PlaceActions } from '@/components/MarkButtons';
 import { PlaceCountsRow } from '@/components/PlaceCounts';
+import { Glass } from '@/components/Glass';
+import { tiltX, tiltY, useTiltSource } from '@/lib/tilt';
 import { FixPinSheet } from '@/components/FixPinSheet';
 import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
@@ -76,6 +78,7 @@ function PlaceBody({ shade }: { shade: string }) {
   const openAddToTrip = useUI((s) => s.openAddToTrip);
   const patchPlace = useApp((s) => s.patchPlace);
   const [filter, setFilter] = useState<Filter>('all');
+  useTiltSource();
   const y = useSharedValue(0);
   const onScroll = useAnimatedScrollHandler({ onScroll: (e) => { y.value = e.contentOffset.y; } });
   const heroH = 400;
@@ -86,12 +89,17 @@ function PlaceBody({ shade }: { shade: string }) {
     borderBottomLeftRadius: interpolate(y.value, [0, heroH - barH], [30, 0], Extrapolation.CLAMP),
     borderBottomRightRadius: interpolate(y.value, [0, heroH - barH], [30, 0], Extrapolation.CLAMP),
   }));
+  // Spatial depth: the photo is the far layer and the title the near one. Tilting the phone slides them against each other,
+  // opposite ways, so the title seems to hover in front of the picture. The photo is drawn 10% large so its edges never show.
   const heroImg = useAnimatedStyle(() => ({
-    transform: [{ translateY: interpolate(y.value, [0, heroH], [0, -heroH * 0.18], Extrapolation.CLAMP) }, { scale: interpolate(y.value, [-200, 0], [1.25, 1], Extrapolation.CLAMP) }],
+    transform: [
+      { translateX: -tiltX.value * 16 }, { translateY: interpolate(y.value, [0, heroH], [0, -heroH * 0.18], Extrapolation.CLAMP) - tiltY.value * 12 },
+      { scale: interpolate(y.value, [-200, 0], [1.25, 1], Extrapolation.CLAMP) * 1.1 },
+    ],
   }));
   const bigTitle = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [0, (heroH - barH) * 0.55], [1, 0], Extrapolation.CLAMP),
-    transform: [{ translateY: interpolate(y.value, [0, heroH - barH], [0, -30], Extrapolation.CLAMP) }],
+    transform: [{ translateX: tiltX.value * 9 }, { translateY: interpolate(y.value, [0, heroH - barH], [0, -30], Extrapolation.CLAMP) + tiltY.value * 6 }],
   }));
   const barTitle = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [heroH - barH - 50, heroH - barH - 6], [0, 1], Extrapolation.CLAMP),
@@ -291,12 +299,16 @@ function PlaceBody({ shade }: { shade: string }) {
 
 
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.sm }}>
-        <IconButton name="chevron-back" label="Back" color="#1B1A17" onPress={() => router.back()} style={{ backgroundColor: 'rgba(255,255,255,0.92)' }} />
+        <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.5)' }}>
+          <Glass tone="light" />
+          <IconButton name="chevron-back" label="Back" color="#1B1A17" onPress={() => router.back()} />
+        </View>
       </View>
 
       {/* Primary actions float at the bottom edge, in the thumb zone, in the same ink pill as the tab bar. */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + 12 }}>
-        <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: 36, backgroundColor: c.pill, shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
+        <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: 36, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
+          <Glass tone="dark" intensity={55} />
           <Tap onPress={() => openAddToTrip(id)} accessibilityRole="button" accessibilityLabel="Add to trip" style={{ flex: 1, height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Ionicons name="map-outline" size={20} color={c.onPill} />
             <Text variant="bodyStrong" color={c.onPill}>Add to trip</Text>

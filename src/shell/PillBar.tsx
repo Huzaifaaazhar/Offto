@@ -11,6 +11,7 @@ import { tabBump, tabPos, pillHidden, pillShrink, setPillShrunk } from '@/lib/ch
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon, Scrim, easeExit } from '@/components/motion';
 import { Text } from '@/components/ui';
+import { Glass } from '@/components/Glass';
 import { TabIcon, type TabKind } from './TabIcon';
 
 const TABS: { key: TabKind; label: string }[] = [
@@ -178,13 +179,14 @@ export function PillBar() {
         <Animated.View
           style={[
             {
-              position: 'absolute', backgroundColor: c.pill, flexDirection: 'row', alignItems: 'center', overflow: 'hidden',
+              position: 'absolute', flexDirection: 'row', alignItems: 'center', overflow: 'hidden',
               ...elevation(4, true),
               borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)',
             },
             pillStyle, pillPos,
           ]}
         >
+          <Glass tone="dark" intensity={55} />
           <Animated.View style={[{ position: 'absolute', left: 0, top: 6, backgroundColor: 'rgba(255,255,255,0.16)' }, capsule]} />
           {TABS.map((t, i) => (
             <Slot key={t.key} index={i} kind={t.key} label={t.label} pillW={pillW} onPress={() => go(i)} />

@@ -10,6 +10,8 @@ import { KIND_BY_KEY } from '@/lib/kinds';
 import { CATEGORY, PlaceArt } from './PlaceArt';
 import { MarkButton } from './MarkButtons';
 import { CountsLine } from './PlaceCounts';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import { tiltX, tiltY, useTiltSource } from '@/lib/tilt';
 import { Tap, Text } from './ui';
 
 /** Measures the card on press so the preview can grow out of exactly this element. */
@@ -69,10 +71,13 @@ export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; dist
 /** A tall, photo-first card. The title sits on the picture; the mono line is the ticket stub. */
 export function PlaceTile({ place, width = 220, height = 290 }: { place: Place; width?: number; height?: number }) {
   const { ref, press } = useExpandFrom(place.id, radius.xl);
+  useTiltSource();
+  // The photo sits a layer behind the frame: tilt the phone and it drifts, like looking through a window. Drawn 8% large so no edge shows.
+  const depth = useAnimatedStyle(() => ({ transform: [{ translateX: -tiltX.value * 9 }, { translateY: -tiltY.value * 7 }, { scale: 1.08 }] }));
   return (
     <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.lg, overflow: 'hidden' }}>
       <Tap onPress={press} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${place.name}, ${whereLine(place, false)}`} style={{ width, height }}>
-        <PlaceArt place={place} style={{ width, height }} />
+        <Animated.View style={[{ width, height }, depth]}><PlaceArt place={place} style={{ width, height }} /></Animated.View>
         <LinearGradient colors={['rgba(0,0,0,0.38)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 80 }} />
         <LinearGradient colors={['transparent', 'rgba(8,6,3,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.62 }} />
         <View style={{ position: 'absolute', left: space.md, top: space.md, right: space.md }}>
