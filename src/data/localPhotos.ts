@@ -7,6 +7,9 @@ import { Platform } from 'react-native';
  * source by photoSource(), because expo-image takes a require() result directly.
  */
 const LOCAL: Record<string, number[]> = {
+  'de-bavaria-southern-germany': [
+    require('../../assets/places/bavaria-1.jpg'),
+  ],
   'ae-al-rafisah-dam-khor-fakkan': [
     require('../../assets/places/al-rafisah-dam-1.jpg'),
     require('../../assets/places/al-rafisah-dam-2.jpg'),

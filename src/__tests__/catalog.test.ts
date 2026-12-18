@@ -74,3 +74,17 @@ describe('every place has an image', () => {
     }
   });
 });
+
+describe('names', () => {
+  const norm = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  it('no two places in one country share a name, so every place can be told apart in search', () => {
+    const seen = new Map<string, string>();
+    const clash: string[] = [];
+    for (const p of CATALOG) {
+      const k = `${p.iso}|${norm(p.name)}`;
+      if (seen.has(k)) clash.push(`${p.name} (${seen.get(k)} and ${p.id})`);
+      else seen.set(k, p.id);
+    }
+    expect(clash).toEqual([]);
+  });
+});
