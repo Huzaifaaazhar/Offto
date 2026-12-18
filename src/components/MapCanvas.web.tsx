@@ -46,7 +46,7 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <LinearGradient
-        colors={mode === 'light' ? ['#C9E3F1', '#E2DDF5'] : ['#13213A', '#1E1F42']}
+        colors={mode === 'light' ? ['#9CBCEB', '#D8D6F4'] : ['#121C3E', '#1F1F52']}
         style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
       />
       {[0.2, 0.4, 0.6, 0.8].map((f) => (

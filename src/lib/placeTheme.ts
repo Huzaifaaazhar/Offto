@@ -170,7 +170,7 @@ export function derivePlaceTheme(photoFour: Four | undefined, category: Category
   const accentHsl = rgbToHsl(hexToRgb(mixHex(base.accentInk, r.accent, 0.4)));
   const accent = readable(accentHsl.h, clamp(accentHsl.s, 0.45, 0.9), accentHsl.l, bg, 4.5, mode === 'light');
   return {
-    shade: mixHex(mode === 'dark' ? '#0A1220' : '#16224A', raw.shade, lean),
+    shade: mixHex(mode === 'dark' ? '#0A1024' : '#1B1E4B', raw.shade, lean),
     palette: {
       ...r,
       bg,

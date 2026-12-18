@@ -55,7 +55,7 @@ function PlaceThemed() {
     document.body.style.backgroundColor = bg;
     return () => { document.documentElement.style.backgroundColor = c.bg; document.body.style.backgroundColor = c.bg; };
   }, [bg, c.bg]);
-  if (!theme) return <PlaceBody shade="#0F1A2A" />;
+  if (!theme) return <PlaceBody shade="#0F1730" />;
   return (
     <ThemeOverride palette={theme.palette} mode={mode}>
       <Animated.View style={[{ flex: 1 }, fade]}><PlaceBody shade={theme.shade} /></Animated.View>
@@ -300,7 +300,7 @@ function PlaceBody({ shade }: { shade: string }) {
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.sm }}>
         <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.5)' }}>
           <Glass tone="light" />
-          <IconButton name="chevron-back" label="Back" color="#15233A" onPress={() => router.back()} />
+          <IconButton name="chevron-back" label="Back" color="#1B1E4B" onPress={() => router.back()} />
         </View>
       </View>
 

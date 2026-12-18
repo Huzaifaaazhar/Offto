@@ -36,62 +36,63 @@ export type Palette = {
 };
 
 /**
- * The palette is three colours and their shades.
- *  - Powder blue is the main colour: the page, the cards and the chips are all tints of it.
- *  - Soft lavender is the second: it marks what you have done (visited) and quiet secondary surfaces.
- *  - Warm sunset peach is the last: it is the one warm colour, so it is only used for the `+`, primary actions and
- *    "wishlist", which keeps it standing out (Von Restorff).
- * Text is a deep navy from the same blue family, because pale colours cannot carry small text.
- * `accent` is the peach fill. `accentInk` is a deeper peach for the places where it is text or an icon on a pale page.
+ * The palette is three colours, taken from the reference we were given, and shades of them.
+ *  - Powder blue (#8DB9F0) is the main colour: it is the page, lightened a little so small text stays readable.
+ *  - Soft lavender white (#E9E8F8) is the second: it is the surface of every card, sheet and field, the way the
+ *    reference puts pale lavender panels on a powder-blue sky. Lavender also marks what you have done (visited).
+ *  - Warm sunset peach (#F5B69E) is the last: the one warm colour, kept for the `+`, primary actions and "wishlist",
+ *    like the warm light in the reference's house, so it stands out (Von Restorff).
+ * Text and the floating pill are a deep indigo, as the reference's buttons are. Pale colours cannot carry small text.
+ * `accent` is the peach fill. `accentInk` is a deeper peach for text and icons on a pale page.
  */
 export const light: Palette = {
-  bg: '#D9ECF6',
-  surface: '#F0F8FC',
-  surfaceAlt: '#C3DFEE',
-  border: '#A9CBE0',
-  text: '#15233A',
-  textMuted: '#3F5169',
-  textFaint: '#5F7189',
-  accent: '#FF9D78',
-  accentInk: '#B1411C',
-  accentSoft: '#FFDFD0',
+  bg: '#ADC9F3',
+  surface: '#E9E8F8',
+  surfaceAlt: '#D3D9F4',
+  border: '#9FB6E4',
+  text: '#1B1E4B',
+  textMuted: '#323868',
+  textFaint: '#4A5486',
+  accent: '#F5B69E',
+  accentInk: '#8C2E10',
+  accentSoft: '#FBDCCF',
   onAccent: '#2A1308',
-  visited: '#5C4AA8',
-  visitedSoft: '#DAD3F3',
-  favorite: '#B1411C',
-  favoriteSoft: '#FFDFD0',
-  warning: '#9A5410',
-  scrim: 'rgba(16,24,52,0.55)',
-  shadow: '#16224A',
-  tabBar: 'rgba(217,236,246,0.94)',
-  pill: '#2A2850',
-  onPill: '#EAF4FA',
-  onPillMuted: 'rgba(234,244,250,0.6)',
+  visited: '#4B3A9E',
+  visitedSoft: '#D9D3F6',
+  favorite: '#8C2E10',
+  favoriteSoft: '#FBDCCF',
+  warning: '#7A400A',
+  scrim: 'rgba(22,22,64,0.55)',
+  shadow: '#1B1E4B',
+  tabBar: 'rgba(173,201,243,0.94)',
+  pill: '#2B2A6B',
+  onPill: '#E9E8F8',
+  onPillMuted: 'rgba(233,232,248,0.62)',
 };
 
 export const dark: Palette = {
-  bg: '#0F1A2A',
-  surface: '#172538',
-  surfaceAlt: '#213349',
-  border: '#2E435D',
-  text: '#E4F1F9',
-  textMuted: '#A6BBCD',
-  textFaint: '#6C8298',
-  accent: '#FFAE8C',
-  accentInk: '#FFAE8C',
-  accentSoft: '#3D2620',
+  bg: '#0F1730',
+  surface: '#19224A',
+  surfaceAlt: '#232E5E',
+  border: '#34417A',
+  text: '#E9E8F8',
+  textMuted: '#B2B6DC',
+  textFaint: '#7580AE',
+  accent: '#F5B69E',
+  accentInk: '#F5B69E',
+  accentSoft: '#3D2630',
   onAccent: '#2A1308',
-  visited: '#C4B8F5',
-  visitedSoft: '#2A2650',
-  favorite: '#FF9A78',
-  favoriteSoft: '#3D2620',
+  visited: '#C9BEF7',
+  visitedSoft: '#2C2660',
+  favorite: '#F5B69E',
+  favoriteSoft: '#3D2630',
   warning: '#F2B15C',
-  scrim: 'rgba(4,8,20,0.66)',
+  scrim: 'rgba(4,6,20,0.68)',
   shadow: '#000000',
-  tabBar: 'rgba(15,26,42,0.94)',
-  pill: '#262A52',
-  onPill: '#E4F1F9',
-  onPillMuted: 'rgba(228,241,249,0.5)',
+  tabBar: 'rgba(15,23,48,0.94)',
+  pill: '#2B2A6B',
+  onPill: '#E9E8F8',
+  onPillMuted: 'rgba(233,232,248,0.52)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

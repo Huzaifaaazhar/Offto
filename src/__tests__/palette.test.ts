@@ -26,7 +26,9 @@ describe('palette', () => {
       const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
       return Math.round(((h * 60) + 360) % 360);
     };
-    expect(hue(light.bg)).toBeGreaterThan(190); expect(hue(light.bg)).toBeLessThan(215); // powder blue
+    expect(hue(light.bg)).toBeGreaterThan(205); expect(hue(light.bg)).toBeLessThan(225); // powder blue (#8DB9F0 is 213)
+    expect(light.surface).toBe('#E9E8F8'); // soft lavender white
+    expect(light.accent).toBe('#F5B69E'); // warm sunset peach
     expect(hue(light.visitedSoft)).toBeGreaterThan(245); expect(hue(light.visitedSoft)).toBeLessThan(275); // lavender
     expect(hue(light.accent)).toBeGreaterThan(10); expect(hue(light.accent)).toBeLessThan(25); // peach
   });

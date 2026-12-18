@@ -58,13 +58,13 @@ export function CountsLine({ placeId, light }: { placeId: string; light?: boolea
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {n.visited > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-          <Ionicons name="checkmark-circle" size={12} color={light ? '#D4CBFA' : c.visited} />
+          <Ionicons name="checkmark-circle" size={12} color={light ? '#DAD3FA' : c.visited} />
           <Text variant="tiny" color={col}>{compactCount(n.visited)}</Text>
         </View>
       )}
       {n.wishlisted > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-          <Ionicons name="heart" size={11} color={light ? '#FFBFA2' : c.accentInk} />
+          <Ionicons name="heart" size={11} color={light ? '#F5B69E' : c.accentInk} />
           <Text variant="tiny" color={col}>{compactCount(n.wishlisted)}</Text>
         </View>
       )}

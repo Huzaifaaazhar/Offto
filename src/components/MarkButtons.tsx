@@ -90,7 +90,7 @@ export function MarkButton({
 
 /* ------------------------- IMDb-style action block ------------------------ */
 
-const GOLD = '#E8814F';
+const GOLD = '#E89A7A';
 
 function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, name?: string) {
   const { c } = useTheme();
