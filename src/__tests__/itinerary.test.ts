@@ -85,3 +85,21 @@ describe('orderStops', () => {
     expect(orderStops([stop({ id: 'x' }), stop({ id: 'y' }), stop({ id: 'z', start: 100 })]).map((s) => s.id)).toEqual(['x', 'y', 'z']);
   });
 });
+
+describe('adding a place to a day', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { quickStop } = require('@/lib/quickStop');
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { overlaps } = require('@/store/selectors');
+  const places = require('@/data/catalog.json').slice(0, 8) as any[];
+
+  it('gives no start time, so it never guesses one', () => {
+    const s = quickStop({ id: 'x', name: 'X', typicalMinutes: 90, category: 'landmark' });
+    expect([s.start, s.cost, s.placeId, s.title, s.durationMin]).toEqual([undefined, 0, 'x', 'X', 90]);
+  });
+  it('can add a whole day of places without a single overlap warning', () => {
+    const stops = places.map((p) => quickStop({ ...p, typicalMinutes: 240 }));
+    expect(stops.every((s: any) => s.start === undefined)).toBe(true);
+    expect(overlaps(stops).size).toBe(0);
+  });
+});

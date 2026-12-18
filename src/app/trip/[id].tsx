@@ -12,7 +12,7 @@ import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { ME, dayPins, inTripCurrency, overlaps, settle, tickets, tripSpent } from '@/store/selectors';
 import type { Split, Stop, StopCategory, Trip } from '@/data/types';
-import { dayLabel, fmtDuration, fmtTime, mapsRouteUrl, money, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
+import { dayLabel, fmtDuration, fmtTime, mapsRouteUrl, money, parseAmount, todayISO, tripRange } from '@/lib/format';
 import { KINDS, airport, kindOf, modeOf, station, stopDetail, stopIcon } from '@/lib/tripKinds';
 import { driveStats, isRide, journeyMinutes, rideOf } from '@/lib/ride';
 import { dropPin } from '@/lib/dropPin';
@@ -26,6 +26,7 @@ import { Field, OptionalDate, PriceField, SplitField } from '@/components/forms'
 import { MaskReveal, PulseRing, usePulse } from '@/components/motion';
 import { Button, Card, Chip, EmptyState, IconButton, Input, Tap, Text } from '@/components/ui';
 import { PlaceArt } from '@/components/PlaceArt';
+import { quickStop } from '@/lib/quickStop';
 import { TickButton, TripStatusCard } from '@/components/TripProgress';
 import { dayProgress, liveCost, stopState } from '@/lib/tripStatus';
 
@@ -136,12 +137,7 @@ function TripBody() {
 
   const quickAdd = (placeId: string) => {
     const p = places[placeId];
-    const timed = day.stops.filter((s) => s.start !== undefined);
-    const start = timed.length ? Math.min(Math.max(...timed.map((s) => s.start! + s.durationMin)), 22 * 60) : 9 * 60;
-    saveStop(trip.id, day.id, {
-      id: uid(), placeId, title: p.name, start, durationMin: p.typicalMinutes, cost: 0,
-      category: p.category === 'food' ? 'food' : p.category === 'stay' ? 'stay' : 'sight',
-    });
+    saveStop(trip.id, day.id, quickStop(p));
     success();
     toast(`${p.name} added to ${dayLabel(day, dayIdx)}`);
   };

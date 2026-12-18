@@ -6,6 +6,7 @@ import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
 import type { FuelType, MoveMode, Pin, Place, PostType, Split, Stop, StopCategory, StopKind, Vehicle } from '@/data/types';
+import { quickStop } from '@/lib/quickStop';
 import { addDaysISO, fmtDay, fmtDuration, money, nightsBetween, parseAmount, todayISO, tripRange, uid } from '@/lib/format';
 import { norm } from '@/lib/search';
 import { FUELS, MODES, VEHICLE_INFO, airport, driveTitle, flightTitle, fuelOf, fuelTitle, moveTitle, station, trainTitle } from '@/lib/tripKinds';
@@ -257,7 +258,6 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
   const tripCur = trip?.currency ?? 'USD';
   const seed = (existing?.placeId ?? ed.placeId) ? places[(existing?.placeId ?? ed.placeId)!] : undefined;
 
-  const lastEnd = day?.stops.filter((s) => s.start !== undefined).length ? Math.max(...day!.stops.filter((s) => s.start !== undefined).map((s) => s.start! + s.durationMin)) : 9 * 60;
   // The flight (or train) just before where a new one goes: it supplies the place it leaves from, and the ticket a connection belongs to.
   const prevFlight = (() => {
     if (!trip) return undefined;
@@ -284,7 +284,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
   const [d, setD] = useState<Draft>(() => ({
     title: existing?.title ?? seed?.name ?? '',
     placeId: existing?.placeId ?? ed.placeId,
-    start: existing ? existing.start : kind === 'place' && !existing ? Math.min(lastEnd, 22 * 60) : undefined,
+    start: existing?.start,
     dur: existing?.durationMin ?? (kind === 'move' ? 20 : kind === 'fuel' ? 15 : ride || kind === 'stay' || kind === 'drive' ? 0 : seed?.typicalMinutes ?? 60),
     amount: existing?.cost ? String(existing.cost) : '',
     currency: existing?.currency ?? tripCur,
@@ -838,13 +838,7 @@ function AddToTripForm({ placeId }: { placeId: string }) {
   const trip = trips.find((t) => t.id === tripId);
 
   const add = (dayId: string) => {
-    const day = trip!.days.find((d) => d.id === dayId)!;
-    const timed = day.stops.filter((s) => s.start !== undefined);
-    const start = timed.length ? Math.min(Math.max(...timed.map((s) => s.start! + s.durationMin)), 22 * 60) : 9 * 60;
-    saveStop(trip!.id, dayId, {
-      id: uid(), placeId, title: place.name, start, durationMin: place.typicalMinutes, cost: 0,
-      category: place.category === 'food' ? 'food' : place.category === 'stay' ? 'stay' : 'sight',
-    });
+    saveStop(trip!.id, dayId, quickStop(place));
     success(); toast(`Added to ${trip!.title}`);
     close();
   };
