@@ -95,18 +95,32 @@ async function overpass(query: string, signal?: AbortSignal): Promise<OverpassEl
   return [];
 }
 
-/** Dedupe: same name nearby, or within 150 m of an existing pin with a similar name. */
+const words = (s: string) => norm(s).split(' ').filter((w) => w.length > 2);
+
+/**
+ * The same thing under two names: "Jantar Mantar Astronomical Observatory, Delhi" from the map is the catalog's "Jantar Mantar,
+ * New Delhi". Close together and most of the shorter name is in the longer one. Two different places on one square that
+ * merely share a word ("Hotel Plaza Mayor", "Cafe Plaza Mayor") stay apart, and so do same-named places in other cities.
+ */
+function sameThing(p: Place, q: Place): boolean {
+  const near = distanceKm(p, q);
+  const n = norm(p.name), qn = norm(q.name);
+  if (qn === n && near < 25) return true;
+  if (near < 0.15 && (qn.includes(n) || n.includes(qn))) return true;
+  if (near < 0.3) {
+    const a = new Set(words(p.name)), b = new Set(words(q.name));
+    const shared = [...a].filter((w) => b.has(w)).length;
+    return shared >= 2 && shared >= 0.75 * Math.min(a.size, b.size);
+  }
+  return false;
+}
+
+/** Drops what is already known: the same thing nearby, even when it is named a little differently. */
 export function dedupe(found: Place[], have: Place[]): Place[] {
   const out: Place[] = [];
   const all = [...have];
   for (const p of found) {
-    const n = norm(p.name);
-    const dup = all.some((q) => {
-      const qn = norm(q.name);
-      const near = distanceKm(p, q);
-      return (qn === n && near < 25) || (near < 0.15 && (qn.includes(n) || n.includes(qn)));
-    });
-    if (!dup) { out.push(p); all.push(p); }
+    if (!all.some((q) => sameThing(p, q))) { out.push(p); all.push(p); }
   }
   return out;
 }

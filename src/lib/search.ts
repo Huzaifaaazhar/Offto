@@ -231,6 +231,8 @@ function matchesField(p: Place, f: { field: 'region' | 'city' | 'district' | 'st
   const v = p[f.field];
   if (!v) return false;
   if (f.field === 'region') return splitParts(v).some((x) => x === f.value) || v.includes(f.value);
+  // The same district is written both ways ("Jaipur" and "Jaipur district"), so compare without the generic word.
+  if (f.field === 'district' || f.field === 'state') return v === f.value || stripSuffix(v).toLowerCase() === stripSuffix(f.value).toLowerCase();
   return v === f.value;
 }
 

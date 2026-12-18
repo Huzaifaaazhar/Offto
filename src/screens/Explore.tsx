@@ -121,7 +121,8 @@ export default function Explore() {
     ...filters.kinds.map((k) => ({ key: `k-${k}`, label: KIND_BY_KEY[k]?.label ?? k, onRemove: () => setFilters((f) => ({ ...f, kinds: f.kinds.filter((x) => x !== k) })) })),
   ];
 
-  const understood = query.trim() && (interpreted.kinds.length || interpreted.where.length);
+  // A boolean, not the length: a number 0 inside JSX is drawn as a stray "0".
+  const understood = !!query.trim() && interpreted.kinds.length + interpreted.where.length > 0;
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }} onLayout={(e) => setH(e.nativeEvent.layout.height)}>
