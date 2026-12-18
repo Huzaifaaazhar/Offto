@@ -18,6 +18,7 @@ import { enrich } from '@/lib/discover';
 import { googleDirectionsUrl, googleMapsUrl } from '@/lib/places';
 import { CATEGORY, PlaceArt } from '@/components/PlaceArt';
 import { PlaceActions } from '@/components/MarkButtons';
+import { PlaceCountsRow } from '@/components/PlaceCounts';
 import { FixPinSheet } from '@/components/FixPinSheet';
 import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
@@ -171,6 +172,7 @@ function PlaceBody({ shade }: { shade: string }) {
                 <Text variant="small" muted style={{ flex: 1 }}>{place.note}</Text>
               </View>
             ) : null}
+            <PlaceCountsRow placeId={place.id} />
             <View style={{ flexDirection: 'row', gap: space.xl, marginTop: space.sm }}>
               {place.googleRating ? (
                 <View>

@@ -9,6 +9,7 @@ import { whereLine } from '@/lib/flags';
 import { KIND_BY_KEY } from '@/lib/kinds';
 import { CATEGORY, PlaceArt } from './PlaceArt';
 import { MarkButton } from './MarkButtons';
+import { CountsLine } from './PlaceCounts';
 import { Tap, Text } from './ui';
 
 /** Measures the card on press so the preview can grow out of exactly this element. */
@@ -57,6 +58,7 @@ export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; dist
               </View>
             )}
           </View>
+          <CountsLine placeId={place.id} />
         </View>
         <MarkButton placeId={place.id} kind="wishlist" compact name={place.name} />
       </Tap>
@@ -79,6 +81,7 @@ export function PlaceTile({ place, width = 220, height = 290 }: { place: Place; 
         <View style={{ position: 'absolute', left: space.md, right: 58, bottom: space.md, gap: 3 }}>
           <Text variant="title" color="#fff" numberOfLines={3} style={{ fontSize: width > 200 ? 28 : 24, lineHeight: width > 200 ? 30 : 26 }}>{place.name}</Text>
           <Text variant="small" color="rgba(255,255,255,0.86)" numberOfLines={1}>{whereLine(place)}</Text>
+          <CountsLine placeId={place.id} light />
         </View>
       </Tap>
       <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>
