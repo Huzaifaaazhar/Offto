@@ -145,9 +145,20 @@ for everything and lets weight and size carry the hierarchy. Titles are extra bo
 regular. A monospaced face (DM Mono) is kept for things that read like a departure board: times, codes and
 coordinates. Labels are sentence case, not spaced capitals.
 
-**Colour.** A cool off-white page, deep ink-navy text, one coral accent (the `+` and the primary actions) and
-a sea teal for "visited". Photos carry the rest of the colour, and each place page takes its own palette from
-its photo. Dark mode is the same ink navy, not black.
+**Colour.** Three colours, and shades of them, for the whole app:
+- **Powder blue** is the main colour. The page, cards, chips and borders are all tints of it.
+- **Soft lavender** is the second. It means "done" (visited, progress) and it tints quiet secondary surfaces.
+- **Warm sunset peach** is the last. It is the one warm colour, so it is kept for the `+`, primary actions and
+  "wishlist", which keeps the `+` standing out (Von Restorff).
+
+Text is a deep navy from the same blue family, because pale colours cannot carry small text. Peach has two roles:
+`accent` is the fill (dark text sits on it) and `accentInk` is a deeper peach for text and icons on a pale page.
+Dark mode is deep blue with the same three hues lifted. Contrast is checked in `src/__tests__/palette.test.ts`.
+
+**Place pages keep their own colour.** Each place still takes its colour from its photo, but the three base colours
+stay underneath: surfaces are a half-and-half blend of the base and the photo's tint, text stays near the base ink,
+"visited" stays lavender, and the accent is the base peach nudged toward the photo's accent and pushed until it reads.
+A lake page leans cooler, a medieval-tavern page leans warmer, and both are recognisably Offto.
 
 **Structure.** The Feed opens on a "Next up" card for the trip you are on (day, next stop, time, progress),
 so the first thing you see is what happens next. Rows lead with the place name, then one muted line. Sections

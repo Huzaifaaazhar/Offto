@@ -35,8 +35,8 @@ export function PostCard({ post, showPlace = true }: { post: Post; showPlace?: b
     <Card style={{ padding: space.lg, gap: space.sm }}>
       {showPlace && place && (
         <Tap onPress={() => { warmPalette(place.photoUrl); router.push({ pathname: '/place/[id]', params: { id: place.id } }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name="location" size={14} color={c.accent} />
-          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name}, {whereLine(place)}</Text>
+          <Ionicons name="location" size={14} color={c.accentInk} />
+          <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name}, {whereLine(place)}</Text>
         </Tap>
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

@@ -10,13 +10,13 @@ import { photoSource } from '@/data/localPhotos';
 type Tone = { bg: string; line: string; dBg: string; dLine: string };
 
 export const CATEGORY: Record<Category, { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; tone: Tone }> = {
-  landmark: { label: 'Landmark', icon: 'business-outline', tone: { bg: '#E3C7A5', line: '#9A6238', dBg: '#2B2118', dLine: '#8A5E3A' } },
-  nature: { label: 'Nature', icon: 'leaf-outline', tone: { bg: '#BCCDB0', line: '#41694D', dBg: '#17221B', dLine: '#4D7A5B' } },
-  food: { label: 'Food', icon: 'restaurant-outline', tone: { bg: '#EBBFA2', line: '#A4502C', dBg: '#2E1C15', dLine: '#A8583A' } },
-  beach: { label: 'Beach', icon: 'sunny-outline', tone: { bg: '#B4D2D4', line: '#2F6E7A', dBg: '#14262A', dLine: '#3C8493' } },
-  culture: { label: 'Culture', icon: 'color-palette-outline', tone: { bg: '#D2BFD4', line: '#6B4A78', dBg: '#241B29', dLine: '#7E5C8E' } },
-  stay: { label: 'Stay', icon: 'bed-outline', tone: { bg: '#C8D2BF', line: '#4F6A56', dBg: '#1A211C', dLine: '#587862' } },
-  adventure: { label: 'Adventure', icon: 'trail-sign-outline', tone: { bg: '#E4B2A8', line: '#8F3B39', dBg: '#2C1818', dLine: '#A24A47' } },
+  landmark: { label: 'Landmark', icon: 'business-outline', tone: { bg: '#FFD9C6', line: '#B1411C', dBg: '#2E1E1C', dLine: '#C9653F' } },
+  nature: { label: 'Nature', icon: 'leaf-outline', tone: { bg: '#BFE0EE', line: '#2F6C8C', dBg: '#14263A', dLine: '#4A8DB0' } },
+  food: { label: 'Food', icon: 'restaurant-outline', tone: { bg: '#FFD0BC', line: '#A8401F', dBg: '#33201B', dLine: '#D0704A' } },
+  beach: { label: 'Beach', icon: 'sunny-outline', tone: { bg: '#C8E8F2', line: '#2A6F88', dBg: '#12283A', dLine: '#4A95B2' } },
+  culture: { label: 'Culture', icon: 'color-palette-outline', tone: { bg: '#DDD5F5', line: '#5C4AA8', dBg: '#221F45', dLine: '#8B7AD4' } },
+  stay: { label: 'Stay', icon: 'bed-outline', tone: { bg: '#D2CBF0', line: '#5543A0', dBg: '#201D40', dLine: '#7F6FCB' } },
+  adventure: { label: 'Adventure', icon: 'trail-sign-outline', tone: { bg: '#FFC9B0', line: '#9E3A1A', dBg: '#341D17', dLine: '#CF6742' } },
 };
 
 function hash(s: string) {

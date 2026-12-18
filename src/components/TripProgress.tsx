@@ -185,7 +185,7 @@ export function StatusTag({ trip }: { trip: Trip }) {
   const today = todayISO();
   const status = effectiveStatus(trip, today);
   const ended = status === 'active' && tripEnded(trip, today);
-  const color = status === 'done' ? c.visited : ended ? c.warning : status === 'active' ? c.accent : c.textFaint;
+  const color = status === 'done' ? c.visited : ended ? c.warning : status === 'active' ? c.accentInk : c.textFaint;
   const icon = status === 'done' ? 'checkmark-circle' : ended ? 'flag-outline' : status === 'active' ? 'navigate' : 'create-outline';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>

@@ -229,7 +229,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
       <Text variant="title">{title}</Text>
       {action && (
         <Tap onPress={onAction} style={{ minHeight: hit.min, justifyContent: 'center' }}>
-          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{action}</Text>
+          <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{action}</Text>
         </Tap>
       )}
     </View>

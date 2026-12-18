@@ -30,8 +30,8 @@ export function DrawerContent() {
     transform: [{ translateX: interpolate(drawerP.value, [0, 1], [-48, 0]) }],
   }));
   return (
-    <ThemeOverride palette={{ ...dark, bg: '#0A1118', surfaceAlt: '#1A2631', surface: '#111B24' }} mode="dark">
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0A1118' }]}>
+    <ThemeOverride palette={dark} mode="dark">
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: dark.bg }]}>
         <Animated.View style={[{ width: win.width * DRAWER_FRACTION, flex: 1, paddingTop: insets.top + space.lg }, style]}>
           <Inner />
         </Animated.View>

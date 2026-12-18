@@ -198,7 +198,7 @@ function TripBody() {
                               </Text>
                             )}
                             <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: trip.days[l.dayIndex].id, stopId: l.stop.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36 }} accessibilityRole="button" accessibilityLabel={`Edit ${j.mode} ${l.stop.title}`}>
-                              <Ionicons name={j.mode === 'train' ? 'train-outline' : 'airplane-outline'} size={18} color={c.accent} />
+                              <Ionicons name={j.mode === 'train' ? 'train-outline' : 'airplane-outline'} size={18} color={c.accentInk} />
                               <Text variant="body" style={{ flex: 1 }} numberOfLines={1}>{l.stop.title}  <Text variant="small" muted>{stopDetail(l.stop)}</Text></Text>
                               {!round && l.stop.cost ? <Text variant="small" muted>{priceText(l.stop, trip)}</Text> : null}
                             </Tap>
@@ -252,7 +252,7 @@ function TripBody() {
             </View>
             {trip.budget === 0 && spent.total === 0 && (
               <Tap onPress={() => setExpenseOpen(true)} style={{ minHeight: 44, justifyContent: 'center' }}>
-                <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Add expenses to see where the money goes</Text>
+                <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>Add expenses to see where the money goes</Text>
               </Tap>
             )}
           </Card>
@@ -301,11 +301,11 @@ function TripBody() {
 
           <Tap onPress={() => setJournalOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={day.journal ? 'Edit this day\'s journal' : 'Write this day\'s journal'}>
             <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', paddingVertical: 4 }}>
-              <Ionicons name="book-outline" size={16} color={day.journal ? c.accent : c.textFaint} style={{ marginTop: 3 }} />
+              <Ionicons name="book-outline" size={16} color={day.journal ? c.accentInk : c.textFaint} style={{ marginTop: 3 }} />
               {day.journal ? (
                 <Text variant="body" style={{ flex: 1, fontStyle: 'italic' }} numberOfLines={6}>{day.journal}</Text>
               ) : (
-                <Text variant="small" color={c.accent} style={{ fontWeight: '700', minHeight: 24 }}>Write about this day</Text>
+                <Text variant="small" color={c.accentInk} style={{ fontWeight: '700', minHeight: 24 }}>Write about this day</Text>
               )}
             </View>
           </Tap>
@@ -347,8 +347,8 @@ function TripBody() {
                     style={{ marginLeft: indent, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
                     accessibilityRole="button" accessibilityLabel={`Add how you got from ${hopFrom} to ${hopTo}`}
                   >
-                    <Ionicons name="add-circle-outline" size={16} color={c.accent} />
-                    <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{toAirport ? `How did you get to the ${hub(s)}?` : toStay ? `How did you get from the ${hub(prev!)}?` : 'How did you get here?'}</Text>
+                    <Ionicons name="add-circle-outline" size={16} color={c.accentInk} />
+                    <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{toAirport ? `How did you get to the ${hub(s)}?` : toStay ? `How did you get from the ${hub(prev!)}?` : 'How did you get here?'}</Text>
                   </Tap>
                 )}
                 {!askHow && i > 0 && gap > 0 && layover === undefined && (
@@ -376,7 +376,7 @@ function TripBody() {
                         <PlaceArt place={p} style={{ width: 52, height: 52, borderRadius: radius.md }} iconSize={20} />
                       ) : (
                         <View style={{ width: k === 'move' ? 40 : 52, height: k === 'move' ? 40 : 52, borderRadius: radius.md, backgroundColor: isRide(s) || k === 'drive' ? c.accentSoft : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                          <Ionicons name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accent : c.textMuted} />
+                          <Ionicons name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accentInk : c.textMuted} />
                         </View>
                       )}
                       <View style={{ flex: 1, gap: 2 }}>
@@ -542,15 +542,15 @@ function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => v
       <View style={{ gap: space.sm }}>
         {step === 'travel' && (
           <Tap onPress={() => setStep('root')} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
-            <Ionicons name="chevron-back" size={18} color={c.accent} />
-            <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Back</Text>
+            <Ionicons name="chevron-back" size={18} color={c.accentInk} />
+            <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>Back</Text>
           </Tap>
         )}
         {rows.map((k) => (
           <Tap key={k.key} onPress={k.onPress} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={k.label}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: c.surfaceAlt, minHeight: 72 }}>
             <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={k.icon} size={22} color={c.accent} />
+              <Ionicons name={k.icon} size={22} color={c.accentInk} />
             </View>
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">{k.label}</Text>
@@ -712,7 +712,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
     return (
       <Tap onPress={onManage} scaleTo={0.99} accessibilityRole="button" accessibilityLabel="Split costs with friends">
         <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <Ionicons name="people-outline" size={22} color={c.accent} />
+          <Ionicons name="people-outline" size={22} color={c.accentInk} />
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">Split costs with friends</Text>
             <Text variant="small" muted>Add who you travelled with, then mark what each person paid.</Text>
@@ -727,7 +727,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <Text variant="tiny" faint>Splitting with {s.people.join(', ')}</Text>
         <Tap onPress={onManage} accessibilityRole="button" accessibilityLabel="Edit friends" style={{ minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' }}>
-          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Edit</Text>
+          <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>Edit</Text>
         </Tap>
       </View>
       {s.shared === 0 && unconv.length === 0 ? (
@@ -740,7 +740,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
           ) : (
             s.transfers.map((x, i) => (
               <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Ionicons name="swap-horizontal" size={18} color={c.accent} />
+                <Ionicons name="swap-horizontal" size={18} color={c.accentInk} />
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
                   {x.from === ME ? 'You pay' : `${x.from} pays`} {x.to === ME ? 'you' : x.to}
                 </Text>

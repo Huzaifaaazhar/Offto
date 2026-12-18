@@ -39,7 +39,7 @@ export default function Trips() {
               <Card style={{ padding: space.lg, gap: space.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                   <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Ionicons name="airplane" size={22} color={c.accent} />
+                    <Ionicons name="airplane" size={22} color={c.accentInk} />
                   </View>
                   <View style={{ flex: 1 }}>
                     <Text variant="heading" numberOfLines={1}>{t.title}</Text>

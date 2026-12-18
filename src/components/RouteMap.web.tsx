@@ -22,7 +22,7 @@ export function RouteMap({ path, fuel, height }: RouteMapProps) {
   const at = (p: { lat: number; lng: number }) => ({ x: ox + (p.lng - b.minLng) * kx * scale, y: oy + (b.maxLat - p.lat) * scale });
   return (
     <View style={{ height, borderRadius: 20, overflow: 'hidden' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <LinearGradient colors={mode === 'light' ? ['#DCEBF2', '#EAF2EC'] : ['#12202A', '#141C1A']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+      <LinearGradient colors={mode === 'light' ? ['#C9E3F1', '#E2DDF5'] : ['#13213A', '#1E1F42']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
       {w > 0 && path.slice(1).map((p, i) => {
         const a = at(path[i]), z = at(p);
         const len = Math.hypot(z.x - a.x, z.y - a.y);

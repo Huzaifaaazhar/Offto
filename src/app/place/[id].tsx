@@ -55,7 +55,7 @@ function PlaceThemed() {
     document.body.style.backgroundColor = bg;
     return () => { document.documentElement.style.backgroundColor = c.bg; document.body.style.backgroundColor = c.bg; };
   }, [bg, c.bg]);
-  if (!theme) return <PlaceBody shade="#0A0806" />;
+  if (!theme) return <PlaceBody shade="#0F1A2A" />;
   return (
     <ThemeOverride palette={theme.palette} mode={mode}>
       <Animated.View style={[{ flex: 1 }, fade]}><PlaceBody shade={theme.shade} /></Animated.View>
@@ -168,9 +168,9 @@ function PlaceBody({ shade }: { shade: string }) {
                   </View>
                 )}
                 {(place.kinds ?? []).map((k) => (
-                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
-                    <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accent} />
-                    <Text variant="tiny" color={c.accent}>{(KIND_BY_KEY[k]?.label ?? k)}</Text>
+                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accentInk, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
+                    <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accentInk} />
+                    <Text variant="tiny" color={c.accentInk}>{(KIND_BY_KEY[k]?.label ?? k)}</Text>
                   </View>
                 ))}
               </View>
@@ -232,7 +232,7 @@ function PlaceBody({ shade }: { shade: string }) {
               <Text variant="heading">Your reels here</Text>
               {reels.map((r) => (
                 <Card key={r.id} style={{ flexDirection: 'row', alignItems: 'center', padding: space.md, gap: space.md }}>
-                  <Ionicons name={r.platform === 'instagram' ? 'logo-instagram' : r.platform === 'tiktok' ? 'logo-tiktok' : r.platform === 'youtube' ? 'logo-youtube' : 'link'} size={22} color={c.accent} />
+                  <Ionicons name={r.platform === 'instagram' ? 'logo-instagram' : r.platform === 'tiktok' ? 'logo-tiktok' : r.platform === 'youtube' ? 'logo-youtube' : 'link'} size={22} color={c.accentInk} />
                   <Text variant="small" muted numberOfLines={1} style={{ flex: 1 }}>{r.url.replace(/^https?:\/\/(www\.)?/, '')}</Text>
                   <IconButton name="open-outline" label="Open reel" onPress={() => Linking.openURL(r.url)} />
                 </Card>
@@ -300,7 +300,7 @@ function PlaceBody({ shade }: { shade: string }) {
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.sm }}>
         <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.5)' }}>
           <Glass tone="light" />
-          <IconButton name="chevron-back" label="Back" color="#1B1A17" onPress={() => router.back()} />
+          <IconButton name="chevron-back" label="Back" color="#15233A" onPress={() => router.back()} />
         </View>
       </View>
 
@@ -328,8 +328,8 @@ function Detail({ icon, text, onPress }: { icon: React.ComponentProps<typeof Ion
   const { c } = useTheme();
   const row = (
     <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
-      <Ionicons name={icon} size={16} color={onPress ? c.accent : c.textMuted} style={{ marginTop: 2 }} />
-      <Text variant="body" color={onPress ? c.accent : undefined} style={{ flex: 1 }}>{text}</Text>
+      <Ionicons name={icon} size={16} color={onPress ? c.accentInk : c.textMuted} style={{ marginTop: 2 }} />
+      <Text variant="body" color={onPress ? c.accentInk : undefined} style={{ flex: 1 }}>{text}</Text>
     </View>
   );
   return onPress ? <Tap onPress={onPress} minSize={false} accessibilityRole="link">{row}</Tap> : row;

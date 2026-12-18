@@ -80,7 +80,7 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
             {path.map((w, i) => (
               <Tap key={w.id} onPress={() => Linking.openURL(mapsPinUrl(w))} accessibilityRole="link" accessibilityLabel={`Open ${pinName(w, i)} in Maps`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
                 <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                  <Text variant="tiny" color={c.accent} style={{ fontWeight: '800' }}>{i + 1}</Text>
+                  <Text variant="tiny" color={c.accentInk} style={{ fontWeight: '800' }}>{i + 1}</Text>
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text variant="body" numberOfLines={1}>{pinName(w, i)}</Text>

@@ -62,7 +62,7 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
                 ref.current?.animateToRegion({ latitude: (b.minLat + b.maxLat) / 2, longitude: (b.minLng + b.maxLng) / 2, latitudeDelta: b.maxLat - b.minLat, longitudeDelta: b.maxLng - b.minLng }, 450);
               }}
             >
-              <View style={{ width: d, height: d, borderRadius: d / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.text, borderWidth: 3, borderColor: saved ? c.accent : c.surface }}>
+              <View style={{ width: d, height: d, borderRadius: d / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.text, borderWidth: 3, borderColor: saved ? c.accentInk : c.surface }}>
                 <Text variant="small" color={c.bg} style={{ fontWeight: '800' }}>{n}</Text>
               </View>
             </Marker>

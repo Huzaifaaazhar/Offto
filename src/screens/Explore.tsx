@@ -158,8 +158,8 @@ export default function Explore() {
                   ) : null}
                   {interpreted.kinds.map((k) => (
                     <View key={`q-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.accentSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
-                      <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={14} color={c.accent} />
-                      <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
+                      <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={14} color={c.accentInk} />
+                      <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
                     </View>
                   ))}
                   {interpreted.where.map((w) => (

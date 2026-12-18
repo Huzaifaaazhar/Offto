@@ -122,7 +122,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
               />
               {platform && (
                 <View style={{ position: 'absolute', right: 14 }}>
-                  <Ionicons name={PLATFORM_ICON[platform]} size={20} color={c.accent} />
+                  <Ionicons name={PLATFORM_ICON[platform]} size={20} color={c.accentInk} />
                 </View>
               )}
             </View>
@@ -132,7 +132,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
             <Input value={caption} onChangeText={setCaption} placeholder="Paste the caption: we'll suggest places" multiline style={{ minHeight: 76, paddingTop: 12, textAlignVertical: 'top' }} />
           ) : (
             <Tap onPress={() => setShowCaption(true)} style={{ minHeight: hit.min, justifyContent: 'center' }}>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>+ Paste caption to get suggestions</Text>
+              <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>+ Paste caption to get suggestions</Text>
             </Tap>
           )}
         </View>
@@ -154,7 +154,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
                 style={{
                   flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.sm, borderRadius: radius.md,
                   backgroundColor: picked?.id === p.id ? c.accentSoft : c.surfaceAlt,
-                  borderWidth: picked?.id === p.id ? 1.5 : 0, borderColor: c.accent,
+                  borderWidth: picked?.id === p.id ? 1.5 : 0, borderColor: c.accentInk,
                 }}
               >
                 <PlaceArt place={p} style={{ width: 48, height: 48, borderRadius: radius.sm }} iconSize={20} />
@@ -162,7 +162,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
                   <Text variant="bodyStrong" numberOfLines={1}>{p.name}</Text>
                   <Text variant="small" muted numberOfLines={1}>{whereLine(p)}</Text>
                 </View>
-                {picked?.id === p.id && <Ionicons name="checkmark-circle" size={22} color={c.accent} />}
+                {picked?.id === p.id && <Ionicons name="checkmark-circle" size={22} color={c.accentInk} />}
               </Tap>
             ))}
             {loading && results.length < 3 && <Skeleton style={{ height: 64 }} />}

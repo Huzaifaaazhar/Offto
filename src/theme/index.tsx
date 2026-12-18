@@ -16,7 +16,9 @@ export type Palette = {
   text: string;
   textMuted: string;
   textFaint: string;
-  accent: string; // brand + wishlist
+  accent: string; // brand + wishlist, as a fill
+  /** The same peach, deep enough to read as text or an icon on the page. */
+  accentInk: string;
   accentSoft: string;
   onAccent: string;
   visited: string;
@@ -33,52 +35,63 @@ export type Palette = {
   onPillMuted: string;
 };
 
+/**
+ * The palette is three colours and their shades.
+ *  - Powder blue is the main colour: the page, the cards and the chips are all tints of it.
+ *  - Soft lavender is the second: it marks what you have done (visited) and quiet secondary surfaces.
+ *  - Warm sunset peach is the last: it is the one warm colour, so it is only used for the `+`, primary actions and
+ *    "wishlist", which keeps it standing out (Von Restorff).
+ * Text is a deep navy from the same blue family, because pale colours cannot carry small text.
+ * `accent` is the peach fill. `accentInk` is a deeper peach for the places where it is text or an icon on a pale page.
+ */
 export const light: Palette = {
-  bg: '#F6F8FA',
-  surface: '#FFFFFF',
-  surfaceAlt: '#E9EEF2',
-  border: '#DAE1E7',
-  text: '#0E1B27',
-  textMuted: '#52606D',
-  textFaint: '#7B8996',
-  accent: '#E8481F',
-  accentSoft: '#FDE3DA',
-  onAccent: '#FFFFFF',
-  visited: '#0B7A6F',
-  visitedSoft: '#D5EEEA',
-  favorite: '#C23A66',
-  favoriteSoft: '#F6DCE5',
-  warning: '#B26A00',
-  scrim: 'rgba(10,22,34,0.55)',
-  shadow: '#0B1A28',
-  tabBar: 'rgba(246,248,250,0.94)',
-  pill: '#0E1B27',
-  onPill: '#F6F8FA',
-  onPillMuted: 'rgba(246,248,250,0.58)',
+  bg: '#D9ECF6',
+  surface: '#F0F8FC',
+  surfaceAlt: '#C3DFEE',
+  border: '#A9CBE0',
+  text: '#15233A',
+  textMuted: '#3F5169',
+  textFaint: '#5F7189',
+  accent: '#FF9D78',
+  accentInk: '#B1411C',
+  accentSoft: '#FFDFD0',
+  onAccent: '#2A1308',
+  visited: '#5C4AA8',
+  visitedSoft: '#DAD3F3',
+  favorite: '#B1411C',
+  favoriteSoft: '#FFDFD0',
+  warning: '#9A5410',
+  scrim: 'rgba(16,24,52,0.55)',
+  shadow: '#16224A',
+  tabBar: 'rgba(217,236,246,0.94)',
+  pill: '#2A2850',
+  onPill: '#EAF4FA',
+  onPillMuted: 'rgba(234,244,250,0.6)',
 };
 
 export const dark: Palette = {
-  bg: '#0A1118',
-  surface: '#111B24',
-  surfaceAlt: '#1A2631',
-  border: '#273542',
-  text: '#EEF3F7',
-  textMuted: '#9FB0BE',
-  textFaint: '#677786',
-  accent: '#FF6A3D',
-  accentSoft: '#3A211A',
-  onAccent: '#1A0C08',
-  visited: '#4FD1C0',
-  visitedSoft: '#12332F',
-  favorite: '#FF7396',
-  favoriteSoft: '#3B1B26',
-  warning: '#F2A93B',
-  scrim: 'rgba(0,0,0,0.66)',
+  bg: '#0F1A2A',
+  surface: '#172538',
+  surfaceAlt: '#213349',
+  border: '#2E435D',
+  text: '#E4F1F9',
+  textMuted: '#A6BBCD',
+  textFaint: '#6C8298',
+  accent: '#FFAE8C',
+  accentInk: '#FFAE8C',
+  accentSoft: '#3D2620',
+  onAccent: '#2A1308',
+  visited: '#C4B8F5',
+  visitedSoft: '#2A2650',
+  favorite: '#FF9A78',
+  favoriteSoft: '#3D2620',
+  warning: '#F2B15C',
+  scrim: 'rgba(4,8,20,0.66)',
   shadow: '#000000',
-  tabBar: 'rgba(10,17,24,0.94)',
-  pill: '#1B2733',
-  onPill: '#EEF3F7',
-  onPillMuted: 'rgba(238,243,247,0.5)',
+  tabBar: 'rgba(15,26,42,0.94)',
+  pill: '#262A52',
+  onPill: '#E4F1F9',
+  onPillMuted: 'rgba(228,241,249,0.5)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

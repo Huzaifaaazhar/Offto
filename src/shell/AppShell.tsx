@@ -2,6 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { Pager } from './Pager';
 import { PillBar } from './PillBar';
+import { dark } from '@/theme';
 import { DrawerContent, PushedApp } from './Drawer';
 import Feed from '@/screens/Feed';
 import Explore from '@/screens/Explore';
@@ -14,7 +15,7 @@ import You from '@/screens/You';
  */
 export function AppShell() {
   return (
-    <View style={{ flex: 1, backgroundColor: '#0A1118' }}>
+    <View style={{ flex: 1, backgroundColor: dark.bg }}>
       <DrawerContent />
       <PushedApp>
         <Pager

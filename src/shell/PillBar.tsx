@@ -201,7 +201,7 @@ export function PillBar() {
         style={[
           {
             position: 'absolute', backgroundColor: c.accent, overflow: 'hidden',
-            shadowColor: c.accent, shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+            shadowColor: c.accentInk, shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
           },
           plusStyle,
         ]}

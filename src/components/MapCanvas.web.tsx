@@ -46,7 +46,7 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
       <LinearGradient
-        colors={mode === 'light' ? ['#DCEBF2', '#EAF2EC'] : ['#12202A', '#141C1A']}
+        colors={mode === 'light' ? ['#C9E3F1', '#E2DDF5'] : ['#13213A', '#1E1F42']}
         style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
       />
       {[0.2, 0.4, 0.6, 0.8].map((f) => (
@@ -66,7 +66,7 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
               key={`c${cl.items[0].id}:${n}`}
               onPress={() => setZoom(boundsOf(cl.items, 0.35, 0.3))}
               accessibilityLabel={`${n} places, zoom in`}
-              style={{ position: 'absolute', left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: d / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.text, borderWidth: 3, borderColor: saved ? c.accent : c.surface }}
+              style={{ position: 'absolute', left: x - d / 2, top: y - d / 2, width: d, height: d, borderRadius: d / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: c.text, borderWidth: 3, borderColor: saved ? c.accentInk : c.surface }}
             >
               <Text variant="small" color={c.bg} style={{ fontWeight: '800' }}>{n}</Text>
             </Tap>

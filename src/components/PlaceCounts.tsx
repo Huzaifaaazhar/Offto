@@ -42,7 +42,7 @@ export function PlaceCountsRow({ placeId }: { placeId: string }) {
   return (
     <>
       <Signal icon="checkmark-circle" label="visited" value={n.visited} tint={c.visited} />
-      <Signal icon="heart" label="wishlisted" value={n.wishlisted} tint={c.accent} />
+      <Signal icon="heart" label="wishlisted" value={n.wishlisted} tint={c.accentInk} />
     </>
   );
 }
@@ -58,13 +58,13 @@ export function CountsLine({ placeId, light }: { placeId: string; light?: boolea
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {n.visited > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-          <Ionicons name="checkmark-circle" size={12} color={light ? '#9fe3b8' : c.visited} />
+          <Ionicons name="checkmark-circle" size={12} color={light ? '#D4CBFA' : c.visited} />
           <Text variant="tiny" color={col}>{compactCount(n.visited)}</Text>
         </View>
       )}
       {n.wishlisted > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-          <Ionicons name="heart" size={11} color={light ? '#ffb199' : c.accent} />
+          <Ionicons name="heart" size={11} color={light ? '#FFBFA2' : c.accentInk} />
           <Text variant="tiny" color={col}>{compactCount(n.wishlisted)}</Text>
         </View>
       )}

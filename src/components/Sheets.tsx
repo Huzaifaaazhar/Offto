@@ -127,7 +127,7 @@ function RateForm({ placeId }: { placeId: string }) {
       <Text variant="body" muted>{place?.name}{place ? `, ${whereLine(place)}` : ''}</Text>
       <View style={{ alignItems: 'center', gap: 4 }}>
         <Stars value={rating} onChange={setRating} size={44} />
-        <Text variant="bodyStrong" color={rating ? c.accent : c.textFaint}>{rating ? RATING_WORDS[rating] : 'Tap a star'}</Text>
+        <Text variant="bodyStrong" color={rating ? c.accentInk : c.textFaint}>{rating ? RATING_WORDS[rating] : 'Tap a star'}</Text>
       </View>
       <Input
         value={comment} onChangeText={setComment} multiline maxLength={600}
@@ -858,7 +858,7 @@ function AddToTripForm({ placeId }: { placeId: string }) {
         {trips.slice(0, 4).map((t) => (
           <Tap
             key={t.id} onPress={() => setTripId(t.id)}
-            style={{ padding: space.lg, borderRadius: radius.md, backgroundColor: t.id === tripId ? c.accentSoft : c.surfaceAlt, borderWidth: t.id === tripId ? 1.5 : 0, borderColor: c.accent }}
+            style={{ padding: space.lg, borderRadius: radius.md, backgroundColor: t.id === tripId ? c.accentSoft : c.surfaceAlt, borderWidth: t.id === tripId ? 1.5 : 0, borderColor: c.accentInk }}
           >
             <Text variant="bodyStrong">{t.title}</Text>
             <Text variant="small" muted>{tripRange(t.days)}</Text>

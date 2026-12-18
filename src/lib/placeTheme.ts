@@ -52,7 +52,7 @@ export const withAlpha = (hex: string, a: number) => { const [r, g, b] = hexToRg
 
 export type PlaceTheme = { palette: Palette; /** Dark shade of the photo, for the hero gradient and the collapsed bar. */ shade: string };
 
-export function derivePlaceTheme(photoFour: Four | undefined, category: Category, mode: 'light' | 'dark'): PlaceTheme {
+function deriveFromPhoto(photoFour: Four | undefined, category: Category, mode: 'light' | 'dark'): PlaceTheme {
   const tone = CATEGORY[category].tone;
   const four: Four = photoFour ?? [tone.bg, tone.line, tone.dBg, tone.bg];
   const dom0 = rgbToHsl(hexToRgb(four[0])), acc = rgbToHsl(hexToRgb(four[1]));
@@ -81,6 +81,7 @@ export function derivePlaceTheme(photoFour: Four | undefined, category: Category
         textMuted: readable(h, Math.min(tint, 0.18), 0.36, bg, 5.5, true),
         textFaint: readable(h, 0.1, 0.55, bg, 3, true),
         accent,
+        accentInk: accent,
         accentSoft: hslToHex(acc.h, 0.55, 0.88),
         onAccent: contrast('#FFFFFF', accent) >= 4.5 ? '#FFFFFF' : hslToHex(h, 0.3, 0.08),
         scrim: withAlpha(hslToHex(h, 0.3, 0.07), 0.55),
@@ -107,6 +108,7 @@ export function derivePlaceTheme(photoFour: Four | undefined, category: Category
       textMuted: readable(h, 0.1, 0.7, bg, 6, false),
       textFaint: readable(h, 0.08, 0.5, bg, 3, false),
       accent,
+      accentInk: accent,
       accentSoft: hslToHex(acc.h, 0.4, 0.16),
       onAccent: contrast('#FFFFFF', accent) >= 4.5 ? '#FFFFFF' : hslToHex(h, 0.3, 0.08),
       scrim: withAlpha(hslToHex(h, 0.3, 0.03), 0.64),
@@ -145,4 +147,51 @@ export function usePlaceTheme(photoRef: string | undefined, category: Category |
   const { four, settled } = usePlacePalette(photoRef);
   const theme = useMemo(() => (category ? derivePlaceTheme(four, category, mode) : null), [four, category, mode]);
   return { theme, settled };
+}
+
+/** Blends two hex colours; t = 0 gives `a`, t = 1 gives `b`. */
+export function mixHex(a: string, b: string, t: number) {
+  const [r1, g1, b1] = hexToRgb(a), [r2, g2, b2] = hexToRgb(b);
+  const f = (x: number, y: number) => Math.round(x + (y - x) * t).toString(16).padStart(2, '0');
+  return ('#' + f(r1, r2) + f(g1, g2) + f(b1, b2)).toUpperCase();
+}
+
+/**
+ * The app's three base colours (powder blue, soft lavender, warm peach) stay the foundation of every place page. The photo
+ * only leans them its way: surfaces are a blend of the base and the photo's tint, text stays near the base ink, and the
+ * accent is the base peach nudged toward the photo's accent, then pushed until it reads on the page. "Visited" stays lavender.
+ */
+export function derivePlaceTheme(photoFour: Four | undefined, category: Category, mode: 'light' | 'dark'): PlaceTheme {
+  const raw = deriveFromPhoto(photoFour, category, mode);
+  const base = mode === 'dark' ? dark : light;
+  const r = raw.palette;
+  const lean = 0.5;
+  const bg = mixHex(base.bg, r.bg, lean);
+  const accentHsl = rgbToHsl(hexToRgb(mixHex(base.accentInk, r.accent, 0.4)));
+  const accent = readable(accentHsl.h, clamp(accentHsl.s, 0.45, 0.9), accentHsl.l, bg, 4.5, mode === 'light');
+  return {
+    shade: mixHex(mode === 'dark' ? '#0A1220' : '#16224A', raw.shade, lean),
+    palette: {
+      ...r,
+      bg,
+      surface: mixHex(base.surface, r.surface, lean),
+      surfaceAlt: mixHex(base.surfaceAlt, r.surfaceAlt, lean),
+      border: mixHex(base.border, r.border, lean),
+      text: mixHex(base.text, r.text, 0.3),
+      textMuted: readable(rgbToHsl(hexToRgb(base.textMuted)).h, 0.2, mode === 'light' ? 0.36 : 0.7, bg, mode === 'light' ? 5.5 : 6, mode === 'light'),
+      textFaint: readable(rgbToHsl(hexToRgb(base.textFaint)).h, 0.14, mode === 'light' ? 0.5 : 0.5, bg, 3, mode === 'light'),
+      accent,
+      accentInk: accent,
+      accentSoft: mixHex(base.accentSoft, r.accentSoft, 0.35),
+      onAccent: contrast('#FFFFFF', accent) >= 4.5 ? '#FFFFFF' : base.onAccent,
+      visited: base.visited,
+      visitedSoft: base.visitedSoft,
+      favorite: accent,
+      favoriteSoft: mixHex(base.favoriteSoft, r.accentSoft, 0.35),
+      tabBar: withAlpha(bg, 0.94),
+      pill: mixHex(base.pill, r.pill, lean),
+      onPill: base.onPill,
+      onPillMuted: base.onPillMuted,
+    },
+  };
 }

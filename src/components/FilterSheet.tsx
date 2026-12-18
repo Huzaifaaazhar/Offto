@@ -77,7 +77,7 @@ export function FilterSheet({
                   <Text variant="title">{flagEmoji(x.iso)}</Text>
                   <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>{x.name}</Text>
                   <Text variant="small" faint>{x.count}</Text>
-                  <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? c.accent : c.textFaint} />
+                  <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? c.accentInk : c.textFaint} />
                 </Tap>
               );
             })}

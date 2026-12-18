@@ -50,7 +50,7 @@ export function MarkButton({
   const on = mark[kind];
 
   const cfg = {
-    wishlist: { off: 'bookmark-outline', on: 'bookmark', label: 'Wishlist', tint: c.accent, soft: c.accentSoft, msg: ['Added to wishlist', 'Removed from wishlist'] },
+    wishlist: { off: 'bookmark-outline', on: 'bookmark', label: 'Wishlist', tint: c.accentInk, soft: c.accentSoft, msg: ['Added to wishlist', 'Removed from wishlist'] },
     visited: { off: 'checkmark-circle-outline', on: 'checkmark-circle', label: 'Visited', tint: c.visited, soft: c.visitedSoft, msg: ['Marked as visited', 'Unmarked as visited'] },
     favorite: { off: 'heart-outline', on: 'heart', label: 'Favorite', tint: c.favorite, soft: c.favoriteSoft, msg: ['Added to favorites', 'Removed from favorites'] },
   }[kind] as { off: any; on: any; label: string; tint: string; soft: string; msg: [string, string] };
@@ -90,7 +90,7 @@ export function MarkButton({
 
 /* ------------------------- IMDb-style action block ------------------------ */
 
-const GOLD = '#F5A524';
+const GOLD = '#E8814F';
 
 function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, name?: string) {
   const { c } = useTheme();
@@ -153,14 +153,14 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
           accessibilityLabel={wish.on ? 'On your wishlist, tap to remove' : 'Add to wishlist'}
           accessibilityState={{ selected: wish.on }}
           style={{
-            minHeight: hit.primary + 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: wish.on ? c.accent : c.border,
+            minHeight: hit.primary + 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: wish.on ? c.accentInk : c.border,
             backgroundColor: wish.on ? c.accentSoft : 'transparent', paddingHorizontal: space.lg, paddingVertical: 10,
             flexDirection: 'row', alignItems: 'center', gap: space.lg,
           }}
         >
-          <CrossfadeIcon name={wish.on ? 'checkmark' : 'bookmark-outline'} size={28} color={wish.on ? c.accent : c.textMuted} />
+          <CrossfadeIcon name={wish.on ? 'checkmark' : 'bookmark-outline'} size={28} color={wish.on ? c.accentInk : c.textMuted} />
           <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong" color={wish.on ? c.accent : c.text}>{wish.on ? 'Added to wishlist' : 'Add to wishlist'}</Text>
+            <Text variant="bodyStrong" color={wish.on ? c.accentInk : c.text}>{wish.on ? 'Added to wishlist' : 'Add to wishlist'}</Text>
             <Text variant="small" muted>{wish.on ? 'Saved for your next trip' : 'Keep it for when you go'}</Text>
           </View>
           <PulseRing trigger={wish.tick} color={c.accent} radius={radius.md} />
@@ -203,10 +203,10 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
         <Tap
           onPress={() => openRate(placeId)} accessibilityRole="button"
           accessibilityLabel={mine ? `Your rating ${mine.rating} out of 5, tap to change` : 'Rate this place'}
-          style={{ height: hit.min, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: mine ? c.accent : c.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+          style={{ height: hit.min, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: mine ? c.accentInk : c.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}
         >
-          <CrossfadeIcon name={mine ? 'star' : 'star-outline'} size={18} color={c.accent} />
-          <Text variant="bodyStrong" color={mine ? c.accent : c.text}>{mine ? `${mine.rating}/5` : 'Rate'}</Text>
+          <CrossfadeIcon name={mine ? 'star' : 'star-outline'} size={18} color={c.accentInk} />
+          <Text variant="bodyStrong" color={mine ? c.accentInk : c.text}>{mine ? `${mine.rating}/5` : 'Rate'}</Text>
         </Tap>
 
         <Animated.View ref={favRef} collapsable={false} style={fav.style}>
