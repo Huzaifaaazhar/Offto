@@ -43,7 +43,6 @@ export function Screen({
 
   const head = (
     <View style={{ paddingTop: top + BAR, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
-      {kicker ? <Text variant="tiny" faint style={{ marginBottom: 4 }}>{kicker}</Text> : null}
       <Animated.View style={[{ transformOrigin: 'left center' } as any, bigTitle]}>
         <MaskReveal mode="rise">
           <Text variant="display">{title}</Text>

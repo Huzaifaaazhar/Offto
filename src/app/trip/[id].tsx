@@ -63,7 +63,7 @@ function priceText(s: Stop, trip: Trip) {
 function planVsReal(s: Stop, trip: Trip) {
   if (s.plannedCost === undefined || s.plannedCost === s.cost) return '';
   const cur = s.currency ?? trip.currency;
-  return `PLANNED ${money(s.plannedCost, cur)} · REAL ${money(s.cost, cur)}`.toUpperCase();
+  return `Planned ${money(s.plannedCost, cur)}, real ${money(s.cost, cur)}`;
 }
 
 function TripBody() {
@@ -154,7 +154,7 @@ function TripBody() {
         <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: 2 }}>
           <MaskReveal mode="rise"><Text variant="display" numberOfLines={2}>{trip.title}</Text></MaskReveal>
           <Tap onPress={() => setDatesOpen(true)} style={{ minHeight: 44, justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Change trip dates">
-            <Text variant="body" muted>{tripRange(trip.days)}{trip.days[0].date ? '' : '  ·  Add dates'}</Text>
+            <Text variant="body" muted>{tripRange(trip.days)}{trip.days[0].date ? '' : ' (add dates)'}</Text>
           </Tap>
         </View>
 
@@ -178,7 +178,7 @@ function TripBody() {
                     {round && (
                       <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm }}>
                         <Text variant="heading" style={{ flex: 1 }} numberOfLines={1}>
-                          {back ? `${hub(first, first.from)} ⇄ ${hub(first, first.to)}` : `${hub(first, first.from)} → ${hub(first, first.to)} · ${hub(last, last.from)} → ${hub(last, last.to)}`}
+                          {back ? `${hub(first, first.from)} ⇄ ${hub(first, first.to)}` : `${hub(first, first.from)} → ${hub(first, first.to)}, ${hub(last, last.from)} → ${hub(last, last.to)}`}
                         </Text>
                         <Text variant="small" muted>{tk.price ? `${money(tk.price, tk.currency ?? trip.currency)} ticket` : 'Return ticket'}</Text>
                       </View>
@@ -186,9 +186,9 @@ function TripBody() {
                     {tk.journeys.map((j, ji) => (
                       <View key={ji} style={{ gap: 6 }}>
                         {round ? (
-                          <Text variant="tiny" faint>{ji === 0 ? 'GOING' : tk.journeys.length === 2 ? 'COMING BACK' : `${j.mode === 'train' ? 'TRAIN' : 'FLIGHT'} ${ji + 1}`}  ·  {hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `  ·  ${jt(j)}` : ''}</Text>
+                          <Text variant="tiny" faint>{ji === 0 ? 'Going' : tk.journeys.length === 2 ? 'Coming back' : `${j.mode === 'train' ? 'Train' : 'Flight'} ${ji + 1}`}: {hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `, ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `, ${jt(j)}` : ''}</Text>
                         ) : (
-                          <Text variant="heading">{hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `  ·  ${jt(j)}` : ''}</Text>
+                          <Text variant="heading">{hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `, ${jt(j)}` : ''}</Text>
                         )}
                         {j.legs.map((l, li) => (
                           <View key={l.stop.id}>
@@ -247,7 +247,7 @@ function TripBody() {
                 </View>
               ))}
               {spent.foreign.length > 0 && (
-                <Chip label={`Currency rates · ${spent.foreign.join(', ')}`} icon="swap-horizontal" onPress={() => setRatesOpen(true)} />
+                <Chip label={`Currency rates (${spent.foreign.join(', ')})`} icon="swap-horizontal" onPress={() => setRatesOpen(true)} />
               )}
             </View>
             {trip.budget === 0 && spent.total === 0 && (
@@ -266,14 +266,14 @@ function TripBody() {
         {/* Notes on the whole trip */}
         <View style={{ paddingHorizontal: space.lg, marginTop: space.md }}>
           <Tap onPress={() => setNotesOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel="Edit trip notes">
-            <Card style={{ padding: space.lg, gap: space.sm }}>
-              <Text variant="tiny" faint>TRIP NOTES</Text>
+            <Card flat style={{ paddingVertical: space.lg, gap: space.sm }}>
+              <Text variant="tiny" faint>Trip notes</Text>
               {trip.notes || trip.suggestions ? (
                 <>
                   {trip.notes ? <Text variant="body">{trip.notes}</Text> : null}
                   {trip.suggestions ? (
                     <View style={{ gap: 2 }}>
-                      <Text variant="tiny" faint>{"WHAT I'D CHANGE"}</Text>
+                      <Text variant="tiny" faint>{"What I'd change"}</Text>
                       <Text variant="body" muted>{trip.suggestions}</Text>
                     </View>
                   ) : null}
@@ -296,7 +296,7 @@ function TripBody() {
         <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
             <Text variant="title">{dayLabel(day, dayIdx)}</Text>
-            <Text variant="small" muted>{dp.done + dp.skipped > 0 ? `${dp.done} of ${dp.total} done` : `${day.stops.length} ${day.stops.length === 1 ? 'item' : 'items'}`}{dt.total || dt.pending ? ` · ${money(dt.total, trip.currency)}${dt.pending ? '+' : ''}` : ''}</Text>
+            <Text variant="small" muted>{dp.done + dp.skipped > 0 ? `${dp.done} of ${dp.total} done` : `${day.stops.length} ${day.stops.length === 1 ? 'item' : 'items'}`}{dt.total || dt.pending ? `, ${money(dt.total, trip.currency)}${dt.pending ? '+' : ''}` : ''}</Text>
           </View>
 
           <Tap onPress={() => setJournalOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={day.journal ? 'Edit this day\'s journal' : 'Write this day\'s journal'}>
@@ -387,21 +387,21 @@ function TripBody() {
                           </Text>
                         ) : null}
                         <Text variant="small" muted>
-                          {[k === 'move' ? modeOf(s.move?.mode).label : '', stopDetail(s), priceText(s, trip)].filter(Boolean).join(' · ')}
+                          {[k === 'move' ? modeOf(s.move?.mode).label : '', stopDetail(s), priceText(s, trip)].filter(Boolean).join(', ')}
                         </Text>
-                        {isRide(s) && f?.connection ? <Text variant="tiny" faint>{k === 'train' ? 'CONNECTING TRAIN' : 'CONNECTING FLIGHT'}</Text> : null}
+                        {isRide(s) && f?.connection ? <Text variant="tiny" faint>{k === 'train' ? 'Connecting train' : 'Connecting flight'}</Text> : null}
                         {stats && (stats.fuelStops.length > 0 || stats.km) ? (
-                          <Text variant="small" muted>{[stats.fuelStops.length ? `${stats.fuelStops.length} fuel ${stats.fuelStops.length === 1 ? 'stop' : 'stops'}${stats.fuelCost ? ` · ${money(stats.fuelCost, trip.currency)}` : ''}` : '', stats.lPer100 ? `${Math.round(stats.lPer100 * 10) / 10} L/100 km` : ''].filter(Boolean).join(' · ')}</Text>
+                          <Text variant="small" muted>{[stats.fuelStops.length ? `${stats.fuelStops.length} fuel ${stats.fuelStops.length === 1 ? 'stop' : 'stops'}${stats.fuelCost ? `, ${money(stats.fuelCost, trip.currency)}` : ''}` : '', stats.lPer100 ? `${Math.round(stats.lPer100 * 10) / 10} L/100 km` : ''].filter(Boolean).join(', ')}</Text>
                         ) : null}
                         {real ? <Text variant="tiny" faint>{real}</Text> : null}
-                        {st === 'skipped' ? <Text variant="tiny" faint>SKIPPED</Text> : null}
-                        {s.addedOnTrip ? <Text variant="tiny" faint>ADDED ON THE TRIP</Text> : null}
-                        {s.split ? <Text variant="tiny" faint>{`SPLIT ${s.split.among.length} WAYS · PAID BY ${s.split.paidBy.toUpperCase()}`}</Text> : null}
+                        {st === 'skipped' ? <Text variant="tiny" faint>Skipped</Text> : null}
+                        {s.addedOnTrip ? <Text variant="tiny" faint>Added on the trip</Text> : null}
+                        {s.split ? <Text variant="tiny" faint>{`Split ${s.split.among.length} ways, paid by ${s.split.paidBy}`}</Text> : null}
                         {(visited || ownStars) ? (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                             {visited && <Ionicons name="checkmark-circle" size={13} color={c.visited} />}
                             <Text variant="tiny" color={c.visited}>
-                              {visited ? `VISITED${s.actualMin ? ` · ${fmtDuration(s.actualMin).toUpperCase()}` : ''}` : ''}{ownStars ? `${visited ? ' · ' : ''}${'★'.repeat(ownStars)}` : ''}
+                              {visited ? `Visited${s.actualMin ? `, ${fmtDuration(s.actualMin)}` : ''}` : ''}{ownStars ? `${visited ? ', ' : ''}${'★'.repeat(ownStars)}` : ''}
                             </Text>
                           </View>
                         ) : null}
@@ -424,7 +424,7 @@ function TripBody() {
                         {clash.has(s.id) && (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                             <Ionicons name="warning" size={12} color={c.warning} />
-                            <Text variant="tiny" color={c.warning}>OVERLAPS THE STOP BEFORE</Text>
+                            <Text variant="tiny" color={c.warning}>Overlaps the stop before</Text>
                           </View>
                         )}
                       </View>
@@ -444,7 +444,7 @@ function TripBody() {
           })}
 
           {day.stops.length === 0 && (
-            <Card><EmptyState icon="calendar-outline" title="Nothing planned yet" body="Add a place, a flight, a train, a road trip, a hotel or how you got around. Tap a wishlist place to drop it straight in." /></Card>
+            <Card flat><EmptyState icon="calendar-outline" title="This day has no stops" body="Add a place, a flight, a train, a road trip, a hotel or how you got around. Tap a wishlist place to drop it straight in." /></Card>
           )}
 
           {pins.length >= 2 && (
@@ -472,7 +472,7 @@ function TripBody() {
                 <Ionicons name={CAT[e.category].icon} size={20} color={c.textMuted} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong" numberOfLines={1}>{e.title}</Text>
-                  {e.split ? <Text variant="tiny" faint>{`SPLIT ${e.split.among.length} WAYS · PAID BY ${e.split.paidBy.toUpperCase()}`}</Text> : null}
+                  {e.split ? <Text variant="tiny" faint>{`Split ${e.split.among.length} ways, paid by ${e.split.paidBy}`}</Text> : null}
                 </View>
                 <Text variant="bodyStrong">{money(e.amount, e.currency ?? trip.currency)}</Text>
                 <IconButton name="close" label="Remove expense" onPress={() => useApp.getState().removeExpense(trip.id, e.id)} />
@@ -723,9 +723,9 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
   }
   const unconv = Object.entries(s.unconverted);
   return (
-    <Card style={{ padding: space.lg, gap: space.sm }}>
+    <Card flat style={{ paddingVertical: space.lg, gap: space.sm }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-        <Text variant="tiny" faint>SPLITTING · {s.people.join(', ').toUpperCase()}</Text>
+        <Text variant="tiny" faint>Splitting with {s.people.join(', ')}</Text>
         <Tap onPress={onManage} accessibilityRole="button" accessibilityLabel="Edit friends" style={{ minHeight: 44, minWidth: 44, alignItems: 'flex-end', justifyContent: 'center' }}>
           <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Edit</Text>
         </Tap>
@@ -740,7 +740,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
           ) : (
             s.transfers.map((x, i) => (
               <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Ionicons name="arrow-forward-circle-outline" size={18} color={c.accent} />
+                <Ionicons name="swap-horizontal" size={18} color={c.accent} />
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
                   {x.from === ME ? 'You pay' : `${x.from} pays`} {x.to === ME ? 'you' : x.to}
                 </Text>
@@ -799,7 +799,7 @@ function PeopleSheet({ open, onClose, trip }: { open: boolean; onClose: () => vo
           </View>
         ))}
       </View>
-      <Text variant="tiny" faint>REMOVING SOMEONE TAKES THEM OUT OF EVERY SHARED PRICE, AND WHAT THEY PAID BECOMES YOURS.</Text>
+      <Text variant="tiny" faint>Removing someone takes them out of every shared price, and what they paid becomes yours.</Text>
       <SheetFooter>
         <Button label="Done" onPress={onClose} full />
       </SheetFooter>
@@ -812,14 +812,14 @@ function PeopleSheet({ open, onClose, trip }: { open: boolean; onClose: () => vo
 function JournalSheet({ open, onClose, trip, day, label }: { open: boolean; onClose: () => void; trip: Trip; day: Trip['days'][number]; label: string }) {
   const setDayJournal = useApp((s) => s.setDayJournal);
   return (
-    <RubberSheet open={open} onClose={onClose} title={`Journal · ${label}`}>
+    <RubberSheet open={open} onClose={onClose} title={`Journal: ${label}`}>
       <Field label="What happened">
         <Input
           defaultValue={day.journal ?? ''} onChangeText={(v) => setDayJournal(trip.id, day.id, v)}
           placeholder="The best bit, what went wrong, what you ate, who you met…" multiline style={{ minHeight: 180, paddingTop: 12, textAlignVertical: 'top' }}
         />
       </Field>
-      <Text variant="tiny" faint>SAVED ON THIS PHONE AS YOU TYPE. IT GOES INTO YOUR BACKUP AND THE SHARED ITINERARY.</Text>
+      <Text variant="tiny" faint>Saved on this phone as you type. It goes into your backup and the shared itinerary.</Text>
       <SheetFooter>
         <Button label="Done" onPress={onClose} full />
       </SheetFooter>

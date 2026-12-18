@@ -15,10 +15,10 @@ import { Glass } from '@/components/Glass';
 import { TabIcon, type TabKind } from './TabIcon';
 
 const TABS: { key: TabKind; label: string }[] = [
-  { key: 'feed', label: 'FEED' },
-  { key: 'explore', label: 'EXPLORE' },
-  { key: 'trips', label: 'TRIPS' },
-  { key: 'you', label: 'YOU' },
+  { key: 'feed', label: 'Feed' },
+  { key: 'explore', label: 'Explore' },
+  { key: 'trips', label: 'Trips' },
+  { key: 'you', label: 'You' },
 ];
 
 const GAP = 10;
@@ -53,13 +53,13 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
     <Pressable
       onPress={onPress}
       accessibilityRole="tab"
-      accessibilityLabel={label.charAt(0) + label.slice(1).toLowerCase()}
+      accessibilityLabel={label}
       style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
     >
       <Animated.View style={pop}><TabIcon kind={kind} a={a} off={c.onPillMuted} on="#FFFFFF" /></Animated.View>
       <Animated.View style={[{ overflow: 'hidden', alignItems: 'center' }, labelStyle]}>
         <Animated.View style={labelColor}>
-          <Text variant="tiny" color="#FFFFFF" numberOfLines={1} style={{ fontSize: 9, letterSpacing: 0.8 }}>{label}</Text>
+          <Text variant="tiny" color="#ffffff" numberOfLines={1} style={{ fontSize: 10.5, letterSpacing: 0 }}>{label}</Text>
         </Animated.View>
       </Animated.View>
     </Pressable>

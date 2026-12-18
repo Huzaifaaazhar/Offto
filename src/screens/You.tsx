@@ -29,17 +29,17 @@ export default function You() {
   const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
 
   return (
-    <Screen title="You" kicker="YOUR PASSPORT">
+    <Screen title="You">
       <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
         <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
           {[
             // Von Restorff: of the three numbers only the one that is the point of the passport (places you have
             // actually been) is coloured, so the eye lands on it first; the other two are plain ink.
-            { n: visited.length, l: 'VISITED', col: c.visited },
-            { n: countries, l: 'COUNTRIES', col: c.text },
-            { n: wishlist.length, l: 'WISHLIST', col: c.text },
+            { n: visited.length, l: 'Visited', col: c.visited },
+            { n: countries, l: 'Countries', col: c.text },
+            { n: wishlist.length, l: 'Wishlist', col: c.text },
           ].map((s, i) => (
-            <View key={s.l} style={{ flex: 1, paddingVertical: space.lg, alignItems: 'center', borderLeftWidth: i ? StyleSheet.hairlineWidth : 0, borderLeftColor: c.border }}>
+            <View key={s.l} style={{ flex: 1, paddingVertical: space.lg, alignItems: 'center', borderTopWidth: 0 }}>
               <PopNumber value={s.n}><Text variant="display" color={s.col} style={{ fontSize: 54, lineHeight: 56 }}>{s.n}</Text></PopNumber>
               <Text variant="tiny" faint>{s.l}</Text>
             </View>
@@ -62,7 +62,7 @@ export default function You() {
               <Card>
                 <EmptyState
                   icon={tab === 'wishlist' ? 'bookmark-outline' : 'checkmark-circle-outline'}
-                  title={tab === 'wishlist' ? 'Your wishlist is empty' : 'Nothing visited yet'}
+                  title={tab === 'wishlist' ? 'Nothing on your wishlist yet' : 'You have not marked a visit yet'}
                   body={tab === 'wishlist' ? 'Tap the bookmark on any place, or hit + to save one from a reel.' : 'Mark places as visited and they show up here, with your country count.'}
                   action={tab === 'wishlist' ? 'Save a place' : undefined} onAction={() => openSave()}
                 />
@@ -97,7 +97,7 @@ export default function You() {
             })}
             {saves.length === 0 && (
               <Card>
-                <EmptyState icon="film-outline" title="No reels saved yet" body="Paste a reel link when you save a place and it's kept here, tied to the place." action="Save a reel" onAction={() => openSave()} />
+                <EmptyState icon="film-outline" title="No reels saved" body="Paste a reel link when you save a place and it's kept here, tied to the place." action="Save a reel" onAction={() => openSave()} />
               </Card>
             )}
           </View>

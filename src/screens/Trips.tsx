@@ -20,12 +20,12 @@ export default function Trips() {
   const setNewTrip = useUI((s) => s.setNewTrip);
 
   return (
-    <Screen title="Trips" kicker="DAYS · TIMES · COSTS">
+    <Screen title="Trips">
       <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
         <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
         {trips.length === 0 && (
           <Card>
-            <EmptyState icon="map-outline" title="No trips yet" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
+            <EmptyState icon="map-outline" title="You have not planned a trip" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
           </Card>
         )}
         {trips.map((t, ti) => {

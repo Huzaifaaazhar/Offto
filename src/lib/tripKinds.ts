@@ -97,7 +97,7 @@ export const stopDetail = (s: Stop): string => {
     const id = [f.airline, f.number].filter(Boolean).join(' ');
     if (id) bits.push(id);
     if (f.leg === 'back') bits.push('return');
-    if (f.departs !== undefined && f.arrives !== undefined) bits.push(`${fmtTime(f.departs)} → ${fmtTime(f.arrives)}${f.nextDay ? ' +1' : ''}`);
+    if (f.departs !== undefined && f.arrives !== undefined) bits.push(`${fmtTime(f.departs)} to ${fmtTime(f.arrives)}${f.nextDay ? ' +1' : ''}`);
     else if (f.departs !== undefined) bits.push(`departs ${fmtTime(f.departs)}`);
     else if (f.arrives !== undefined) bits.push(`arrives ${fmtTime(f.arrives)}${f.nextDay ? ' +1' : ''}`);
     const m = rideMinutes(f);
@@ -108,7 +108,7 @@ export const stopDetail = (s: Stop): string => {
     if (id) bits.push(id);
     if (f.cls || f.seat) bits.push([f.cls, f.seat ? `seat ${f.seat}` : ''].filter(Boolean).join(', '));
     if (f.leg === 'back') bits.push('return');
-    if (f.departs !== undefined && f.arrives !== undefined) bits.push(`${fmtTime(f.departs)} → ${fmtTime(f.arrives)}${f.nextDay ? ' +1' : ''}`);
+    if (f.departs !== undefined && f.arrives !== undefined) bits.push(`${fmtTime(f.departs)} to ${fmtTime(f.arrives)}${f.nextDay ? ' +1' : ''}`);
     else if (f.departs !== undefined) bits.push(`departs ${fmtTime(f.departs)}`);
     else if (f.arrives !== undefined) bits.push(`arrives ${fmtTime(f.arrives)}${f.nextDay ? ' +1' : ''}`);
     const m = rideMinutes(f);
@@ -116,7 +116,7 @@ export const stopDetail = (s: Stop): string => {
   } else if (k === 'drive' && s.drive) {
     const d = s.drive;
     bits.push(vehicleOf(d.vehicle).label);
-    if (d.departs !== undefined && d.arrives !== undefined) bits.push(`${fmtTime(d.departs)} → ${fmtTime(d.arrives)}${d.nextDay ? ' +1' : ''}`);
+    if (d.departs !== undefined && d.arrives !== undefined) bits.push(`${fmtTime(d.departs)} to ${fmtTime(d.arrives)}${d.nextDay ? ' +1' : ''}`);
     else if (d.departs !== undefined) bits.push(`left ${fmtTime(d.departs)}`);
     const m = rideMinutes(d) ?? (s.durationMin > 0 ? s.durationMin : undefined);
     if (m) bits.push(fmtDuration(m));
@@ -134,5 +134,5 @@ export const stopDetail = (s: Stop): string => {
   } else if (k === 'stay') {
     // dates are shown by the caller, which knows how to format them
   } else if (s.durationMin) bits.push(fmtDuration(s.durationMin));
-  return bits.join(' · ');
+  return bits.join(', ');
 };

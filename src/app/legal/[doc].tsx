@@ -34,7 +34,7 @@ function LegalBody() {
         showsVerticalScrollIndicator={false}
       >
         <View style={{ gap: space.sm }}>
-          <Text variant="tiny" faint>OFFTO</Text>
+          <Text variant="tiny" faint>Offto</Text>
           <MaskReveal mode="rise"><Text variant="display">{d.title}</Text></MaskReveal>
           {d.meta.map((m) => <Text key={m} variant="small" faint>{m}</Text>)}
         </View>

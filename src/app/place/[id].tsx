@@ -16,7 +16,7 @@ import { whereLine } from '@/lib/flags';
 import { KIND_BY_KEY } from '@/lib/kinds';
 import { enrich } from '@/lib/discover';
 import { googleDirectionsUrl, googleMapsUrl } from '@/lib/places';
-import { CATEGORY, PlaceArt } from '@/components/PlaceArt';
+import { PlaceArt } from '@/components/PlaceArt';
 import { PlaceActions } from '@/components/MarkButtons';
 import { PlaceCountsRow } from '@/components/PlaceCounts';
 import { Glass } from '@/components/Glass';
@@ -164,13 +164,13 @@ function PlaceBody({ shade }: { shade: string }) {
                 {place.unesco && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
                     <Ionicons name="ribbon-outline" size={13} color={c.onAccent} />
-                    <Text variant="tiny" color={c.onAccent}>UNESCO WORLD HERITAGE</Text>
+                    <Text variant="tiny" color={c.onAccent}>UNESCO world heritage</Text>
                   </View>
                 )}
                 {(place.kinds ?? []).map((k) => (
                   <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
                     <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accent} />
-                    <Text variant="tiny" color={c.accent}>{(KIND_BY_KEY[k]?.label ?? k).toUpperCase()}</Text>
+                    <Text variant="tiny" color={c.accent}>{(KIND_BY_KEY[k]?.label ?? k)}</Text>
                   </View>
                 ))}
               </View>
@@ -184,7 +184,7 @@ function PlaceBody({ shade }: { shade: string }) {
             <View style={{ flexDirection: 'row', gap: space.xl, marginTop: space.sm }}>
               {place.googleRating ? (
                 <View>
-                  <Text variant="tiny" faint>GOOGLE</Text>
+                  <Text variant="tiny" faint>Google</Text>
                   <Text variant="title">{place.googleRating.toFixed(1)} <Text variant="small" faint>({place.googleRatingCount?.toLocaleString('en-US')})</Text></Text>
                 </View>
               ) : null}
@@ -192,7 +192,7 @@ function PlaceBody({ shade }: { shade: string }) {
           </View>
 
           {(place.address || place.hours || place.priceNote || place.phone || place.website) && (
-            <Card style={{ padding: space.lg, gap: space.md }}>
+            <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
               <Text variant="small" muted>Good to know</Text>
               {place.address ? <Detail icon="location-outline" text={place.address} /> : null}
               {place.hours ? <Detail icon="time-outline" text={place.hours} /> : null}
@@ -202,11 +202,11 @@ function PlaceBody({ shade }: { shade: string }) {
             </Card>
           )}
 
-          <Card style={{ padding: space.lg, gap: space.md }}>
+          <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
             <View style={{ gap: 2 }}>
               <Text variant="small" muted>Location</Text>
-              <Text variant="bodyStrong">{[place.district, place.region, place.state].filter((x, i, a) => x && a.indexOf(x) === i).join(' · ') || whereLine(place, false)}</Text>
-              <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.pinSource === 'you' ? ' · pin set by you' : place.approx ? ' · approximate pin' : ''}</Text>
+              <Text variant="bodyStrong">{[place.district, place.region, place.state].filter((x, i, a) => x && a.indexOf(x) === i).join(', ') || whereLine(place, false)}</Text>
+              <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.pinSource === 'you' ? ', pin set by you' : place.approx ? ', approximate pin' : ''}</Text>
             </View>
             <View style={{ flexDirection: 'row', gap: space.sm }}>
               <Button label="Open map" icon="location" kind="soft" size="md" onPress={() => Linking.openURL(googleMapsUrl(place))} style={{ flex: 1 }} />
@@ -215,7 +215,7 @@ function PlaceBody({ shade }: { shade: string }) {
             <Button label={place.pinSource === 'you' || !place.approx ? 'Fix this pin' : 'Set the exact pin'} icon="pin-outline" kind="ghost" size="md" onPress={() => setPinOpen(true)} full />
           </Card>
 
-          <Card style={{ padding: space.lg, gap: space.md }}>
+          <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View>
                 <Text variant="small" muted>Best time to visit</Text>
@@ -224,7 +224,7 @@ function PlaceBody({ shade }: { shade: string }) {
               <Button label="Add yours" size="md" kind="soft" icon="add" onPress={() => openCompose(id)} />
             </View>
             <BestTimeChart votes={votes} />
-            <Text variant="tiny" faint>BASED ON {votes.reduce((a, b) => a + (b > 0 ? 1 : 0), 0) ? `${place.bestMonths.length ? 'GUIDE + ' : ''}${mine.filter((p) => p.type === 'best_time').length} TRAVELLER VOTES` : 'NO VOTES YET'}</Text>
+            <Text variant="tiny" faint>Based on {votes.reduce((a, b) => a + (b > 0 ? 1 : 0), 0) ? `${place.bestMonths.length ? 'Guide + ' : ''}${mine.filter((p) => p.type === 'best_time').length} traveller votes` : 'No votes yet'}</Text>
           </Card>
 
           {reels.length > 0 && (
@@ -244,19 +244,19 @@ function PlaceBody({ shade }: { shade: string }) {
             <View style={{ gap: space.sm }}>
               <Tap onPress={() => setCreditsOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Credits" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}>
                 <Ionicons name="information-circle-outline" size={15} color={c.textFaint} />
-                <Text variant="tiny" faint>CREDITS</Text>
+                <Text variant="tiny" faint>Credits</Text>
                 <Ionicons name={creditsOpen ? 'chevron-up' : 'chevron-down'} size={12} color={c.textFaint} />
               </Tap>
               {creditsOpen && (
                 <View style={{ gap: 6 }}>
                   {place.sourceUrl ? (
                     <Tap onPress={() => Linking.openURL(place.sourceUrl!)} minSize={false}>
-                      <Text variant="tiny" faint>{`DESCRIPTION: ${(place.blurbSource ?? 'Wikipedia').toUpperCase()} (CC BY-SA)`}</Text>
+                      <Text variant="tiny" faint>{`Description: ${(place.blurbSource ?? 'Wikipedia')} (CC BY-SA)`}</Text>
                     </Tap>
                   ) : null}
                   {place.photoCredit ? (
                     <Tap onPress={place.photoPage ? () => Linking.openURL(place.photoPage!) : undefined} minSize={false}>
-                      <Text variant="tiny" faint>{`PHOTO: ${place.photoCredit.toUpperCase()}`}</Text>
+                      <Text variant="tiny" faint>{`Photo: ${place.photoCredit}`}</Text>
                     </Tap>
                   ) : null}
                 </View>
@@ -272,7 +272,7 @@ function PlaceBody({ shade }: { shade: string }) {
             />
             {shown.map((p) => <PostCard key={p.id} post={p} showPlace={false} />)}
             {shown.length === 0 && (
-              <Card><EmptyState icon="chatbubble-ellipses-outline" title="Be the first" body="Share a tip, the best timing, or a review. It helps the next person who saves this place." action="Write a post" onAction={() => openCompose(id)} /></Card>
+              <Card flat><EmptyState icon="chatbubble-ellipses-outline" title="Nobody has posted about this place" body="Share a tip, the best timing, or a review. It helps the next person who saves this place." action="Write a post" onAction={() => openCompose(id)} /></Card>
             )}
           </View>
         </View>
@@ -286,7 +286,6 @@ function PlaceBody({ shade }: { shade: string }) {
         <LinearGradient colors={['rgba(0,0,0,0.42)', 'transparent', withAlpha(shade, 0.8)]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: shade }, veil]} />
         <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl + 24, gap: 6 }, bigTitle]} pointerEvents="none">
-          <Text variant="tiny" color="rgba(255,255,255,0.9)">{(place.kinds?.[0] ? (KIND_BY_KEY[place.kinds[0]]?.label ?? CATEGORY[place.category].label) : CATEGORY[place.category].label).toUpperCase()}</Text>
           <MaskReveal mode="rise" delay={160}>
             <Text variant="display" color="#fff" numberOfLines={3} style={{ maxWidth: win.width - 2 * space.lg }}>{place.name}</Text>
           </MaskReveal>

@@ -7,7 +7,6 @@ import { EMPTY_MARK, myReview, ratingOf } from '@/store/selectors';
 import { useUI } from '@/store/ui';
 import { success } from '@/lib/haptics';
 import { Tap, Text } from './ui';
-import { Ionicons } from '@expo/vector-icons';
 import { CrossfadeIcon, PulseRing, useBump, usePulse } from './motion';
 
 type Kind = 'wishlist' | 'visited' | 'favorite';
@@ -62,7 +61,7 @@ export function MarkButton({
       fire(); bump(kind === 'favorite' ? 1.5 : 1, kind === 'favorite' ? 10 : 0); success();
       celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso });
     }
-    toast(`${next ? cfg.msg[0] : cfg.msg[1]}${name ? ` · ${name}` : ''}`);
+    toast(`${next ? cfg.msg[0] : cfg.msg[1]}${name ? `: ${name}` : ''}`);
   };
 
   const size = compact ? hit.min : hit.primary;
@@ -115,7 +114,7 @@ function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, n
       fire(); bump(kind === 'favorite' ? 1.6 : kind === 'visited' ? 1.2 : 1, kind === 'favorite' ? 12 : 0); success();
       celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso });
     }
-    toast(`${next ? msg[0] : msg[1]}${name ? ` · ${name}` : ''}`);
+    toast(`${next ? msg[0] : msg[1]}${name ? `: ${name}` : ''}`);
   };
   return { mark, on: mark[kind], press, tick, style };
 }
@@ -124,7 +123,7 @@ function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, n
  * The two big actions on a place page, then a row of numbers.
  *   [ ✓ Added to wishlist ]   outlined, full width, 56pt
  *   [ 👁 Mark as visited   ]   tinted fill, full width, 56pt
- *   ★ 4.6/5      ☆ Rate this      ♡ Favorite
+ *   ★ 4.6  3 ratings            [ Rate ] [ Favorite ]
  * Rating a place also marks it visited, so the three states never disagree.
  */
 export function PlaceActions({ placeId, name }: { placeId: string; name?: string }) {
@@ -188,47 +187,37 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
         </Tap>
       </Animated.View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'stretch', borderTopWidth: 0.5, borderTopColor: c.border, marginTop: space.sm, paddingTop: space.md }}>
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 88 }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
-          <Ionicons name="star" size={28} color={GOLD} />
+      {/* The rating, then two plain buttons. A line of reading with two actions, not three identical icon tiles. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm }}>
+        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
           {avg ? (
             <>
-              <Text variant="title">{avg.avg.toFixed(1)}<Text variant="small" muted>/5</Text></Text>
-              <Text variant="small" faint>{avg.count} {avg.count === 1 ? 'rating' : 'ratings'}</Text>
+              <Text variant="heading"><Text variant="heading" color={GOLD}>★ </Text>{avg.avg.toFixed(1)}</Text>
+              <Text variant="small" muted>{avg.count} {avg.count === 1 ? 'rating' : 'ratings'}</Text>
             </>
           ) : (
-            <>
-              <Text variant="title" faint>–</Text>
-              <Text variant="small" faint>No ratings yet</Text>
-            </>
+            <Text variant="small" muted>No ratings yet</Text>
           )}
         </View>
 
         <Tap
           onPress={() => openRate(placeId)} accessibilityRole="button"
           accessibilityLabel={mine ? `Your rating ${mine.rating} out of 5, tap to change` : 'Rate this place'}
-          style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 88 }}
+          style={{ height: hit.min, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: mine ? c.accent : c.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}
         >
-          <CrossfadeIcon name={mine ? 'star' : 'star-outline'} size={28} color={mine ? c.accent : c.accent} />
-          {mine ? (
-            <>
-              <Text variant="title" color={c.accent}>{mine.rating}<Text variant="small" color={c.accent}>/5</Text></Text>
-              <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>Your rating</Text>
-            </>
-          ) : (
-            <Text variant="bodyStrong" color={c.accent} style={{ marginTop: 6 }}>Rate this</Text>
-          )}
+          <CrossfadeIcon name={mine ? 'star' : 'star-outline'} size={18} color={c.accent} />
+          <Text variant="bodyStrong" color={mine ? c.accent : c.text}>{mine ? `${mine.rating}/5` : 'Rate'}</Text>
         </Tap>
 
-        <Animated.View ref={favRef} collapsable={false} style={[{ flex: 1 }, fav.style]}>
+        <Animated.View ref={favRef} collapsable={false} style={fav.style}>
           <Tap
             onPress={fav.press} accessibilityRole="button" accessibilityState={{ selected: fav.on }}
             accessibilityLabel={fav.on ? 'Favorite, tap to remove' : 'Add to favorites'}
-            style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 2, minHeight: 88 }}
+            style={{ height: hit.min, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: fav.on ? c.favorite : c.border, backgroundColor: fav.on ? c.favoriteSoft : 'transparent', flexDirection: 'row', alignItems: 'center', gap: 6 }}
           >
-            <CrossfadeIcon name={fav.on ? 'heart' : 'heart-outline'} size={28} color={fav.on ? c.favorite : c.textMuted} />
-            <Text variant="bodyStrong" color={fav.on ? c.favorite : c.text} style={{ marginTop: 6 }}>{fav.on ? 'Favorite' : 'Favorite'}</Text>
-            <PulseRing trigger={fav.tick} color={c.favorite} radius={radius.md} />
+            <CrossfadeIcon name={fav.on ? 'heart' : 'heart-outline'} size={18} color={fav.on ? c.favorite : c.textMuted} />
+            <Text variant="bodyStrong" color={fav.on ? c.favorite : c.text}>Favorite</Text>
+            <PulseRing trigger={fav.tick} color={c.favorite} radius={radius.pill} />
           </Tap>
         </Animated.View>
       </View>

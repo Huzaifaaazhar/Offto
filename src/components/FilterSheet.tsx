@@ -57,10 +57,10 @@ export function FilterSheet({
           <Input value={q} onChangeText={setQ} placeholder="Search countries" autoCorrect={false} />
           {regions.length > 1 && (
             <View style={{ gap: space.sm }}>
-              <Text variant="tiny" faint>REGION IN {facets.countries.find((x) => x.iso === value.iso[0])?.name.toUpperCase()}</Text>
+              <Text variant="tiny" faint>Region in {facets.countries.find((x) => x.iso === value.iso[0])?.name}</Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                 {regions.map((r) => (
-                  <Chip key={r.name} label={`${r.name} · ${r.count}`} active={value.region === r.name} onPress={() => onChange({ ...value, region: value.region === r.name ? undefined : r.name })} />
+                  <Chip key={r.name} label={`${r.name} (${r.count})`} active={value.region === r.name} onPress={() => onChange({ ...value, region: value.region === r.name ? undefined : r.name })} />
                 ))}
               </View>
             </View>
@@ -87,7 +87,7 @@ export function FilterSheet({
       ) : (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
           {facets.kinds.map((k) => (
-            <Chip key={k.key} label={`${KIND_BY_KEY[k.key]?.label ?? k.key} · ${k.count}`} icon={KIND_BY_KEY[k.key]?.icon} active={value.kinds.includes(k.key)} onPress={() => toggleKind(k.key)} />
+            <Chip key={k.key} label={`${KIND_BY_KEY[k.key]?.label ?? k.key} (${k.count})`} icon={KIND_BY_KEY[k.key]?.icon} active={value.kinds.includes(k.key)} onPress={() => toggleKind(k.key)} />
           ))}
         </View>
       )}

@@ -134,3 +134,31 @@ The app is built as layers at different distances from the viewer, not one flat 
 | Depth already there | The drawer turns away in perspective, the hero stretches on pull and collapses on scroll, the saved dot flies in an arc. | Arcs, squash and stretch, rubber band |
 
 Limits: this is depth on a phone screen. There is no visionOS target, camera or AR, and Android shows glass as a translucent wash, not a blur.
+
+## Travel feel, and what we took out
+
+A travel app should feel like wayfinding: clear, calm, and built around where you are going next. The look
+follows that.
+
+**Type.** One family, Figtree, in five weights, the way airport and transit signage uses one humanist sans
+for everything and lets weight and size carry the hierarchy. Titles are extra bold, names are bold, body is
+regular. A monospaced face (DM Mono) is kept for things that read like a departure board: times, codes and
+coordinates. Labels are sentence case, not spaced capitals.
+
+**Colour.** A cool off-white page, deep ink-navy text, one coral accent (the `+` and the primary actions) and
+a sea teal for "visited". Photos carry the rest of the colour, and each place page takes its own palette from
+its photo. Dark mode is the same ink navy, not black.
+
+**Structure.** The Feed opens on a "Next up" card for the trip you are on (day, next stop, time, progress),
+so the first thing you see is what happens next. Rows lead with the place name, then one muted line. Sections
+are separated by whitespace and a hairline, not by boxes.
+
+**Removed from the earlier look**, from the "AI slop" checklist: cream background, Instrument Serif and the
+italic headline word, small-caps eyebrows above titles and sections, "·" separators between words, arrows on
+buttons and links ("See all", "Open page"), numbered steps, the pulsing green dot (now a sun icon with plain
+text), the three-icon tile row on the place page (now one rating line plus Rate and Favorite buttons),
+coloured left borders, and cards around every section (sections are flat with a hairline).
+
+**Kept on purpose.** Staggered arrival and mask reveals come from the motion principles above, not from habit.
+Route arrows and times in an itinerary (LHE → LHR, 02:15) are information. The passport stamp stays uppercase
+because it is a stamp. The `+` is still the one strong accent on the tab screens.

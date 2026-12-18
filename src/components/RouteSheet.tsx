@@ -53,20 +53,20 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
 
         <Card style={{ padding: space.lg, gap: space.md }}>
           <View style={{ flexDirection: 'row', gap: space.md }}>
-            <StatBox label="DISTANCE" value={st.km ? `${st.kmFrom === 'pins' ? '~' : ''}${fmtDistance(st.km)}` : 'Not set'} />
-            <StatBox label="TIME" value={st.minutes ? fmtDuration(st.minutes) : 'Not set'} />
+            <StatBox label="Distance" value={st.km ? `${st.kmFrom === 'pins' ? '~' : ''}${fmtDistance(st.km)}` : 'Not set'} />
+            <StatBox label="Time" value={st.minutes ? fmtDuration(st.minutes) : 'Not set'} />
             <StatBox label="BY" value={vehicleOf(stop.drive.vehicle).label} />
           </View>
-          {st.kmFrom === 'pins' && <Text variant="tiny" faint>MEASURED STRAIGHT BETWEEN YOUR PINS, SO THE ROAD IS LONGER. TYPE THE ODOMETER DISTANCE TO REPLACE IT.</Text>}
+          {st.kmFrom === 'pins' && <Text variant="tiny" faint>Measured straight between your pins, so the road is longer. Type the odometer distance to replace it.</Text>}
           {st.fuelStops.length > 0 && (
             <View style={{ flexDirection: 'row', gap: space.md }}>
-              <StatBox label="FUEL" value={`${st.fuelCost ? money(st.fuelCost, curr) : '—'}${Object.keys(st.fuelUnconverted).length ? '+' : ''}`} />
-              <StatBox label="FILLED" value={[st.litres ? `${Math.round(st.litres * 10) / 10} L` : '', st.kwh ? `${Math.round(st.kwh * 10) / 10} kWh` : ''].filter(Boolean).join(' · ') || '—'} />
+              <StatBox label="Fuel" value={`${st.fuelCost ? money(st.fuelCost, curr) : '—'}${Object.keys(st.fuelUnconverted).length ? '+' : ''}`} />
+              <StatBox label="Filled" value={[st.litres ? `${Math.round(st.litres * 10) / 10} L` : '', st.kwh ? `${Math.round(st.kwh * 10) / 10} kWh` : ''].filter(Boolean).join(' · ') || '—'} />
               <StatBox label="AVG / L" value={st.avgPerLitre ? money(Math.round(st.avgPerLitre * 100) / 100, curr) : '—'} />
             </View>
           )}
           {st.lPer100 ? <Text variant="small" muted>About {Math.round(st.lPer100 * 10) / 10} L per 100 km over the road trip.</Text> : null}
-          {Object.keys(st.fuelUnconverted).length > 0 && <Text variant="tiny" faint>{`NOT COUNTED YET (NO RATE): ${Object.entries(st.fuelUnconverted).map(([k, v]) => money(v, k)).join(', ')}`}</Text>}
+          {Object.keys(st.fuelUnconverted).length > 0 && <Text variant="tiny" faint>{`Not counted yet (no rate): ${Object.entries(st.fuelUnconverted).map(([k, v]) => money(v, k)).join(', ')}`}</Text>}
         </Card>
 
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
@@ -84,7 +84,7 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text variant="body" numberOfLines={1}>{pinName(w, i)}</Text>
-                  <Text variant="tiny" faint>{`${w.lat.toFixed(4)}, ${w.lng.toFixed(4)}${w.at !== undefined ? ` · ${fmtTime(w.at)}` : ''}`}</Text>
+                  <Text variant="tiny" faint>{`${w.lat.toFixed(4)}, ${w.lng.toFixed(4)}${w.at !== undefined ? `, ${fmtTime(w.at)}` : ''}`}</Text>
                 </View>
                 <Ionicons name="open-outline" size={16} color={c.textFaint} />
               </Tap>
@@ -102,7 +102,7 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text variant="body" numberOfLines={1}>{s.title}</Text>
-                  <Text variant="tiny" faint>{[s.fuel?.amount ? `${s.fuel.amount} ${fuelOf(s.fuel.fuel).unit}` : '', s.fuel?.pricePer ? `${s.fuel.pricePer} per ${fuelOf(s.fuel.fuel).unit}` : '', s.fuel?.odometerKm ? `${s.fuel.odometerKm} km` : '', s.start !== undefined ? fmtTime(s.start) : ''].filter(Boolean).join(' · ')}</Text>
+                  <Text variant="tiny" faint>{[s.fuel?.amount ? `${s.fuel.amount} ${fuelOf(s.fuel.fuel).unit}` : '', s.fuel?.pricePer ? `${s.fuel.pricePer} per ${fuelOf(s.fuel.fuel).unit}` : '', s.fuel?.odometerKm ? `${s.fuel.odometerKm} km` : '', s.start !== undefined ? fmtTime(s.start) : ''].filter(Boolean).join(', ')}</Text>
                 </View>
                 {s.cost ? <Text variant="bodyStrong">{money(s.cost, s.currency ?? curr)}</Text> : null}
               </Tap>

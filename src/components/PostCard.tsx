@@ -36,16 +36,16 @@ export function PostCard({ post, showPlace = true }: { post: Post; showPlace?: b
       {showPlace && place && (
         <Tap onPress={() => { warmPalette(place.photoUrl); router.push({ pathname: '/place/[id]', params: { id: place.id } }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="location" size={14} color={c.accent} />
-          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name} · {whereLine(place)}</Text>
+          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name}, {whereLine(place)}</Text>
         </Tap>
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.surfaceAlt, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill }}>
           <Ionicons name={meta.icon as any} size={11} color={c.textMuted} />
-          <Text variant="tiny" muted>{meta.label.toUpperCase()}</Text>
+          <Text variant="tiny" muted>{meta.label}</Text>
         </View>
         {post.type === 'review' && post.rating ? <Stars value={post.rating} size={14} /> : null}
-        <Text variant="small" faint>{post.author} · {timeAgo(post.createdAt)}</Text>
+        <Text variant="small" faint>{post.author}, {timeAgo(post.createdAt)}</Text>
       </View>
       {post.type === 'best_time' && post.months?.length ? (
         <Text variant="heading">{monthRanges(post.months.map((m) => m - 1))}</Text>

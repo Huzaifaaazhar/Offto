@@ -13,7 +13,7 @@ import { Button, Card, Chip, IconButton, Input, Tap, Text } from './ui';
 export function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <View style={{ gap: space.sm }}>
-      <Text variant="tiny" faint>{label.toUpperCase()}</Text>
+      <Text variant="tiny" faint>{label}</Text>
       {children}
     </View>
   );
@@ -101,7 +101,7 @@ export function PriceField({
       <Input value={amount} onChangeText={onAmount} placeholder="0" keyboardType="decimal-pad" />
       <CurrencyField value={currency} onChange={onCurrency} also={also} />
       {currency !== tripCurrency && (
-        <Text variant="tiny" faint>IN {currency}. SET THE RATE TO {tripCurrency} ON THE TRIP PAGE TO COUNT IT IN THE TOTAL.</Text>
+        <Text variant="tiny" faint>In {currency}. SET THE RATE TO {tripCurrency} ON THE TRIP PAGE TO COUNT IT IN THE TOTAL.</Text>
       )}
     </Field>
   );
@@ -114,7 +114,7 @@ const QUICK_TIMES = [{ l: 'Morning', m: 9 * 60 }, { l: 'Noon', m: 12 * 60 }, { l
 /** A time of day that can be left out. */
 export function OptionalTime({ label, value, onChange, fallback = 9 * 60 }: { label: string; value: number | undefined; onChange: (v: number | undefined) => void; fallback?: number }) {
   return (
-    <Field label={`${label} ${value === undefined ? '· not set' : fmtTime(value)}`}>
+    <Field label={`${label} ${value === undefined ? '(not set)' : fmtTime(value)}`}>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Chip label="No time" active={value === undefined} onPress={() => onChange(undefined)} />
         {QUICK_TIMES.map((q) => <Chip key={q.l} label={q.l} active={value === q.m} onPress={() => onChange(q.m)} />)}
@@ -133,7 +133,7 @@ export function OptionalDate({
   const quick = addDaysISO(base, chipOffset);
   const offset = value ? Math.round((new Date(value + 'T00:00:00').getTime() - new Date(quick + 'T00:00:00').getTime()) / 86400000) : 0;
   return (
-    <Field label={`${label} ${value ? fmtDay(value) : '· not set'}`}>
+    <Field label={`${label} ${value ? fmtDay(value) : '(not set)'}`}>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Chip label="Not set" active={!value} onPress={() => onChange(undefined)} />
         <Chip label={anchorLabel} active={value === quick} onPress={() => onChange(quick)} />
@@ -172,7 +172,7 @@ export function PinField({ value, onChange, query }: { value: Pin | undefined; o
         {query ? <Button label="Find on a map" icon="map-outline" kind="ghost" size="md" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`)} /> : null}
         {ok && <Button label="Check pin" icon="open-outline" kind="ghost" size="md" onPress={() => Linking.openURL(mapsPinUrl(parseLatLng(text)!))} />}
       </View>
-      {msg ? <Text variant="tiny" color={c.warning}>{msg.toUpperCase()}</Text> : null}
+      {msg ? <Text variant="tiny" color={c.warning}>{msg}</Text> : null}
     </Field>
   );
 }
@@ -193,18 +193,18 @@ export function SplitField({ people, value, onChange }: { people: string[]; valu
     if (next.length) onChange({ ...value, among: next });
   };
   return (
-    <Field label={value ? `Shared · ${among.length} ${among.length === 1 ? 'person' : 'people'}` : 'Shared with friends?'}>
+    <Field label={value ? `Shared with ${among.length} ${among.length === 1 ? 'person' : 'people'}` : 'Shared with friends?'}>
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Chip label="Just mine" active={!value} onPress={() => onChange(undefined)} />
         <Chip label="Split it" icon="people-outline" active={!!value} onPress={() => onChange(value ?? { paidBy: ME, among: all })} />
       </View>
       {value && (
         <>
-          <Text variant="tiny" faint>PAID BY</Text>
+          <Text variant="tiny" faint>Paid by</Text>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
             {all.map((p) => <Chip key={p} label={p} active={value.paidBy === p} onPress={() => onChange({ ...value, paidBy: p })} />)}
           </View>
-          <Text variant="tiny" faint>SPLIT EVENLY BETWEEN</Text>
+          <Text variant="tiny" faint>Split evenly between</Text>
           <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
             {all.map((p) => <Chip key={p} label={p} active={among.includes(p)} onPress={() => toggle(p)} />)}
           </View>
@@ -243,7 +243,7 @@ export function PinsField({ rows, onChange, places }: { rows: PinRow[]; onChange
   };
   const valid = rows.filter((r) => parseLatLng(r.text)).length;
   return (
-    <Field label={`Pins along the way${rows.length ? ` · ${valid} on the map` : ''}`}>
+    <Field label={`Pins along the way${rows.length ? ` (${valid} on the map)` : ''}`}>
       {rows.map((r, i) => {
         const ok = !!parseLatLng(r.text);
         const q = norm(r.label);
@@ -265,7 +265,7 @@ export function PinsField({ rows, onChange, places }: { rows: PinRow[]; onChange
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
               <Button label={busy === r.id ? 'Finding you…' : 'Here'} icon="locate" kind="soft" size="md" onPress={() => here(r.id)} disabled={busy !== null} />
               {r.at !== undefined && <Text variant="tiny" faint>{fmtTime(r.at)}</Text>}
-              {r.text.trim() && !ok && <Text variant="tiny" color={c.warning}>NOT READ YET</Text>}
+              {r.text.trim() && !ok && <Text variant="tiny" color={c.warning}>Not read yet</Text>}
               <View style={{ flex: 1 }} />
               <IconButton name="arrow-up" label={`Move pin ${i + 1} up`} onPress={() => move(i, -1)} size={18} />
               <IconButton name="arrow-down" label={`Move pin ${i + 1} down`} onPress={() => move(i, 1)} size={18} />
@@ -278,8 +278,8 @@ export function PinsField({ rows, onChange, places }: { rows: PinRow[]; onChange
         <Button label="Add a pin" icon="add" kind="soft" size="md" onPress={() => onChange([...rows, newRow()])} />
         <Button label={busy === 'new' ? 'Finding you…' : 'Pin where I am now'} icon="navigate-outline" kind="soft" size="md" onPress={() => here()} disabled={busy !== null} />
       </View>
-      {msg ? <Text variant="tiny" color={c.warning}>{msg.toUpperCase()}</Text> : null}
-      <Text variant="tiny" faint>PINS IN ORDER DRAW THE ROUTE. ADD AS MANY AS YOU LIKE. A PIN WITHOUT READABLE COORDINATES IS NOT SAVED.</Text>
+      {msg ? <Text variant="tiny" color={c.warning}>{msg}</Text> : null}
+      <Text variant="tiny" faint>Pins in order draw the route. Add as many as you like. A pin without readable coordinates is not saved.</Text>
     </Field>
   );
 }

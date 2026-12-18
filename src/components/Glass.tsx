@@ -13,7 +13,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 export type GlassTone = 'dark' | 'light';
 
 const WASH: Record<GlassTone, string> = {
-  dark: Platform.OS === 'android' ? 'rgba(27,23,18,0.9)' : 'rgba(27,23,18,0.58)',
+  dark: Platform.OS === 'android' ? 'rgba(14,27,39,0.9)' : 'rgba(14,27,39,0.58)',
   light: Platform.OS === 'android' ? 'rgba(255,255,255,0.88)' : 'rgba(255,255,255,0.5)',
 };
 

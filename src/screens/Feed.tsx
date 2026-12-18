@@ -6,7 +6,10 @@ import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useGeo } from '@/hooks/useGeo';
-import { distanceKm } from '@/lib/format';
+import { router } from 'expo-router';
+import { distanceKm, fmtDuration, fmtTime, todayISO } from '@/lib/format';
+import { nextUp } from '@/lib/nextUp';
+import { PlaceArt } from '@/components/PlaceArt';
 import { flagEmoji } from '@/lib/flags';
 import { KIND_BY_KEY } from '@/lib/kinds';
 import { buildFacets } from '@/lib/search';
@@ -29,6 +32,7 @@ export default function Feed() {
   const places = useApp((s) => s.places);
   const marks = useApp((s) => s.marks);
   const saves = useApp((s) => s.saves);
+  const trips = useApp((s) => s.trips);
   const posts = useApp((s) => s.posts);
   const openSave = useUI((s) => s.openSave);
   const setIntent = useUI((s) => s.setExploreIntent);
@@ -54,15 +58,44 @@ export default function Feed() {
     return wishlist.map((p) => ({ p, d: distanceKm(geo.pos!, p) })).sort((a, b) => a.d - b.d).slice(0, 3);
   }, [wishlist, geo.pos]);
 
+  const upNext = useMemo(() => nextUp(trips, todayISO()), [trips]);
   const hero = goodNow[Math.floor((new Date().getDate() * 7) % Math.max(1, goodNow.length))];
   let i = 0;
   return (
-    <Screen title="Where to next?" kicker={`${MONTH[month - 1]}  ·  ${wishlist.length} SAVED`}>
+    <Screen title="Where to next?">
+      {upNext && (
+        <Reveal i={i++}>
+          <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>
+            <Tap
+              onPress={() => router.push({ pathname: '/trip/[id]', params: { id: upNext.trip.id } })}
+              scaleTo={0.985} accessibilityRole="button"
+              accessibilityLabel={upNext.stop ? `Next on ${upNext.trip.title}: ${upNext.stop.title}` : `Today on ${upNext.trip.title} is finished`}
+              style={{ backgroundColor: c.pill, borderRadius: radius.lg, padding: space.lg, gap: space.md }}
+            >
+              <Text variant="small" color={c.onPillMuted}>{`${upNext.trip.title}, day ${upNext.dayNumber}`}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+                {upNext.stop?.placeId && places[upNext.stop.placeId] ? (
+                  <PlaceArt place={places[upNext.stop.placeId]} style={{ width: 64, height: 64, borderRadius: radius.md }} />
+                ) : null}
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text variant="title" color={c.onPill} numberOfLines={2}>{upNext.stop ? upNext.stop.title : 'Today is done'}</Text>
+                  <Text variant="small" color={c.onPillMuted}>
+                    {upNext.stop
+                      ? `${upNext.stop.start !== undefined ? `At ${fmtTime(upNext.stop.start)}` : 'No time set'}${upNext.stop.durationMin ? `, about ${fmtDuration(upNext.stop.durationMin)}` : ''}`
+                      : 'Everything planned for today is ticked off or skipped.'}
+                  </Text>
+                </View>
+              </View>
+              <Text variant="small" color={c.onPillMuted}>{`${upNext.done} of ${upNext.total} done today`}</Text>
+            </Tap>
+          </View>
+        </Reveal>
+      )}
       {wishlist.length === 0 && (
         <Reveal i={i++}>
           <View style={{ marginHorizontal: space.lg, marginBottom: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
             <EmptyState
-              title="Nothing saved yet." body="Share a reel, pick the place, and it lives on your map instead of rotting in your saves."
+              title="Your saved reels have nowhere to go yet" body="Paste a reel link, pick the place it shows, and it goes on your map and wishlist instead of sitting in your saves."
               action="Save your first place" onAction={() => openSave()}
             />
           </View>
@@ -78,10 +111,9 @@ export default function Feed() {
             >
               <Text variant="display" color={c.onAccent} style={{ fontSize: 44, lineHeight: 46 }}>{waitingReels}</Text>
               <View style={{ flex: 1 }}>
-                <Text variant="tiny" color={c.onAccent} style={{ opacity: 0.8 }}>{waitingReels === 1 ? 'REEL' : 'REELS'} WAITING</Text>
+                <Text variant="tiny" color={c.onAccent} style={{ opacity: 0.8 }}>{waitingReels === 1 ? 'Reel' : 'Reels'} waiting</Text>
                 <Text variant="bodyStrong" color={c.onAccent}>Give {waitingReels === 1 ? 'it' : 'them'} a place so you can find {waitingReels === 1 ? 'it' : 'them'} on the map.</Text>
               </View>
-              <Ionicons name="arrow-forward" size={20} color={c.onAccent} />
             </Tap>
           </View>
         </Reveal>
@@ -136,7 +168,7 @@ export default function Feed() {
                   <Text variant="title" style={{ fontSize: 30, lineHeight: 34 }}>{flagEmoji(x.iso)}</Text>
                   <View>
                     <Text variant="serifSm" numberOfLines={1}>{x.name}</Text>
-                    <Text variant="tiny" faint>{`${x.count} PLACES`}</Text>
+                    <Text variant="tiny" faint>{`${x.count} places`}</Text>
                   </View>
                 </Tap>
               ))}

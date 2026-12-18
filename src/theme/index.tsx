@@ -34,51 +34,51 @@ export type Palette = {
 };
 
 export const light: Palette = {
-  bg: '#F3EEE3',
-  surface: '#FBF8F1',
-  surfaceAlt: '#E9E2D3',
-  border: '#D9D0BE',
-  text: '#17130E',
-  textMuted: '#675E50',
-  textFaint: '#9A907F',
-  accent: '#E1431B',
-  accentSoft: '#F5DACD',
+  bg: '#F6F8FA',
+  surface: '#FFFFFF',
+  surfaceAlt: '#E9EEF2',
+  border: '#DAE1E7',
+  text: '#0E1B27',
+  textMuted: '#52606D',
+  textFaint: '#7B8996',
+  accent: '#E8481F',
+  accentSoft: '#FDE3DA',
   onAccent: '#FFFFFF',
-  visited: '#1E6A53',
-  visitedSoft: '#D3E5DA',
-  favorite: '#B8325A',
-  favoriteSoft: '#F1D5DD',
-  warning: '#B06A05',
-  scrim: 'rgba(23,19,14,0.55)',
-  shadow: '#2A1F10',
-  tabBar: 'rgba(243,238,227,0.94)',
-  pill: '#1B1712',
-  onPill: '#F3EEE3',
-  onPillMuted: 'rgba(243,238,227,0.56)',
+  visited: '#0B7A6F',
+  visitedSoft: '#D5EEEA',
+  favorite: '#C23A66',
+  favoriteSoft: '#F6DCE5',
+  warning: '#B26A00',
+  scrim: 'rgba(10,22,34,0.55)',
+  shadow: '#0B1A28',
+  tabBar: 'rgba(246,248,250,0.94)',
+  pill: '#0E1B27',
+  onPill: '#F6F8FA',
+  onPillMuted: 'rgba(246,248,250,0.58)',
 };
 
 export const dark: Palette = {
-  bg: '#0F0E0C',
-  surface: '#191814',
-  surfaceAlt: '#24221D',
-  border: '#34312A',
-  text: '#F3EEE3',
-  textMuted: '#AAA290',
-  textFaint: '#706A5B',
+  bg: '#0A1118',
+  surface: '#111B24',
+  surfaceAlt: '#1A2631',
+  border: '#273542',
+  text: '#EEF3F7',
+  textMuted: '#9FB0BE',
+  textFaint: '#677786',
   accent: '#FF6A3D',
-  accentSoft: '#38201A',
+  accentSoft: '#3A211A',
   onAccent: '#1A0C08',
-  visited: '#5BD1A0',
-  visitedSoft: '#15302A',
+  visited: '#4FD1C0',
+  visitedSoft: '#12332F',
   favorite: '#FF7396',
   favoriteSoft: '#3B1B26',
   warning: '#F2A93B',
-  scrim: 'rgba(0,0,0,0.64)',
+  scrim: 'rgba(0,0,0,0.66)',
   shadow: '#000000',
-  tabBar: 'rgba(15,14,12,0.94)',
-  pill: '#2A2721',
-  onPill: '#F3EEE3',
-  onPillMuted: 'rgba(243,238,227,0.5)',
+  tabBar: 'rgba(10,17,24,0.94)',
+  pill: '#1B2733',
+  onPill: '#EEF3F7',
+  onPillMuted: 'rgba(238,243,247,0.5)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
@@ -118,35 +118,42 @@ export const elevation = (level: 1 | 2 | 3 | 4, dark = false) => ({
   elevation: level * 3,
 });
 
-/** Font families. Loaded once in the root layout; the names match the useFonts keys. */
+/**
+ * Type. One family, Figtree: a friendly humanist-geometric sans with open letters, built to read quickly at a glance,
+ * which is what a person needs standing in a street or an airport. Hierarchy comes from weight and size, the way wayfinding
+ * signs do it, not from a second decorative face. DM Mono is kept for one job only: times, airport codes and coordinates,
+ * the small print of a boarding pass.
+ */
 export const fonts = {
-  serif: 'InstrumentSerif_400Regular',
-  serifItalic: 'InstrumentSerif_400Regular_Italic',
+  extra: 'Figtree_800ExtraBold',
+  bold: 'Figtree_700Bold',
+  semi: 'Figtree_600SemiBold',
+  medium: 'Figtree_500Medium',
+  regular: 'Figtree_400Regular',
   mono: 'DMMono_500Medium',
-  sans400: 'DMSans_400Regular',
-  sans500: 'DMSans_500Medium',
-  sans600: 'DMSans_600SemiBold',
-  sans700: 'DMSans_700Bold',
 } as const;
+
+const BY_WEIGHT: Record<number, string> = { 400: fonts.regular, 500: fonts.medium, 600: fonts.semi, 700: fonts.bold, 800: fonts.extra, 900: fonts.extra };
 
 /** Custom fonts ship one file per weight, so a fontWeight in a style is turned into the right family. */
 export function resolveFontFamily(family: string | undefined, weight: string | number | undefined) {
-  if (!family) return undefined;
-  if (!family.startsWith('DMSans')) return family;
-  const w = Number(weight ?? 400) || (weight === 'bold' ? 700 : 400);
-  return w >= 700 ? fonts.sans700 : w >= 600 ? fonts.sans600 : w >= 500 ? fonts.sans500 : fonts.sans400;
+  if (!family || !family.startsWith('Figtree') || weight === undefined) return family;
+  const w = weight === 'bold' ? 700 : weight === 'normal' ? 400 : Number(weight) || 400;
+  return BY_WEIGHT[Math.min(900, Math.max(400, Math.round(w / 100) * 100))] ?? family;
 }
 
-/** Serif for voice (titles, place names), sans for reading, mono for the small print on a ticket. */
+/** Display and titles are heavy and tightly set, like a sign. Reading text is regular. Small labels are plain sentence case. */
 export const type = {
-  display: { fontFamily: fonts.serif, fontSize: 46, lineHeight: 48, letterSpacing: -0.9 },
-  title: { fontFamily: fonts.serif, fontSize: 28, lineHeight: 32, letterSpacing: -0.4 },
-  serifSm: { fontFamily: fonts.serif, fontSize: 21, lineHeight: 24, letterSpacing: -0.2 },
-  heading: { fontFamily: fonts.sans600, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
-  body: { fontFamily: fonts.sans400, fontSize: 15, lineHeight: 22 },
-  bodyStrong: { fontFamily: fonts.sans600, fontSize: 15, lineHeight: 22 },
-  small: { fontFamily: fonts.sans500, fontSize: 13, lineHeight: 18 },
-  tiny: { fontFamily: fonts.mono, fontSize: 10.5, lineHeight: 14, letterSpacing: 0.9 },
+  display: { fontFamily: fonts.extra, fontSize: 38, lineHeight: 41, letterSpacing: -1.1 },
+  title: { fontFamily: fonts.extra, fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
+  serifSm: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
+  heading: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
+  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
+  bodyStrong: { fontFamily: fonts.semi, fontSize: 15, lineHeight: 22 },
+  small: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
+  tiny: { fontFamily: fonts.semi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1 },
+  /** Times, airport codes, coordinates. */
+  code: { fontFamily: fonts.mono, fontSize: 12, lineHeight: 16 },
 };
 
 type Theme = { mode: 'light' | 'dark'; c: Palette };

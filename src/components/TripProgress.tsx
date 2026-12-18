@@ -74,8 +74,8 @@ export function TripStatusCard({ trip }: { trip: Trip }) {
     <>
       <Card style={{ padding: space.lg, gap: space.md }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Text variant="tiny" faint>{STATUS_LABEL[status].toUpperCase()}</Text>
-          {p.total > 0 && <Text variant="small" muted>{p.done} of {p.total} done{p.skipped ? ` · ${p.skipped} skipped` : ''}</Text>}
+          <Text variant="tiny" faint>{STATUS_LABEL[status]}</Text>
+          {p.total > 0 && <Text variant="small" muted>{p.done} of {p.total} done{p.skipped ? `, ${p.skipped} skipped` : ''}</Text>}
         </View>
         {p.total > 0 && <ProgressBar done={p.done} skipped={p.skipped} total={p.total} />}
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
@@ -117,15 +117,15 @@ export function TripSummaryBlock({ trip }: { trip: Trip }) {
   return (
     <View style={{ gap: space.md }}>
       <View style={{ flexDirection: 'row' }}>
-        <Stat n={s.done} label="DONE" />
-        <Stat n={s.skipped} label="SKIPPED" />
-        <Stat n={s.added} label="ADDED" />
-        {s.todo > 0 && <Stat n={s.todo} label="LEFT" />}
+        <Stat n={s.done} label="Done" />
+        <Stat n={s.skipped} label="Skipped" />
+        <Stat n={s.added} label="Added" />
+        {s.todo > 0 && <Stat n={s.todo} label="Left" />}
       </View>
       {(s.plan > 0 || s.actual > 0) && (
         <View style={{ gap: 2 }}>
           <Text variant="body">
-            Planned {money(s.plan, trip.currency)} · Spent {money(s.actual, trip.currency)}
+            Planned {money(s.plan, trip.currency)}, spent {money(s.actual, trip.currency)}
           </Text>
           {s.plan > 0 && diff !== 0 && (
             <Text variant="small" color={diff > 0 ? c.warning : c.visited}>
@@ -140,9 +140,9 @@ export function TripSummaryBlock({ trip }: { trip: Trip }) {
         </View>
       )}
       {(s.photos > 0 || s.rated > 0) && (
-        <Text variant="small" muted>{[s.photos ? `${s.photos} ${s.photos === 1 ? 'photo' : 'photos'}` : '', s.rated ? `${s.rated} ${s.rated === 1 ? 'place' : 'places'} rated` : ''].filter(Boolean).join(' · ')}</Text>
+        <Text variant="small" muted>{[s.photos ? `${s.photos} ${s.photos === 1 ? 'photo' : 'photos'}` : '', s.rated ? `${s.rated} ${s.rated === 1 ? 'place' : 'places'} rated` : ''].filter(Boolean).join(', ')}</Text>
       )}
-      {trip.finishedAt ? <Text variant="tiny" faint>FINISHED {fmtDay(new Date(trip.finishedAt).toISOString().slice(0, 10)).toUpperCase()}</Text> : null}
+      {trip.finishedAt ? <Text variant="tiny" faint>Finished {fmtDay(new Date(trip.finishedAt).toISOString().slice(0, 10))}</Text> : null}
     </View>
   );
 }
@@ -166,7 +166,7 @@ function FinishSheet({ open, onClose, trip }: { open: boolean; onClose: () => vo
       {left > 0 && (
         <View style={{ gap: space.sm }}>
           <Chip label={`Mark the ${left} left as skipped`} icon={skipLeft ? 'checkmark-circle' : 'ellipse-outline'} active={skipLeft} onPress={() => setSkipLeft(!skipLeft)} />
-          <Text variant="tiny" faint>THEY STAY IN YOUR RECORD, GREYED OUT, AND THEIR PRICES STOP COUNTING.</Text>
+          <Text variant="tiny" faint>They stay in your record, greyed out, and their prices stop counting.</Text>
         </View>
       )}
       <SheetFooter>
@@ -190,7 +190,7 @@ export function StatusTag({ trip }: { trip: Trip }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
       <Ionicons name={icon} size={12} color={color} />
-      <Text variant="tiny" color={color}>{(ended ? 'Ended, not finished' : STATUS_LABEL[status]).toUpperCase()}</Text>
+      <Text variant="tiny" color={color}>{(ended ? 'Ended, not finished' : STATUS_LABEL[status])}</Text>
     </View>
   );
 }

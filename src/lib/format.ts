@@ -112,12 +112,12 @@ export const fmtDay = (iso: string) => {
 /** "Mon, 3 Mar", or "Day 2" when the trip has no dates yet. */
 export const dayLabel = (day: { date?: string }, index: number) => (day.date ? fmtDay(day.date) : `Day ${index + 1}`);
 
-/** "Mon, 3 Mar → Fri, 7 Mar · 5 days", or just "5 days" without dates. */
+/** "Mon, 3 Mar to Fri, 7 Mar, 5 days", or just "5 days" without dates. */
 export const tripRange = (days: { date?: string }[]) => {
   const first = days[0]?.date;
   const last = days[days.length - 1]?.date;
   const n = `${days.length} ${days.length === 1 ? 'day' : 'days'}`;
-  return first && last ? `${fmtDay(first)} → ${fmtDay(last)} · ${n}` : n;
+  return first && last ? `${fmtDay(first)} to ${fmtDay(last)}, ${n}` : n;
 };
 
 /** Nights between two YYYY-MM-DD dates. */

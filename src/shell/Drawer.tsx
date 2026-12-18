@@ -30,8 +30,8 @@ export function DrawerContent() {
     transform: [{ translateX: interpolate(drawerP.value, [0, 1], [-48, 0]) }],
   }));
   return (
-    <ThemeOverride palette={{ ...dark, bg: '#14120F', surfaceAlt: '#26231E', surface: '#1E1C17' }} mode="dark">
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#14120F' }]}>
+    <ThemeOverride palette={{ ...dark, bg: '#0A1118', surfaceAlt: '#1A2631', surface: '#111B24' }} mode="dark">
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: '#0A1118' }]}>
         <Animated.View style={[{ width: win.width * DRAWER_FRACTION, flex: 1, paddingTop: insets.top + space.lg }, style]}>
           <Inner />
         </Animated.View>
@@ -101,12 +101,12 @@ function Inner() {
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 60, gap: space.xl }} showsVerticalScrollIndicator={false} bounces>
       <View style={{ gap: 2 }}>
-        <Text variant="tiny" faint>YOUR PASSPORT</Text>
-        <Text variant="display" style={{ fontSize: 52, lineHeight: 54 }}>Offto<Text variant="display" color={c.accent} style={{ fontSize: 52, lineHeight: 54 }}>.</Text></Text>
+        <Text variant="display" style={{ fontSize: 44, lineHeight: 46 }}>Offto</Text>
+        <Text variant="small" muted>Your passport</Text>
       </View>
 
       <View style={{ flexDirection: 'row', gap: space.lg }}>
-        {[{ n: visited.length, l: 'VISITED' }, { n: countries, l: 'COUNTRIES' }, { n: wishlist, l: 'WISHLIST' }].map((s) => (
+        {[{ n: visited.length, l: 'Visited' }, { n: countries, l: 'Countries' }, { n: wishlist, l: 'Wishlist' }].map((s) => (
           <View key={s.l} style={{ gap: 2 }}>
             <Text variant="title" style={{ fontSize: 34, lineHeight: 36 }}>{s.n}</Text>
             <Text variant="tiny" faint>{s.l}</Text>
@@ -117,17 +117,17 @@ function Inner() {
       <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border }} />
 
       <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>APPEARANCE</Text>
+        <Text variant="tiny" faint>Appearance</Text>
         <Segmented value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'Auto' }]} />
       </View>
 
       <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>CURRENCY FOR NEW TRIPS</Text>
+        <Text variant="tiny" faint>Currency for new trips</Text>
         <CurrencyField value={currency} onChange={setCurrency} />
       </View>
 
       <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>YOUR DATA</Text>
+        <Text variant="tiny" faint>Your data</Text>
         <Button label={busy === 'save' ? 'Making your backup…' : 'Back up to Drive or Files'} icon="cloud-upload-outline" size="md" onPress={doBackup} disabled={busy !== null} full />
         <Button label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'} icon="cloud-download-outline" kind="soft" size="md" onPress={doRestore} disabled={busy !== null} full />
         <Text variant="small" faint>
@@ -137,7 +137,7 @@ function Inner() {
       </View>
 
       <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>{`PLACES IN THE APP · ${all.length}`}</Text>
+        <Text variant="tiny" faint>{`Places in the app: ${all.length}`}</Text>
         {importing ? (
           <View style={{ gap: space.sm }}>
             <Input value={json} onChangeText={setJson} placeholder='[{"id":"…","name":"…","lat":0,"lng":0}]' multiline autoCapitalize="none" autoCorrect={false}
@@ -156,7 +156,7 @@ function Inner() {
       </View>
 
       <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>ABOUT</Text>
+        <Text variant="tiny" faint>About</Text>
         {([['privacy', 'Privacy policy', 'shield-checkmark-outline'], ['terms', 'Terms and conditions', 'document-text-outline']] as const).map(([doc, label, icon]) => (
           <Tap key={doc} onPress={() => { setDrawer(false); setTimeout(() => router.push({ pathname: '/legal/[doc]', params: { doc } }), 260); }}
             accessibilityRole="button" accessibilityLabel={label}
@@ -166,7 +166,7 @@ function Inner() {
             <Ionicons name="chevron-forward" size={16} color={c.textFaint} />
           </Tap>
         ))}
-        <Text variant="small" faint>{`Offto ${APP_VERSION} · Policy and terms version ${LEGAL.version}`}</Text>
+        <Text variant="small" faint>{`Offto ${APP_VERSION}, policy and terms version ${LEGAL.version}`}</Text>
       </View>
 
       <View style={{ gap: space.sm }}>

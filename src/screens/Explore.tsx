@@ -149,12 +149,12 @@ export default function Explore() {
           header={
             <View style={{ gap: space.sm }}>
               <Text variant="tiny" faint>
-                {`${shownLocal.length} ${shownLocal.length === 1 ? 'PLACE' : 'PLACES'}${mode !== 'all' ? ` · ${mode.toUpperCase()}` : ''}`}
+                {`${shownLocal.length} ${shownLocal.length === 1 ? 'place' : 'places'}${mode !== 'all' ? `, ${mode}` : ''}`}
               </Text>
               {(chips.length > 0 || understood) && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
                   {understood ? (
-                    <Text variant="tiny" faint>SHOWING</Text>
+                    <Text variant="tiny" faint>Showing</Text>
                   ) : null}
                   {interpreted.kinds.map((k) => (
                     <View key={`q-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.accentSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
@@ -191,7 +191,7 @@ export default function Explore() {
               liveBusy || live.length > 0 ? undefined : (
                 <EmptyState
                   icon="compass-outline"
-                  title={mode === 'all' ? 'No places match' : `Nothing in ${mode} yet`}
+                  title={mode === 'all' ? 'No place fits those filters' : `No ${mode} places yet`}
                   body={mode === 'all' ? 'Try fewer filters, or a different spelling.' : 'Tap the bookmark on a place to add it.'}
                 />
               )
@@ -199,7 +199,7 @@ export default function Explore() {
             ListFooterComponent={
               mode === 'all' && query.trim().length >= 3 ? (
                 <View style={{ gap: space.sm, marginTop: space.lg }}>
-                  <Text variant="tiny" faint>FROM THE MAP</Text>
+                  <Text variant="tiny" faint>From the map</Text>
                   {live.map((p) => <PlaceRow key={p.id} place={p} beforeOpen={() => upsertPlace(p)} />)}
                   {liveBusy && <><Skeleton style={{ height: 88 }} /><Skeleton style={{ height: 88 }} /></>}
                   {!liveBusy && live.length === 0 && (
@@ -233,7 +233,7 @@ export default function Explore() {
             placeholderTextColor={c.textFaint}
             autoCorrect={false}
             returnKeyType="search"
-            style={[{ flex: 1, height: 52, color: c.text, fontSize: 15, fontFamily: 'DMSans_400Regular' }, ({ outlineStyle: 'none' } as any)]}
+            style={[{ flex: 1, height: 52, color: c.text, fontSize: 15, fontFamily: 'Figtree_400Regular' }, ({ outlineStyle: 'none' } as any)]}
             accessibilityLabel="Search places"
           />
           {query ? (

@@ -59,7 +59,7 @@ function Form({ placeId, onClose }: { placeId: string; onClose: () => void }) {
       <Text variant="body" muted>{place.name}</Text>
       <View style={{ gap: 2 }}>
         <Text variant="small" muted>Now: {place.lat.toFixed(6)}, {place.lng.toFixed(6)}</Text>
-        <Text variant="tiny" faint>{status.toUpperCase()}</Text>
+        <Text variant="tiny" faint>{status}</Text>
       </View>
       <Field label="Exact location">
         <Input value={text} onChangeText={(v) => { setText(v); setMsg(''); }} placeholder="Coordinates, or a full Google Maps link" autoCapitalize="none" autoCorrect={false} />
@@ -69,9 +69,9 @@ function Form({ placeId, onClose }: { placeId: string; onClose: () => void }) {
           {parsed ? <Button label="Check this pin" icon="open-outline" kind="ghost" size="md" onPress={() => Linking.openURL(mapsPinUrl(parsed))} /> : null}
         </View>
         {text.trim() && !parsed ? (
-          <Text variant="tiny" color={c.warning}>{/https?:\/\//i.test(text) ? 'CANNOT READ A SHORT LINK. OPEN IT IN MAPS AND PASTE THE FULL ADDRESS FROM THE BROWSER BAR.' : 'ENTER LATITUDE AND LONGITUDE, E.G. 31.5204, 74.3587'}</Text>
+          <Text variant="tiny" color={c.warning}>{/https?:\/\//i.test(text) ? 'Cannot read a short link. Open it in Maps and paste the full address from the browser bar.' : 'Enter latitude and longitude, e.g. 31.5204, 74.3587'}</Text>
         ) : null}
-        {msg ? <Text variant="tiny" color={c.warning}>{msg.toUpperCase()}</Text> : null}
+        {msg ? <Text variant="tiny" color={c.warning}>{msg}</Text> : null}
       </Field>
       {parsed && moved !== undefined ? (
         <Text variant="small" color={far ? c.warning : undefined} muted={!far}>

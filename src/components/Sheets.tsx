@@ -113,7 +113,7 @@ function RateForm({ placeId }: { placeId: string }) {
   const save = () => {
     ratePlace(placeId, rating, comment);
     fire(); success();
-    toast(`Rated ${rating}/5${visited ? '' : ' · marked as visited'}${place ? ` · ${place.name}` : ''}`);
+    toast(`Rated ${rating}/5${visited ? '' : ', marked as visited'}${place ? `: ${place.name}` : ''}`);
     setTimeout(close, 240);
   };
   const remove = () => {
@@ -124,7 +124,7 @@ function RateForm({ placeId }: { placeId: string }) {
 
   return (
     <>
-      <Text variant="body" muted>{place?.name}{place ? ` · ${whereLine(place)}` : ''}</Text>
+      <Text variant="body" muted>{place?.name}{place ? `, ${whereLine(place)}` : ''}</Text>
       <View style={{ alignItems: 'center', gap: 4 }}>
         <Stars value={rating} onChange={setRating} size={44} />
         <Text variant="bodyStrong" color={rating ? c.accent : c.textFaint}>{rating ? RATING_WORDS[rating] : 'Tap a star'}</Text>
@@ -200,9 +200,9 @@ interface RLeg { from?: string; to?: string; number: string; departs?: number; a
 /** How long a journey took. Optional: the clock times are used when this is left alone, and it matters when they span time zones. */
 function TimeTaken({ minutes, onChange, clock, label = 'Time on board' }: { minutes: number; onChange: (v: number) => void; clock?: number; label?: string }) {
   return (
-    <Field label={`${label} · optional`}>
+    <Field label={`${label} (optional)`}>
       <Stepper value={minutes} onChange={onChange} step={15} format={(v) => (v > 0 ? fmtDuration(v) : clock ? `${fmtDuration(clock)} from the clock times` : 'Not set')} min={0} max={72 * 60} />
-      {minutes > 0 && clock !== undefined && clock !== minutes && <Text variant="tiny" faint>THE CLOCK TIMES ALONE GIVE {fmtDuration(clock).toUpperCase()}. THIS ONE WINS, SO TIME ZONES DO NOT THROW IT OFF.</Text>}
+      {minutes > 0 && clock !== undefined && clock !== minutes && <Text variant="tiny" faint>The clock times alone give {fmtDuration(clock)}. This one wins, so time zones do not throw it off.</Text>}
     </Field>
   );
 }
@@ -467,12 +467,12 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
               {isBack ? 'The way back of a return ticket. Its price is counted once, on the way out.' : `Part of a ticket with ${ticketLegs} ${V.noun}s. One price covers them all.`}
             </Text>
           )}
-          <Field label={`${V.carrier} and ${V.number.toLowerCase()} · optional`}>
+          <Field label={`${V.carrier} and ${V.number.toLowerCase()} (optional)`}>
             <Input value={d.airline} onChangeText={(v) => up({ airline: v })} placeholder={V.carrierPh} />
             <Input value={d.number} onChangeText={(v) => up({ number: v })} placeholder={V.numberPh} autoCapitalize="characters" autoCorrect={false} />
           </Field>
           {kind === 'train' && (
-            <Field label="Class, coach and seat · optional">
+            <Field label="Class, coach and seat (optional)">
               <Input value={d.cls} onChangeText={(v) => up({ cls: v })} placeholder="e.g. AC Business, coach 3" />
               <Input value={d.seat} onChangeText={(v) => up({ seat: v })} placeholder="Seat or berth (optional)" autoCapitalize="characters" autoCorrect={false} />
             </Field>
@@ -517,7 +517,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
                         <Field label={last ? (kind === 'flight' ? 'Landing at' : 'Arriving at') : 'Connecting at'}>
                           <Input value={legTo(i)} onChangeText={(v) => upLeg(i, { to: v })} placeholder={last ? V.place.split(',')[0] : `Connecting ${V.hub}`} autoCapitalize={kind === 'flight' ? 'characters' : 'words'} autoCorrect={false} />
                         </Field>
-                        <Field label={`${V.number} · optional`}>
+                        <Field label={`${V.number} (optional)`}>
                           <Input value={l.number} onChangeText={(v) => upLeg(i, { number: v })} placeholder="Optional" autoCapitalize="characters" autoCorrect={false} />
                         </Field>
                         <OptionalTime label="Departs" value={l.departs} onChange={(v) => upLeg(i, { departs: v })} fallback={20 * 60} />
@@ -561,7 +561,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
             </Field>
           )}
           <TimeTaken minutes={d.minutes} onChange={(v) => up({ minutes: v })} clock={clockDur} label="How long it took" />
-          <Field label="Distance in km · optional">
+          <Field label="Distance in km (optional)">
             <Input value={d.distance} onChangeText={(v) => up({ distance: v })} placeholder="From the odometer or the map. Left empty, it is measured along your pins." keyboardType="decimal-pad" />
           </Field>
           <PinsField rows={d.pins} onChange={(pins) => up({ pins })} places={places} />
@@ -589,19 +589,19 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
               {FUELS.map((f) => <Chip key={f.value} label={f.label} icon={f.icon} active={d.fuel === f.value} onPress={() => up({ fuel: f.value })} />)}
             </View>
           </Field>
-          <Field label="Station · optional">
+          <Field label="Station (optional)">
             <Input value={d.station} onChangeText={(v) => up({ station: v })} placeholder="e.g. Shell, PSO, Total" />
           </Field>
-          <Field label={`How much (${fuelOf(d.fuel).unit}) · optional`}>
+          <Field label={`How much (${fuelOf(d.fuel).unit}) (optional)`}>
             <Input value={d.fAmount} onChangeText={(v) => up({ fAmount: v })} placeholder="0" keyboardType="decimal-pad" />
           </Field>
-          <Field label={`Price per ${fuelOf(d.fuel).unit} · optional`}>
+          <Field label={`Price per ${fuelOf(d.fuel).unit} (optional)`}>
             <Input value={d.pricePer} onChangeText={(v) => up({ pricePer: v })} placeholder="0" keyboardType="decimal-pad" />
           </Field>
           {fm?.derived === 'total' && <Text variant="small" muted>Total worked out from {d.fAmount} {fuelOf(d.fuel).unit} at {d.pricePer}: {fm.total}</Text>}
           {fm?.derived === 'pricePer' && <Text variant="small" muted>That is {fm.pricePer} per {fuelOf(d.fuel).unit}.</Text>}
           <OptionalTime label="At" value={d.start} onChange={(v) => up({ start: v })} />
-          <Field label="Odometer in km · optional">
+          <Field label="Odometer in km (optional)">
             <Input value={d.odo} onChangeText={(v) => up({ odo: v })} placeholder="e.g. 48210" keyboardType="decimal-pad" />
           </Field>
           <PinField value={d.pin} onChange={(pin) => up({ pin })} query={d.station ? `${d.station} fuel station` : 'fuel station'} />
@@ -634,8 +634,8 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
             <Input value={d.title} onChangeText={(v) => up({ title: v, placeId: linked && v !== linked.name ? undefined : d.placeId })} placeholder={kind === 'stay' ? 'Hotel, hostel, apartment…' : 'Place or activity'} />
             {linked ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Chip label={`Offto place · ${linked.name}`} icon="location" active onPress={() => up({ placeId: undefined })} />
-                <Text variant="tiny" faint>TAP TO UNLINK</Text>
+                <Chip label={`Offto place: ${linked.name}`} icon="location" active onPress={() => up({ placeId: undefined })} />
+                <Text variant="tiny" faint>Tap to unlink</Text>
               </View>
             ) : matches.length > 0 ? (
               <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
@@ -681,7 +681,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
         />
       )}
       {!isBack && existing && d.visited && wasPlanned !== undefined && wasPlanned > 0 && (
-        <Text variant="tiny" faint>{`PLANNED ${money(wasPlanned, existing.currency ?? tripCur).toUpperCase()}. THE PRICE ABOVE IS WHAT IT REALLY COST.`}</Text>
+        <Text variant="tiny" faint>{`Planned ${money(wasPlanned, existing.currency ?? tripCur)}. The price above is what it really cost.`}</Text>
       )}
       {!isBack && parseAmount(d.amount) > 0 && <SplitField people={trip?.people ?? []} value={d.split} onChange={(v) => up({ split: v })} />}
 
@@ -705,7 +705,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
           <Chip label="Skipped" icon="remove-circle-outline" active={d.skipped} onPress={() => up({ visited: false, skipped: true })} />
         </View>
         {d.skipped && (
-          <Text variant="tiny" faint>{ride ? 'STAYS IN YOUR RECORD. A TICKET YOU BOUGHT STILL COUNTS IN THE TOTAL.' : 'STAYS IN YOUR RECORD, GREYED OUT. ITS PRICE IS NOT COUNTED.'}</Text>
+          <Text variant="tiny" faint>{ride ? 'Stays in your record. A ticket you bought still counts in the total.' : 'Stays in your record, greyed out. Its price is not counted.'}</Text>
         )}
       </Field>
       {showVisit && d.visited && (
@@ -786,7 +786,7 @@ function NewTripForm() {
       <Field label="Trip name (optional)">
         <Input value={title} onChangeText={setTitle} placeholder={destination ? `Trip to ${destination}` : 'Trip name'} />
       </Field>
-      <Field label={dated ? `Starts ${fmtDay(startDate)}` : 'Dates · not set yet'}>
+      <Field label={dated ? `Starts ${fmtDay(startDate)}` : 'Dates (not set yet)'}>
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
           <Chip label="Dates later" icon="calendar-clear-outline" active={!dated} onPress={() => setDated(false)} />
           {[{ l: 'Today', o: 0 }, { l: 'Next week', o: 7 }, { l: 'In a month', o: 30 }].map((o) => (
@@ -868,7 +868,7 @@ function AddToTripForm({ placeId }: { placeId: string }) {
       {trip && (
         <Field label="Which day?">
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-            {trip.days.map((d, i) => <Chip key={d.id} label={d.date ? `Day ${i + 1} · ${fmtDay(d.date)}` : `Day ${i + 1}`} onPress={() => add(d.id)} />)}
+            {trip.days.map((d, i) => <Chip key={d.id} label={d.date ? `Day ${i + 1}, ${fmtDay(d.date)}` : `Day ${i + 1}`} onPress={() => add(d.id)} />)}
           </View>
         </Field>
       )}

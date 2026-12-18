@@ -14,7 +14,7 @@ import You from '@/screens/You';
  */
 export function AppShell() {
   return (
-    <View style={{ flex: 1, backgroundColor: '#14120F' }}>
+    <View style={{ flex: 1, backgroundColor: '#0A1118' }}>
       <DrawerContent />
       <PushedApp>
         <Pager

@@ -7,7 +7,7 @@ import Animated, {
   Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { fonts, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
+import { hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
 
@@ -207,10 +207,16 @@ export function Segmented<T extends string>({
 
 /* ---------------------------------- Layout -------------------------------- */
 
-export function Card({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+/**
+ * A box for things that are objects in their own right (a stop, an expense, the budget). Supporting information on a page
+ * is `flat`: no box, only a hairline above it, so a page reads as a sequence of sections and not as a stack of cards.
+ */
+export function Card({ children, style, flat }: { children: React.ReactNode; style?: StyleProp<ViewStyle>; flat?: boolean }) {
   const { c } = useTheme();
   return (
-    <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }, style]}>
+    <View style={[flat
+      ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }
+      : { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }, style]}>
       {children}
     </View>
   );
@@ -223,20 +229,18 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
       <Text variant="title">{title}</Text>
       {action && (
         <Tap onPress={onAction} style={{ minHeight: hit.min, justifyContent: 'center' }}>
-          <Text variant="tiny" color={c.accent}>{`${action.toUpperCase()} →`}</Text>
+          <Text variant="small" color={c.accent} style={{ fontWeight: '700' }}>{action}</Text>
         </Tap>
       )}
     </View>
   );
 }
 
-/** No icon in a circle. An empty place says one thing in serif and offers one way forward. */
+/** No icon in a circle, no decorative rule. An empty place says what is missing and offers one way forward. */
 export function EmptyState({ title, body, action, onAction }: { icon?: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
-  const { c } = useTheme();
   return (
     <View style={{ padding: space.xl, gap: space.sm, alignItems: 'flex-start' }}>
-      <View style={{ width: 28, height: 2, backgroundColor: c.accent, marginBottom: space.xs }} />
-      <Text variant="title" style={{ fontFamily: fonts.serifItalic }}>{title}</Text>
+      <Text variant="title">{title}</Text>
       <Text variant="body" muted style={{ maxWidth: 320 }}>{body}</Text>
       {action && <Button label={action} onPress={onAction} size="md" style={{ marginTop: space.md }} />}
     </View>

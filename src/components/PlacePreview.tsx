@@ -11,7 +11,7 @@ import { useUI, type Rect } from '@/store/ui';
 import { bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
 import { MONTHS, timeAgo } from '@/lib/format';
 import { ExpandPanel } from './ExpandPanel';
-import { CATEGORY, PlaceArt } from './PlaceArt';
+import { PlaceArt } from './PlaceArt';
 import { PlaceActions } from './MarkButtons';
 import { BestTimeChart } from './BestTimeChart';
 import { Button, IconButton, Text } from './ui';
@@ -85,7 +85,6 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
         </PlaceArt>
         <View style={{ padding: space.xl, gap: space.lg }}>
           <View style={{ gap: 4 }}>
-            <Text variant="tiny" color={c.accent}>{CATEGORY[place.category].label.toUpperCase()}</Text>
             <MaskReveal mode="rise" delay={80}>
               <Text variant="display" numberOfLines={2}>{place.name}</Text>
             </MaskReveal>
@@ -103,7 +102,7 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
           </View>
           {latest && (
             <View style={{ backgroundColor: c.surface, padding: space.lg, borderRadius: radius.lg, gap: 4 }}>
-              <Text variant="tiny" faint>{latest.type === 'timing' ? 'TIMING' : 'TIP'} · {latest.author} · {timeAgo(latest.createdAt)}</Text>
+              <Text variant="tiny" faint>{latest.type === 'timing' ? 'Timing' : 'Tip'} from {latest.author}, {timeAgo(latest.createdAt)}</Text>
               <Text variant="body">{latest.body}</Text>
             </View>
           )}
@@ -112,7 +111,7 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
       {/* Primary actions pinned to the thumb zone (Fitts's law). */}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, flexDirection: 'row', gap: space.sm, backgroundColor: c.bg }}>
         <Button label="Add to trip" kind="soft" icon="map-outline" onPress={addToTrip} style={{ flex: 1 }} />
-        <Button label="Open page" icon="arrow-forward" onPress={openFull} style={{ flex: 1.2 }} />
+        <Button label="Open page" onPress={openFull} style={{ flex: 1.2 }} />
       </View>
     </View>
   );

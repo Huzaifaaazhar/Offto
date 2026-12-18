@@ -1,6 +1,7 @@
 import React, { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
+import { Ionicons } from '@expo/vector-icons';
 import type { Place } from '@/data/types';
 import { radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
@@ -47,19 +48,14 @@ export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; dist
       >
         <PlaceArt place={place} style={{ width: 76, height: 76, borderRadius: radius.md }} />
         <View style={{ flex: 1, gap: 3 }}>
-          <Text variant="tiny" faint numberOfLines={1}>
-            {`${primaryKind(place).toUpperCase()}${distanceKm !== undefined ? `  ·  ${fmtDistance(distanceKm)}` : ''}`}
-          </Text>
-          <Text variant="serifSm" numberOfLines={2}>{place.name}</Text>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-            <Text variant="small" muted numberOfLines={1} style={{ flexShrink: 1 }}>{whereLine(place)}</Text>
-            {isBestNow(place) && (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-                <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.visited }} />
-                <Text variant="tiny" color={c.visited}>BEST NOW</Text>
-              </View>
-            )}
-          </View>
+          <Text variant="heading" numberOfLines={2}>{place.name}</Text>
+          <Text variant="small" muted numberOfLines={1}>{`${primaryKind(place)}, ${whereLine(place)}${distanceKm !== undefined ? `, ${fmtDistance(distanceKm)} away` : ''}`}</Text>
+          {isBestNow(place) && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+              <Ionicons name="sunny-outline" size={13} color={c.visited} />
+              <Text variant="small" color={c.visited}>Good time to go</Text>
+            </View>
+          )}
           <CountsLine placeId={place.id} />
         </View>
         <MarkButton placeId={place.id} kind="wishlist" compact name={place.name} />
@@ -80,9 +76,6 @@ export function PlaceTile({ place, width = 220, height = 290 }: { place: Place; 
         <Animated.View style={[{ width, height }, depth]}><PlaceArt place={place} style={{ width, height }} /></Animated.View>
         <LinearGradient colors={['rgba(0,0,0,0.38)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 80 }} />
         <LinearGradient colors={['transparent', 'rgba(8,6,3,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.62 }} />
-        <View style={{ position: 'absolute', left: space.md, top: space.md, right: space.md }}>
-          <Text variant="tiny" color="rgba(255,255,255,0.92)" numberOfLines={1}>{`${primaryKind(place).toUpperCase()}`}</Text>
-        </View>
         <View style={{ position: 'absolute', left: space.md, right: 58, bottom: space.md, gap: 3 }}>
           <Text variant="title" color="#fff" numberOfLines={3} style={{ fontSize: width > 200 ? 28 : 24, lineHeight: width > 200 ? 30 : 26 }}>{place.name}</Text>
           <Text variant="small" color="rgba(255,255,255,0.86)" numberOfLines={1}>{whereLine(place)}</Text>

@@ -95,7 +95,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
     else if (looksLikeLink(url)) addSave({ url, caption: caption || undefined, placeId: picked.id });
     if (as === 'wishlist') toggleWishlist(picked.id); else toggleVisited(picked.id);
     fire(); success();
-    toast(`Saved to ${as === 'wishlist' ? 'wishlist' : 'visited'} · ${picked.name}`);
+    toast(`Saved to ${as === 'wishlist' ? 'wishlist' : 'visited'}: ${picked.name}`);
     setTimeout(closeSave, 260); // let the pulse land before the panel closes
   };
 
@@ -113,7 +113,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
 
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: space.xl, paddingTop: space.md, gap: space.lg }} showsVerticalScrollIndicator={false}>
         <View style={{ gap: space.sm }}>
-          <Text variant="tiny" faint>1 · REEL OR VIDEO LINK</Text>
+          <Text variant="tiny" faint>Reel or video link</Text>
           <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
             <View style={{ flex: 1, justifyContent: 'center' }}>
               <Input
@@ -138,7 +138,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
         </View>
 
         <View style={{ gap: space.sm }}>
-          <Text variant="tiny" faint>2 · WHICH PLACE?</Text>
+          <Text variant="tiny" faint>Which place?</Text>
           <Input
             value={query} onChangeText={(t) => { setQuery(t); setPicked(null); }}
             placeholder={hasGoogle ? 'Search any place on Google' : 'Search places in Offto'} autoCorrect={false}
@@ -175,7 +175,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
         </View>
 
         <View style={{ gap: space.sm }}>
-          <Text variant="tiny" faint>3 · SAVE AS</Text>
+          <Text variant="tiny" faint>Save as</Text>
           <View style={{ flexDirection: 'row', gap: space.sm }}>
             <Chip label="Wishlist" icon="bookmark" active={as === 'wishlist'} onPress={() => setAs('wishlist')} />
             <Chip label="Visited" icon="checkmark-circle" active={as === 'visited'} onPress={() => setAs('visited')} tint={c.visited} />
