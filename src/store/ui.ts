@@ -30,6 +30,8 @@ interface UIState {
   openViewer: (photos: string[], index?: number) => void;
   closeViewer: () => void;
   newTrip: boolean;
+  /** A place to drop straight into the first day of the trip being created (set when New trip is opened from Add to a trip). */
+  newTripPlace: string | null;
   addToTrip: { placeId: string } | null;
   fabRect: Rect | null;
   /** Index of the visible tab: 0 Feed, 1 Explore, 2 Trips, 3 You. */
@@ -62,7 +64,7 @@ interface UIState {
   closeRate: () => void;
   openStopEditor: (v: NonNullable<UIState['stopEditor']>) => void;
   closeStopEditor: () => void;
-  setNewTrip: (v: boolean) => void;
+  setNewTrip: (v: boolean, placeId?: string) => void;
   openAddToTrip: (placeId: string) => void;
   closeAddToTrip: () => void;
   setFabRect: (r: Rect) => void;
@@ -76,6 +78,7 @@ export const useUI = create<UIState>((set) => ({
   rate: null,
   stopEditor: null,
   newTrip: false,
+  newTripPlace: null,
   addToTrip: null,
   fabRect: null,
   tab: 0,
@@ -105,7 +108,7 @@ export const useUI = create<UIState>((set) => ({
   viewer: null,
   openViewer: (photos, index = 0) => set({ viewer: { photos, index } }),
   closeViewer: () => set({ viewer: null }),
-  setNewTrip: (newTrip) => set({ newTrip }),
+  setNewTrip: (newTrip, placeId) => set(newTrip ? { newTrip, newTripPlace: placeId ?? null } : { newTrip }),
   openAddToTrip: (placeId) => set({ addToTrip: { placeId } }),
   closeAddToTrip: () => set({ addToTrip: null }),
   setFabRect: (fabRect) => set({ fabRect }),

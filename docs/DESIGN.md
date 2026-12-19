@@ -195,3 +195,12 @@ then the page is one question and one button (Fitts, Hick). If it was refused an
 Once allowed, the map opens on your surroundings: the list is the nearest places, and the radius widens until about fourteen places are
 inside so the map is never empty. Zooming out shows more, because the map holds every place and only groups them by zoom. A search or
 a filter fits the results instead, and the locate button brings you back.
+
+## Backdrop gradient
+
+The page is no longer one flat blue. `Backdrop` (`src/components/Backdrop.tsx`) draws the page colour with a lighter blue lifted at the top, a second,
+deeper blue pooling at the bottom, and two soft glows of lavender and white, as one static SVG behind every scrolling screen, the first-run
+pages, the location gate, the trip, place and legal pages. It is deliberately gentle: the deepest stop is only slightly darker than the page so black
+text and the deep-peach ink still read at 4.5:1 on every stop (`backdropStops` in `src/lib/placeTheme.ts`, with a test). On a place page it takes the
+photo-tinted page colour, so the gradient follows the photo. Cards and the floating pill are unchanged, so they still read as glass on top of it.
+

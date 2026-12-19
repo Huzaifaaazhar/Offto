@@ -195,3 +195,14 @@ export function derivePlaceTheme(photoFour: Four | undefined, category: Category
     },
   };
 }
+
+/**
+ * The page is not one flat blue. It is the page colour with a lighter blue lifted at the top and a second, deeper blue
+ * pooling at the bottom, plus a soft glow of lavender. Only these three stops are used, and a place page passes its own
+ * photo-tinted page colour, so the gradient follows the photo. Kept gentle: the deepest stop is still pale enough for text.
+ */
+export function backdropStops(bg: string, mode: 'light' | 'dark') {
+  return mode === 'dark'
+    ? { lift: mixHex(bg, '#3A4E9E', 0.3), deep: mixHex(bg, '#060A1A', 0.5), glow: '#7A6FE0' }
+    : { lift: mixHex(bg, '#FFFFFF', 0.34), deep: mixHex(bg, '#7FB0F0', 0.3), glow: '#E9E8F8' };
+}

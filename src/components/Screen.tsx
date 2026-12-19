@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useTheme } from '@/theme';
 import { carouselLock, usePageScroll } from '@/lib/chrome';
 import { MenuButton } from '@/shell/MenuButton';
+import { Backdrop } from './Backdrop';
 import { MaskReveal } from './motion';
 import { Text } from './ui';
 
@@ -65,10 +66,11 @@ export function Screen({
   );
 
   if (!scroll) {
-    return <View style={{ flex: 1, backgroundColor: c.bg }}>{head}<View style={[{ flex: 1 }, contentStyle]}>{children}</View>{bar}</View>;
+    return <View style={{ flex: 1, backgroundColor: c.bg }}><Backdrop />{head}<View style={[{ flex: 1 }, contentStyle]}>{children}</View>{bar}</View>;
   }
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Backdrop />
       <Animated.ScrollView
         onScroll={handler}
         scrollEventThrottle={16}

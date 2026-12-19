@@ -13,6 +13,7 @@ import { KIND_BY_KEY } from '@/lib/kinds';
 import { whereLine } from '@/lib/flags';
 import { tick as haptic } from '@/lib/haptics';
 import type { Place } from '@/data/types';
+import { Backdrop } from './Backdrop';
 import { PlaceArt } from './PlaceArt';
 import { CrossfadeIcon, PulseRing, ease, usePulse } from './motion';
 import { Tap, Text } from './ui';
@@ -59,6 +60,7 @@ export function Onboarding() {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, frame]}>
+      <Backdrop />
       <View style={{ height: insets.top + space.sm }} />
       <View style={{ height: hit.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: space.md }}>
         <Tap onPress={finish} accessibilityRole="button" accessibilityLabel="Skip" style={{ minHeight: hit.min, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' }}>

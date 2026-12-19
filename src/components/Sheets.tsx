@@ -759,6 +759,9 @@ export function NewTripHost() {
 function NewTripForm() {
   const { c } = useTheme();
   const createTrip = useApp((s) => s.createTrip);
+  const saveStop = useApp((s) => s.saveStop);
+  const withPlace = useUI((s) => s.newTripPlace);
+  const placeToAdd = useApp((s) => (withPlace ? s.places[withPlace] : undefined));
   const defCurrency = useSettings((s) => s.currency);
   const setOpen = useUI((s) => s.setNewTrip);
   const toast = useUI((s) => s.showToast);
@@ -774,7 +777,11 @@ function NewTripForm() {
 
   const create = () => {
     const id = createTrip({ title, destination, startDate: dated ? startDate : undefined, dayCount: days, currency, budget: parseAmount(budget) });
-    fire(); success(); toast('Trip created');
+    if (placeToAdd) {
+      const first = useApp.getState().trips.find((t) => t.id === id)?.days[0];
+      if (first) saveStop(id, first.id, quickStop(placeToAdd));
+    }
+    fire(); success(); toast(placeToAdd ? `Trip created with ${placeToAdd.name}` : 'Trip created');
     setTimeout(() => { setOpen(false); router.push({ pathname: '/trip/[id]', params: { id } }); }, 220);
   };
 
@@ -847,7 +854,7 @@ function AddToTripForm({ placeId }: { placeId: string }) {
     return (
       <View style={{ gap: space.md, alignItems: 'center', paddingVertical: space.lg }}>
         <Text variant="body" muted style={{ textAlign: 'center' }}>You have no trips yet. Create one and {place?.name} goes straight in.</Text>
-        <Button label="New trip" icon="add" onPress={() => { close(); setTimeout(() => openNew(true), 250); }} />
+        <Button label="New trip" icon="add" onPress={() => { close(); setTimeout(() => openNew(true, place?.id), 250); }} />
       </View>
     );
   }

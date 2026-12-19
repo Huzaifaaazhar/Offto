@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Backdrop } from '@/components/Backdrop';
 import { Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { carouselLock } from '@/lib/chrome';
@@ -149,6 +150,7 @@ function TripBody() {
 
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Backdrop />
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always" contentContainerStyle={{ paddingBottom: 150 }}>
         <View style={{ paddingTop: insets.top + 56 }} />
         <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: 2 }}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Backdrop } from '@/components/Backdrop';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -29,6 +30,7 @@ function LegalBody() {
   const d = legalDoc(doc);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Backdrop />
       <ScrollView
         contentContainerStyle={{ paddingTop: insets.top + 56, paddingBottom: insets.bottom + space.xxl, paddingHorizontal: space.lg, gap: space.lg }}
         showsVerticalScrollIndicator={false}

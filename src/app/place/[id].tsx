@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Backdrop } from '@/components/Backdrop';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -131,12 +132,13 @@ function PlaceBody({ shade }: { shade: string }) {
   const reels = saves.filter((s) => s.placeId === id);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
+      <Backdrop />
       <Animated.ScrollView
         onScroll={onScroll} scrollEventThrottle={16}
         showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always"
         contentContainerStyle={{ paddingTop: heroH, paddingBottom: 150 }}
       >
-        <View style={{ backgroundColor: c.bg, minHeight: win.height }}>
+        <View style={{ minHeight: win.height }}>
         {/* A wash of the photo's accent colour under the hero, fading into the page. */}
         <LinearGradient colors={[c.accentSoft, withAlpha(c.accentSoft, 0)]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 360 }} pointerEvents="none" />
         <View style={{ padding: space.lg, gap: space.xl }}>

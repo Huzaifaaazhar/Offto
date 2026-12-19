@@ -1,5 +1,5 @@
 import { dark, light, type Palette } from '@/theme';
-import { contrast, derivePlaceTheme } from '@/lib/placeTheme';
+import { backdropStops, contrast, derivePlaceTheme } from '@/lib/placeTheme';
 import type { Four } from '@/lib/imageColors';
 
 const pairs = (p: Palette): [string, number][] => [
@@ -50,5 +50,25 @@ describe('palette', () => {
     const { palette } = derivePlaceTheme(four, 'nature', mode);
     for (const [what, ratio] of pairs(palette).slice(0, 6)) expect({ what, ok: ratio >= 4.5 }).toEqual({ what, ok: true });
     expect(palette.visited).toBe((mode === 'dark' ? dark : light).visited);
+  });
+});
+
+describe('backdrop gradient', () => {
+  test.each([['light', light], ['dark', dark]] as const)('text still reads on every stop of the %s gradient', (mode, p) => {
+    const s = backdropStops(p.bg, mode);
+    for (const stop of [s.lift, p.bg, s.deep]) {
+      expect({ stop, ok: contrast(p.text, stop) >= 4.5 }).toEqual({ stop, ok: true });
+      expect({ stop, ok: contrast(p.textMuted, stop) >= 4.5 }).toEqual({ stop, ok: true });
+      expect({ stop, ok: contrast(p.accentInk, stop) >= 4.5 }).toEqual({ stop, ok: true });
+    }
+  });
+
+  test('the second blue is deeper than the page and the lift is lighter, and neither leaves the blue family', () => {
+    const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).reduce((a, b) => a + b, 0);
+    const s = backdropStops(light.bg, 'light');
+    expect(lum(s.lift)).toBeGreaterThan(lum(light.bg));
+    expect(lum(s.deep)).toBeLessThan(lum(light.bg));
+    const [r, , b] = [1, 3, 5].map((i) => parseInt(s.deep.slice(i, i + 2), 16));
+    expect(b).toBeGreaterThan(r + 40);
   });
 });
