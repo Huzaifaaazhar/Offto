@@ -300,7 +300,7 @@ function PlaceBody({ shade }: { shade: string }) {
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.sm }}>
         <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.5)' }}>
           <Glass tone="light" />
-          <IconButton name="chevron-back" label="Back" color="#1B1E4B" onPress={() => router.back()} />
+          <IconButton name="chevron-back" label="Back" color="#111114" onPress={() => router.back()} />
         </View>
       </View>
 

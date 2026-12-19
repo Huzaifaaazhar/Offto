@@ -153,8 +153,8 @@ coordinates. Labels are sentence case, not spaced capitals.
 - **Warm sunset peach (#F5B69E)** is the last. It is the one warm colour, like the warm light in the reference's
   house, so it is kept for the `+`, primary actions and "wishlist", and the `+` stands out (Von Restorff).
 
-Text and the floating pill are a deep indigo (#1B1E4B, #2B2A6B), as the reference's buttons are, because pale colours
-cannot carry small text. Peach has two roles: `accent` is the fill (dark text sits on it) and `accentInk` is a deeper
+Text is black in light mode and white in dark mode, never tinted, so it reads cleanly on every colour. The floating pill
+is a deep indigo (#2B2A6B), as the reference's buttons are. Peach has two roles: `accent` is the fill (dark text sits on it) and `accentInk` is a deeper
 peach for text and icons on a pale page. Dark mode is deep indigo-blue with the same three hues. Contrast is checked in
 `src/__tests__/palette.test.ts`.
 

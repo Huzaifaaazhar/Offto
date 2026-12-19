@@ -42,7 +42,8 @@ export type Palette = {
  *    reference puts pale lavender panels on a powder-blue sky. Lavender also marks what you have done (visited).
  *  - Warm sunset peach (#F5B69E) is the last: the one warm colour, kept for the `+`, primary actions and "wishlist",
  *    like the warm light in the reference's house, so it stands out (Von Restorff).
- * Text and the floating pill are a deep indigo, as the reference's buttons are. Pale colours cannot carry small text.
+ * Text is black in light mode and white in dark mode, never tinted, so it reads cleanly on every colour. The floating pill
+ * is a deep indigo, as the reference's buttons are.
  * `accent` is the peach fill. `accentInk` is a deeper peach for text and icons on a pale page.
  */
 export const light: Palette = {
@@ -50,9 +51,9 @@ export const light: Palette = {
   surface: '#E9E8F8',
   surfaceAlt: '#D3D9F4',
   border: '#9FB6E4',
-  text: '#1B1E4B',
-  textMuted: '#323868',
-  textFaint: '#4A5486',
+  text: '#111114',
+  textMuted: '#38383F',
+  textFaint: '#52525A',
   accent: '#F5B69E',
   accentInk: '#8C2E10',
   accentSoft: '#FBDCCF',
@@ -66,8 +67,8 @@ export const light: Palette = {
   shadow: '#1B1E4B',
   tabBar: 'rgba(173,201,243,0.94)',
   pill: '#2B2A6B',
-  onPill: '#E9E8F8',
-  onPillMuted: 'rgba(233,232,248,0.62)',
+  onPill: '#FFFFFF',
+  onPillMuted: 'rgba(255,255,255,0.64)',
 };
 
 export const dark: Palette = {
@@ -75,9 +76,9 @@ export const dark: Palette = {
   surface: '#19224A',
   surfaceAlt: '#232E5E',
   border: '#34417A',
-  text: '#E9E8F8',
-  textMuted: '#B2B6DC',
-  textFaint: '#7580AE',
+  text: '#F6F6F9',
+  textMuted: '#BDBFCC',
+  textFaint: '#80839A',
   accent: '#F5B69E',
   accentInk: '#F5B69E',
   accentSoft: '#3D2630',
@@ -91,8 +92,8 @@ export const dark: Palette = {
   shadow: '#000000',
   tabBar: 'rgba(15,23,48,0.94)',
   pill: '#2B2A6B',
-  onPill: '#E9E8F8',
-  onPillMuted: 'rgba(233,232,248,0.52)',
+  onPill: '#FFFFFF',
+  onPillMuted: 'rgba(255,255,255,0.54)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

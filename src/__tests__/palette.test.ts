@@ -19,6 +19,13 @@ describe('palette', () => {
     expect(contrast(p.onAccent, p.accent)).toBeGreaterThanOrEqual(4.5);
   });
 
+  test('text is black in light mode and white in dark mode, not tinted', () => {
+    const spread = (hex: string) => { const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...v) - Math.min(...v); };
+    for (const hex of [light.text, light.textMuted, light.textFaint, dark.text, dark.textMuted, dark.onPill, light.onPill]) expect(spread(hex)).toBeLessThanOrEqual(24);
+    expect(parseInt(light.text.slice(1, 3), 16)).toBeLessThan(40);
+    expect(parseInt(dark.text.slice(1, 3), 16)).toBeGreaterThan(230);
+  });
+
   test('the three base colours are powder blue, soft lavender and warm peach', () => {
     const hue = (hex: string) => {
       const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
