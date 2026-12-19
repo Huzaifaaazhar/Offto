@@ -179,12 +179,16 @@ because it is a stamp. The `+` is still the one strong accent on the tab screens
 
 ## First run and the map
 
-**First-run screens.** A new traveller sees four short screens from Otto (the guide robot), then one that asks what they love, and then
-the app. It is full screen, the way most apps greet you: swipe or tap Next. Skip is on every screen, and nothing has to be answered.
-The last screen offers a few kinds of place (beaches, mountains, castles and so on) and a search for dream places. Tapping a place adds it
-to the wishlist straight away, so there is nothing to confirm. It can be replayed from the menu ("Take the tour again").
-Motion: the pages follow the finger and resist at the ends, Otto hops and the dots stretch as the page changes, each page fades as it leaves,
-and Done pulses to confirm. Otto blinks, floats and glows (secondary action) and holds still when reduce motion is on.
+**First-run screens.** A new traveller sees four short screens, then one that asks what they love, and then the app. It is full screen, the
+way most apps greet you: swipe, or tap the arrow. Each intro screen is one large icon, a title and a line of text, with a plain row of
+icon and label for the details. There are no filled buttons and no cards. The controls are icons only: a back chevron on the left, dots in
+the middle that show how many screens there are and which one you are on, and a forward chevron on the right that becomes a check on the last
+screen. Skip is a plain text link on every screen, and nothing has to be answered.
+The last screen offers a few kinds of place (beaches, mountains, castles and so on) as icon and label with an underline when picked, and an
+underlined search field for dream places. Place tiles have square corners, because the photo is the shape. Tapping one adds it to the
+wishlist straight away, so there is nothing to confirm. It can be replayed from the menu ("Take the tour again").
+Motion: the pages follow the finger and resist at the ends, the icon and the text slide at different speeds, the dots stretch as the page
+changes, each page fades as it leaves, the arrow turns into a check with a blur crossfade, and the check pulses to confirm.
 
 **The map needs location.** The Explore map is not drawn until location is allowed. The first time the tab opens the system asks; until
 then the page is one question and one button (Fitts, Hick). If it was refused and the system will not ask again, the button opens Settings.

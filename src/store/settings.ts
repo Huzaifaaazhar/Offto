@@ -10,7 +10,7 @@ interface SettingsState {
   currency: string;
   nearbyAlerts: boolean;
   seenCoach: boolean;
-  /** The first-run screens (Otto, then the taste screen) have been completed or skipped. */
+  /** The first-run screens (the intro screens, then the taste screen) have been completed or skipped. */
   onboarded: boolean;
   /** Kinds of place the traveller said they love on the taste screen. */
   interests: string[];

@@ -5,7 +5,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { hit, radius, space, useTheme } from '@/theme';
+import { hit, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useSettings } from '@/store/settings';
 import { INTRO, ONBOARDING_PAGES, TASTE_KINDS, tasteSuggestions } from '@/lib/onboarding';
@@ -13,17 +13,17 @@ import { KIND_BY_KEY } from '@/lib/kinds';
 import { whereLine } from '@/lib/flags';
 import { tick as haptic } from '@/lib/haptics';
 import type { Place } from '@/data/types';
-import { Bot } from './Bot';
 import { PlaceArt } from './PlaceArt';
-import { PulseRing, ease, usePulse } from './motion';
-import { Button, Chip, Tap, Text } from './ui';
+import { CrossfadeIcon, PulseRing, ease, usePulse } from './motion';
+import { Tap, Text } from './ui';
 
 /**
- * First launch: a few full screens, the way most apps greet you. Swipe or tap Next. Otto explains the app in four short screens,
- * then asks what you love and which places you dream of. All of it is optional: Skip is on every screen, and the dream places you
- * tap are added to your wishlist right away, so there is nothing to confirm. "Done" drops you into the app.
- * Motion follows the rest of the app: the pages slide with your finger and resist at the ends, Otto hops and the dots stretch as the
- * page changes, the text fades as its page leaves, and Done pulses to confirm.
+ * First launch: a few full screens, the way most apps greet you. Swipe, or tap the arrow. Four short screens say what the app does,
+ * then one asks what you love and which places you dream of. All of it is optional: Skip is on every screen, and the dream places you tap
+ * are added to your wishlist right away, so there is nothing to confirm. The check on the last screen drops you into the app.
+ * There are no buttons with a fill, only icons and the dots: the dots show how many screens there are and which one you are on.
+ * Motion follows the rest of the app: the pages slide with your finger and resist at the ends, the dots stretch as the page changes,
+ * each page fades as it leaves, the arrow turns into a check with a blur crossfade on the last page, and the check pulses to confirm.
  */
 export function Onboarding() {
   const { c } = useTheme();
@@ -55,51 +55,39 @@ export function Onboarding() {
     goTo(page + 1);
   };
 
-  // Otto stays put while the pages slide. He fades out as the taste screen arrives, where a small Otto sits beside its title.
-  const bot = useAnimatedStyle(() => ({
-    opacity: interpolate(x.value, [(INTRO.length - 1) * W, INTRO.length * W - W * 0.25], [1, 0], Extrapolation.CLAMP),
-  }));
   const frame = useAnimatedStyle(() => ({ opacity: out.value, transform: [{ scale: interpolate(out.value, [0, 1], [1.03, 1]) }] }));
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, frame]}>
       <View style={{ height: insets.top + space.sm }} />
-      <View style={{ height: hit.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md }}>
-        <Tap onPress={() => goTo(page - 1)} accessibilityLabel="Back" disabled={page === 0} style={{ width: hit.min, height: hit.min, alignItems: 'center', justifyContent: 'center', opacity: page === 0 ? 0 : 1 }}>
-          <Ionicons name="chevron-back" size={24} color={c.text} />
-        </Tap>
+      <View style={{ height: hit.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: space.md }}>
         <Tap onPress={finish} accessibilityRole="button" accessibilityLabel="Skip" style={{ minHeight: hit.min, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' }}>
           <Text variant="bodyStrong" muted>Skip</Text>
         </Tap>
       </View>
 
-      <View style={{ flex: 1 }}>
-        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, right: 0, top: space.md, alignItems: 'center' }, bot]}>
-          <Bot size={Math.min(212, win.height * 0.25)} hop={page} />
-        </Animated.View>
+      <Animated.ScrollView
+        ref={scroller}
+        horizontal pagingEnabled bounces showsHorizontalScrollIndicator={false}
+        onScroll={onScroll} scrollEventThrottle={16}
+        keyboardShouldPersistTaps="handled"
+        style={{ flex: 1 }}
+      >
+        {INTRO.map((s, i) => <IntroPage key={s.title} i={i} W={W} x={x} step={s} />)}
+        <TastePage W={W} x={x} i={INTRO.length} kinds={kinds} setKinds={setKinds} />
+      </Animated.ScrollView>
 
-        <Animated.ScrollView
-          ref={scroller}
-          horizontal pagingEnabled bounces showsHorizontalScrollIndicator={false}
-          onScroll={onScroll} scrollEventThrottle={16}
-          keyboardShouldPersistTaps="handled"
-          style={{ flex: 1 }}
-        >
-          {INTRO.map((s, i) => (
-            <IntroPage key={s.title} i={i} W={W} x={x} step={s} top={Math.min(212, win.height * 0.25) * 1.12 + space.xl} />
-          ))}
-          <TastePage W={W} x={x} i={INTRO.length} kinds={kinds} setKinds={setKinds} />
-        </Animated.ScrollView>
-      </View>
-
-      <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.lg, paddingTop: space.md, gap: space.lg }}>
-        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 6 }}>
+      <View style={{ height: hit.primary, marginBottom: insets.bottom + space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md }}>
+        <Tap onPress={() => goTo(page - 1)} accessibilityLabel="Back" disabled={page === 0} style={{ width: hit.primary, height: hit.primary, alignItems: 'center', justifyContent: 'center', opacity: page === 0 ? 0 : 1 }}>
+          <Ionicons name="chevron-back" size={28} color={c.text} />
+        </Tap>
+        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessibilityLabel={`Screen ${page + 1} of ${ONBOARDING_PAGES}`}>
           {Array.from({ length: ONBOARDING_PAGES }).map((_, i) => <Dot key={i} i={i} W={W} x={x} />)}
         </View>
-        <View>
-          <Button label={last ? 'Done' : 'Next'} icon={last ? 'checkmark' : undefined} onPress={next} full />
-          <PulseRing trigger={pulse.tick} color={c.accentInk} radius={radius.pill} />
-        </View>
+        <Tap onPress={next} accessibilityRole="button" accessibilityLabel={last ? 'Done' : 'Next'} style={{ width: hit.primary, height: hit.primary, alignItems: 'center', justifyContent: 'center' }}>
+          <CrossfadeIcon name={last ? 'checkmark' : 'chevron-forward'} size={30} color={c.accentInk} />
+          <PulseRing trigger={pulse.tick} color={c.accentInk} radius={hit.primary / 2} />
+        </Tap>
       </View>
     </Animated.View>
   );
@@ -109,32 +97,36 @@ function Dot({ i, W, x }: { i: number; W: number; x: { value: number } }) {
   const { c } = useTheme();
   const st = useAnimatedStyle(() => {
     const near = Math.max(0, 1 - Math.abs(x.value / Math.max(W, 1) - i));
-    return { width: 8 + 16 * near, backgroundColor: near > 0.5 ? c.accentInk : c.border };
+    return { width: 8 + 18 * near, backgroundColor: near > 0.5 ? c.text : c.textFaint, opacity: 0.35 + 0.65 * near };
   });
   return <Animated.View style={[{ height: 8, borderRadius: 4 }, st]} />;
 }
 
-/** Each page fades and slides a little as it leaves, so the text and the pictures move at different speeds as you swipe. */
-function usePageStyle(i: number, W: number, x: { value: number }) {
+/** Each page fades and slides a little as it leaves, so the icon, the text and the rest move at different speeds as you swipe. */
+function useLayerStyle(i: number, W: number, x: { value: number }, speed: number) {
   return useAnimatedStyle(() => {
     const d = (x.value - i * W) / Math.max(W, 1);
-    return { opacity: interpolate(Math.abs(d), [0, 0.7], [1, 0], Extrapolation.CLAMP), transform: [{ translateX: -d * 38 }] };
+    return { opacity: interpolate(Math.abs(d), [0, 0.7], [1, 0], Extrapolation.CLAMP), transform: [{ translateX: -d * speed }] };
   });
 }
 
-function IntroPage({ i, W, x, step, top }: { i: number; W: number; x: { value: number }; step: (typeof INTRO)[number]; top: number }) {
+function IntroPage({ i, W, x, step }: { i: number; W: number; x: { value: number }; step: (typeof INTRO)[number] }) {
   const { c } = useTheme();
-  const st = usePageStyle(i, W, x);
+  const icon = useLayerStyle(i, W, x, 120);
+  const text = useLayerStyle(i, W, x, 40);
   return (
-    <View style={{ width: W, paddingHorizontal: space.xl, paddingTop: top }}>
-      <Animated.View style={[{ gap: space.md, alignItems: 'center' }, st]}>
+    <View style={{ width: W, paddingHorizontal: space.xl, justifyContent: 'center', paddingBottom: space.xxl }}>
+      <Animated.View style={[{ alignItems: 'center', marginBottom: space.xl }, icon]}>
+        <Ionicons name={step.icon} size={96} color={c.accentInk} />
+      </Animated.View>
+      <Animated.View style={[{ gap: space.md, alignItems: 'center' }, text]}>
         <Text variant="display" style={{ textAlign: 'center' }}>{step.title}</Text>
         <Text variant="body" muted style={{ textAlign: 'center', maxWidth: 340 }}>{step.body}</Text>
         {step.items.length > 0 && (
-          <View style={{ flexDirection: 'row', gap: space.sm, marginTop: space.md, alignSelf: 'stretch', maxWidth: 380 }}>
+          <View style={{ flexDirection: 'row', marginTop: space.xl, alignSelf: 'stretch', maxWidth: 380 }}>
             {step.items.map((it) => (
-              <View key={it.label} style={{ flex: 1, alignItems: 'center', gap: 8, backgroundColor: c.surface, borderRadius: radius.lg, paddingVertical: space.lg, paddingHorizontal: 4 }}>
-                <Ionicons name={it.icon} size={26} color={c.accentInk} />
+              <View key={it.label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
+                <Ionicons name={it.icon} size={26} color={c.text} />
                 <Text variant="small" style={{ textAlign: 'center', fontWeight: '700' }}>{it.label}</Text>
               </View>
             ))}
@@ -147,7 +139,7 @@ function IntroPage({ i, W, x, step, top }: { i: number; W: number; x: { value: n
 
 function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { value: number }; kinds: string[]; setKinds: (k: string[]) => void }) {
   const { c } = useTheme();
-  const st = usePageStyle(i, W, x);
+  const st = useLayerStyle(i, W, x, 40);
   const places = useApp((s) => s.places);
   const marks = useApp((s) => s.marks);
   const toggleWishlist = useApp((s) => s.toggleWishlist);
@@ -161,30 +153,34 @@ function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { va
     <View style={{ width: W }}>
       <Animated.View style={[{ flex: 1 }, st]}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.lg }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <Bot size={72} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <Text variant="title">What do you love?</Text>
-              <Text variant="small" muted>Tap what you like and the places you dream of. Both are optional.</Text>
-            </View>
+          <View style={{ gap: 4 }}>
+            <Text variant="display">What do you love?</Text>
+            <Text variant="body" muted>Tap what you like and the places you dream of. Both are optional.</Text>
           </View>
 
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }} keyboardShouldPersistTaps="handled">
-            {TASTE_KINDS.map((k) => (
-              <Chip key={k} label={KIND_BY_KEY[k]?.label ?? k} icon={KIND_BY_KEY[k]?.icon} active={kinds.includes(k)} onPress={() => setKinds(kinds.includes(k) ? kinds.filter((x2) => x2 !== k) : [...kinds, k])} />
-            ))}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xl }} keyboardShouldPersistTaps="handled">
+            {TASTE_KINDS.map((k) => {
+              const on = kinds.includes(k);
+              return (
+                <Tap key={k} onPress={() => setKinds(on ? kinds.filter((x2) => x2 !== k) : [...kinds, k])} accessibilityRole="button" accessibilityState={{ selected: on }}
+                  style={{ minHeight: hit.min, alignItems: 'center', justifyContent: 'center', gap: 4, borderBottomWidth: 2, borderBottomColor: on ? c.accentInk : 'transparent' }}>
+                  <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={24} color={on ? c.accentInk : c.textMuted} />
+                  <Text variant="tiny" color={on ? c.accentInk : c.textMuted} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
+                </Tap>
+              );
+            })}
           </ScrollView>
 
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: space.lg, height: 52, backgroundColor: c.surface, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, borderBottomWidth: 1.5, borderBottomColor: c.text }}>
             <Ionicons name="search" size={20} color={c.textMuted} />
             <TextInput
               value={query} onChangeText={setQuery} placeholder="Search a dream place" placeholderTextColor={c.textFaint}
               autoCorrect={false} returnKeyType="search" accessibilityLabel="Search a dream place"
-              style={[{ flex: 1, height: 52, color: c.text, fontSize: 15, fontFamily: 'Figtree_400Regular' }, ({ outlineStyle: 'none' } as any)]}
+              style={[{ flex: 1, height: 48, color: c.text, fontSize: 16, fontFamily: 'Figtree_400Regular' }, ({ outlineStyle: 'none' } as any)]}
             />
             {query ? (
               <Tap onPress={() => setQuery('')} accessibilityLabel="Clear search" style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="close-circle" size={20} color={c.textFaint} />
+                <Ionicons name="close" size={20} color={c.textMuted} />
               </Tap>
             ) : null}
           </View>
@@ -203,6 +199,7 @@ function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { va
   );
 }
 
+/** A photo with the name on it. A heart in the corner shows whether it is on your wishlist. Square corners: the picture is the shape. */
 function DreamTile({ place, width, on, onToggle }: { place: Place; width: number; on: boolean; onToggle: () => void }) {
   const { c } = useTheme();
   const pulse = usePulse();
@@ -212,17 +209,17 @@ function DreamTile({ place, width, on, onToggle }: { place: Place; width: number
         onPress={() => { haptic(); pulse.fire(); onToggle(); }} scaleTo={0.97}
         accessibilityRole="button" accessibilityState={{ selected: on }}
         accessibilityLabel={`${place.name}, ${whereLine(place, false)}. ${on ? 'On your wishlist' : 'Add to your wishlist'}`}
-        style={{ width, height: width * 1.05, borderRadius: radius.lg, overflow: 'hidden', borderWidth: on ? 3 : 0, borderColor: c.accentInk, backgroundColor: c.surfaceAlt }}
+        style={{ width, height: width * 1.05, borderRadius: 4, overflow: 'hidden', backgroundColor: c.surfaceAlt }}
       >
         <PlaceArt place={place} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 10, backgroundColor: 'rgba(15,23,48,0.62)' }}>
           <Text variant="small" color="#FFFFFF" style={{ fontWeight: '800' }} numberOfLines={2}>{place.name}</Text>
         </View>
-        <View style={{ position: 'absolute', top: 8, right: 8, width: 30, height: 30, borderRadius: 15, backgroundColor: on ? c.accent : 'rgba(255,255,255,0.85)', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={on ? 'heart' : 'heart-outline'} size={17} color={on ? c.onAccent : '#111114'} />
+        <View style={{ position: 'absolute', top: 8, right: 8 }}>
+          <CrossfadeIcon name={on ? 'heart' : 'heart-outline'} size={26} color={on ? c.accent : '#FFFFFF'} />
         </View>
       </Tap>
-      <PulseRing trigger={pulse.tick} color={c.accentInk} radius={radius.lg} />
+      <PulseRing trigger={pulse.tick} color={c.accent} radius={4} />
     </View>
   );
 }

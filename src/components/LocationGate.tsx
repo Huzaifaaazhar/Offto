@@ -1,11 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { hit, radius, space, useTheme } from '@/theme';
+import { hit, space, useTheme } from '@/theme';
 import { useGeo } from '@/hooks/useGeo';
 import { useUI } from '@/store/ui';
 import { gateFor } from '@/lib/nearby';
-import { Bot } from './Bot';
 import { Button, Text } from './ui';
 
 /**
@@ -53,10 +52,7 @@ export function LocationGate() {
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }]} accessibilityViewIsModal={false}>
       <View style={{ alignItems: 'center', gap: space.lg, maxWidth: 340 }}>
-        <Bot size={112} />
-        <View style={{ width: 52, height: 52, borderRadius: radius.pill, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center', marginTop: -space.sm }}>
-          <Ionicons name={settings ? 'location-outline' : 'navigate'} size={26} color={c.accentInk} />
-        </View>
+        <Ionicons name={settings ? 'location-outline' : 'navigate-outline'} size={72} color={c.accentInk} />
         <View style={{ gap: space.sm, alignItems: 'center' }}>
           <Text variant="title" style={{ textAlign: 'center' }}>{title}</Text>
           <Text variant="body" muted style={{ textAlign: 'center' }}>{body}</Text>

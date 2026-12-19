@@ -2,19 +2,21 @@ import type { Place } from '@/data/types';
 import type { IconName } from '@/components/ui';
 import { searchPlaces } from '@/lib/search';
 
-export type IntroStep = { title: string; body: string; items: { icon: IconName; label: string }[] };
+export type IntroStep = { icon: IconName; title: string; body: string; items: { icon: IconName; label: string }[] };
 
 /**
- * The first screens a new traveller sees: four short ones, then one that asks for their taste. Otto speaks plainly and says what you
- * can do, not how great it is. Every screen is skippable, and the last asks for nothing you have to give.
+ * The first screens a new traveller sees: four short ones, then one that asks for their taste. They say plainly what you can do, not how
+ * great it is. Every screen is skippable, and the last asks for nothing you have to give.
  */
 export const INTRO: IntroStep[] = [
   {
-    title: 'Hi, I am Otto',
-    body: 'I turn the reels you save into places you actually go. Here is a quick look around.',
+    icon: 'compass-outline',
+    title: 'Welcome to Offto',
+    body: 'Turn the reels you save into places you actually go. Here is a quick look around.',
     items: [],
   },
   {
+    icon: 'bookmark-outline',
     title: 'Save a reel, get a place',
     body: 'Tap the + button, paste a reel link and pick the place it shows. It lands on your wishlist and on the map. Mark it visited when you go.',
     items: [
@@ -24,6 +26,7 @@ export const INTRO: IntroStep[] = [
     ],
   },
   {
+    icon: 'navigate-outline',
     title: 'See what is around you',
     body: 'The Explore map shows places and things to do near where you are. Pinch to zoom out and it shows more. It asks to use your location when you open it.',
     items: [
@@ -33,6 +36,7 @@ export const INTRO: IntroStep[] = [
     ],
   },
   {
+    icon: 'airplane-outline',
     title: 'Plan the whole trip',
     body: 'Add flights, trains, road trips with pins, hotels and fares in any currency. Tick things off as you go, add your photos, and back it all up.',
     items: [
