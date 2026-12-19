@@ -157,6 +157,13 @@ function Inner() {
 
       <View style={{ gap: space.sm }}>
         <Text variant="tiny" faint>About</Text>
+        <Tap onPress={() => { setDrawer(false); useSettings.getState().setOnboarded(false); }}
+          accessibilityRole="button" accessibilityLabel="Take the tour again"
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
+          <Ionicons name="happy-outline" size={20} color={c.textMuted} />
+          <Text variant="body" style={{ flex: 1 }}>Take the tour again</Text>
+          <Ionicons name="chevron-forward" size={16} color={c.textFaint} />
+        </Tap>
         {([['privacy', 'Privacy policy', 'shield-checkmark-outline'], ['terms', 'Terms and conditions', 'document-text-outline']] as const).map(([doc, label, icon]) => (
           <Tap key={doc} onPress={() => { setDrawer(false); setTimeout(() => router.push({ pathname: '/legal/[doc]', params: { doc } }), 260); }}
             accessibilityRole="button" accessibilityLabel={label}

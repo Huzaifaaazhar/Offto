@@ -16,6 +16,9 @@ import { PlaceRow } from '@/components/PlaceCard';
 import { FilterSheet, NO_FILTERS, filterCount, type Filters } from '@/components/FilterSheet';
 import { Chip, EmptyState, Skeleton, Tap, Text } from '@/components/ui';
 import { MenuButton } from '@/shell/MenuButton';
+import { LocationGate } from '@/components/LocationGate';
+import { useGeo } from '@/hooks/useGeo';
+import { aroundRadiusKm, fmtRadius, nearestPlaces } from '@/lib/nearby';
 import { pillHidden } from '@/lib/chrome';
 import { useKeyboardHeight } from '@/hooks/useKeyboard';
 import { CrossfadeIcon, Stagger, ease } from '@/components/motion';
@@ -23,7 +26,16 @@ import type { Place } from '@/data/types';
 
 type Mode = 'all' | 'wishlist' | 'visited';
 
+/**
+ * The map page. Nothing of the map is drawn until location is allowed: until then this page is a single question
+ * (see LocationGate). Once allowed it opens on the traveller's surroundings.
+ */
 export default function Explore() {
+  const status = useGeo((s) => s.status);
+  return status === 'granted' ? <ExploreMap /> : <LocationGate />;
+}
+
+function ExploreMap() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const restBottom = insets.bottom + 12 + 64 + 10;
@@ -42,6 +54,10 @@ export default function Explore() {
   const [h, setH] = useState(0);
   const [live, setLive] = useState<Place[]>([]);
   const [liveBusy, setLiveBusy] = useState(false);
+  const [recenter, setRecenter] = useState(0);
+  const geoPos = useGeo((s) => s.pos);
+  const geoStatus = useGeo((s) => s.status);
+  const located = geoStatus === 'granted' && !!geoPos;
 
   // Feed chips ("Scotland", "Castles") land here with an intent; apply it once.
   useEffect(() => {
@@ -77,16 +93,23 @@ export default function Explore() {
   // would bury them and slow the map; they appear as soon as you search or filter.
   const browse = useMemo(() => base.filter((p) => p.pool !== 'world' || marks[p.id]?.wishlist || marks[p.id]?.visited), [base, marks]);
 
+  const isDefault = !query.trim() && filterCount(filters) === 0;
+  // Once location is allowed, the map holds every place so zooming out finds more. Before that, only the hand-picked ones.
   const compute = (f: Filters) => {
     const active = filterCount(f) > 0;
-    if (!query.trim() && !active) return { results: browse, interpreted: { kinds: [], where: [], free: '' } as Interpretation };
+    if (!query.trim() && !active) return { results: located ? base : browse, interpreted: { kinds: [], where: [], free: '' } as Interpretation };
     if (!query.trim()) {
       // filters only: run the engine with an empty query so the same matching applies
       return searchPlaces('', base, { iso: f.iso, region: f.region, kinds: f.kinds });
     }
     return searchPlaces(query, base, { iso: f.iso, region: f.region, kinds: f.kinds });
   };
-  const { results: local, interpreted } = useMemo(() => compute(filters), [base, browse, query, filters]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { results: local, interpreted } = useMemo(() => compute(filters), [base, browse, query, filters, located]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // The list shows what is nearest; the map holds everything, and zooming out reveals it.
+  const aroundKm = useMemo(() => (located ? aroundRadiusKm(base, geoPos!) : 0), [located, base, geoPos]);
+  const nearList = useMemo(() => (located && isDefault ? nearestPlaces(local, geoPos!, 60) : null), [located, isDefault, local, geoPos]);
+  const kmById = useMemo(() => (nearList ? Object.fromEntries(nearList.map((x) => [x.place.id, x.km])) : null), [nearList]);
 
   // Reach past the catalog once typing settles: Google when a key is set, OpenStreetMap otherwise.
   const seq = useRef(0);
@@ -106,10 +129,10 @@ export default function Explore() {
     return () => { clearTimeout(t); ctl.abort(); };
   }, [query, mode, all]);
 
-  const shownLocal = useMemo(
-    () => (selected ? [...local.filter((p) => p.id === selected), ...local.filter((p) => p.id !== selected)] : local),
-    [local, selected],
-  );
+  const shownLocal = useMemo(() => {
+    const list = nearList ? nearList.map((x) => x.place) : local;
+    return selected ? [...list.filter((p) => p.id === selected), ...list.filter((p) => p.id !== selected)] : list;
+  }, [local, nearList, selected]);
   const mapPlaces = useMemo(() => [...local, ...live], [local, live]);
   const stateOf = (id: string) => (marks[id]?.visited ? 'visited' : marks[id]?.wishlist ? 'wishlist' : 'none');
   const heights = h ? [restBottom + 52 + 74, Math.round(h * 0.5), Math.round(h * 0.86)] : [restBottom + 126, 300, 500];
@@ -132,6 +155,9 @@ export default function Explore() {
         selectedId={selected}
         bottomInset={heights[1]}
         onPressPlace={(id) => { setSelected(id); setSnap(1); }}
+        home={located ? { lat: geoPos!.lat, lng: geoPos!.lng, radiusKm: aroundKm } : null}
+        fitHome={isDefault}
+        recenterKey={recenter}
       />
       {/* Few controls on the map (Hick's law): the menu and the three lists. Search and Filters live at the bottom, in thumb reach. */}
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.md, right: space.lg, flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
@@ -149,7 +175,9 @@ export default function Explore() {
           header={
             <View style={{ gap: space.sm }}>
               <Text variant="tiny" faint>
-                {`${shownLocal.length} ${shownLocal.length === 1 ? 'place' : 'places'}${mode !== 'all' ? `, ${mode}` : ''}`}
+                {nearList
+                  ? `Around you, about ${fmtRadius(aroundKm)}. Zoom out for more.`
+                  : `${shownLocal.length} ${shownLocal.length === 1 ? 'place' : 'places'}${mode !== 'all' ? `, ${mode}` : ''}`}
               </Text>
               {(chips.length > 0 || understood) && (
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, alignItems: 'center' }} keyboardShouldPersistTaps="handled">
@@ -182,7 +210,7 @@ export default function Explore() {
           <FlatList
             data={shownLocal}
             keyExtractor={(p) => p.id}
-            renderItem={({ item, index }) => <Stagger i={index < 8 ? index : 0}><PlaceRow place={item} /></Stagger>}
+            renderItem={({ item, index }) => <Stagger i={index < 8 ? index : 0}><PlaceRow place={item} distanceKm={kmById?.[item.id]} /></Stagger>}
             contentContainerStyle={{ paddingHorizontal: space.lg, paddingBottom: 260, gap: space.sm }}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -254,6 +282,13 @@ export default function Explore() {
           )}
         </Tap>
       </Animated.View>
+
+      {located && (
+        <Tap onPress={() => { setRecenter((n) => n + 1); setSelected(null); }} accessibilityLabel="Back to my location"
+          style={{ position: 'absolute', right: space.lg, top: insets.top + space.sm + 58, width: 46, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+          <Ionicons name="locate" size={22} color={c.visited} />
+        </Tap>
+      )}
 
       <FilterSheet
         open={filterOpen} onClose={() => setFilterOpen(false)} all={all} value={filters} onChange={setFilters}

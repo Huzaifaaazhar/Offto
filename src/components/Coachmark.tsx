@@ -4,6 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
+import { useSettingsHydrated } from '@/hooks/useHydrated';
 import { Scrim, ease } from './motion';
 import { Text } from './ui';
 
@@ -15,8 +16,11 @@ export function Coachmark() {
   const { c } = useTheme();
   const win = useWindowDimensions();
   const fab = useUI((s) => s.fabRect);
-  const seen = useSettings((s) => s.seenCoach);
-  const hydrated = useHydrated();
+  const seenCoach = useSettings((s) => s.seenCoach);
+  const onboarded = useSettings((s) => s.onboarded);
+  // The first-run screens come first and already point at the + button, so this hint only follows them if they were never needed.
+  const seen = seenCoach || !onboarded;
+  const hydrated = useSettingsHydrated();
   const setSeen = useSettings((s) => s.setSeenCoach);
   const anyOpen = useUI((s) => s.save.open || !!s.preview);
   const [show, setShow] = useState(false);
@@ -57,12 +61,3 @@ export function Coachmark() {
   );
 }
 
-function useHydrated() {
-  const [h, setH] = useState(useSettings.persist.hasHydrated());
-  useEffect(() => {
-    const unsub = useSettings.persist.onFinishHydration(() => setH(true));
-    setH(useSettings.persist.hasHydrated());
-    return unsub;
-  }, []);
-  return h;
-}

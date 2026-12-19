@@ -14,6 +14,7 @@
 - **Tracking:** No.
 - **Privacy Policy URL:** the hosted `privacy.html`.
 - **Location permission text** (already in the app): "Offto uses your location to show saved places near you."
+- **Location is required for the map page.** The Explore map is drawn only after location is allowed, and the first time it opens the app asks. This is a location-based feature, so it fits the stores' rules, but say clearly in the review notes why the map needs it. The rest of the app works without location.
 
 ## Google Play (Data safety)
 - **Does the app collect or share user data?** Answer for the app's own code: no data is collected by us. The Google Maps SDK on Android is third-party code that Google says collects some data (such as approximate location and diagnostics) to run the map. Read Google's current Data safety guidance for the Maps SDK and declare what it asks you to.

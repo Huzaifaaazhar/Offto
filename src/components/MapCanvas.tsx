@@ -4,24 +4,31 @@ import MapView, { Marker, type Region } from 'react-native-maps';
 import { useTheme } from '@/theme';
 import { Text } from './ui';
 import { boundsOf, clusterByGrid, mergeClose } from '@/lib/cluster';
+import { boundsAround } from '@/lib/nearby';
 import type { MapCanvasProps } from './mapTypes';
 
 /**
  * Native map. Pin colour = your relationship to the place: wishlist, visited, or not saved.
  * Pins that would overlap at the current zoom are grouped into a numbered bubble; tap one to zoom in.
  */
-export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomInset, focus }: MapCanvasProps) {
+export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomInset, focus, home, fitHome, recenterKey = 0 }: MapCanvasProps) {
   const { c, mode } = useTheme();
   const ref = useRef<MapView>(null);
   const [region, setRegion] = useState<Region | null>(null);
 
+  // Open on the traveller's own surroundings. A search or a filter fits the results instead.
+  const lookHome = !!home && !!fitHome;
+  const viewKey = lookHome ? `home:${home!.lat.toFixed(2)},${home!.lng.toFixed(2)},${home!.radiusKm}:${recenterKey}` : `fit:${places.length}`;
   useEffect(() => {
-    if (places.length > 1) {
+    if (lookHome && home) {
+      const b = boundsAround(home, home.radiusKm);
+      ref.current?.animateToRegion({ latitude: home.lat, longitude: home.lng, latitudeDelta: b.maxLat - b.minLat, longitudeDelta: b.maxLng - b.minLng }, 500);
+    } else if (places.length > 1) {
       ref.current?.fitToCoordinates(places.map((p) => ({ latitude: p.lat, longitude: p.lng })), {
         edgePadding: { top: 120, left: 40, right: 40, bottom: bottomInset + 40 }, animated: true,
       });
     }
-  }, [places.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [viewKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (focus) ref.current?.animateToRegion({ latitude: focus.lat, longitude: focus.lng, latitudeDelta: 8, longitudeDelta: 8 }, 400);

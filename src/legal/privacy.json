@@ -14,7 +14,7 @@
     {
       "heading": "Permissions",
       "bullets": [
-        "**Location (only while the app is open).** Used on your phone to show saved places near you and, if you tap \"Use my location\", \"Here\" or \"Pin where I am now\", to set an exact pin. It is not sent to us. A pin you save is stored on your device as coordinates.",
+        "**Location (only while the app is open).** The map page asks for it when you first open it, because it shows the places and things to do around you. It is also used to show saved places near you and, if you tap \"Use my location\", \"Here\" or \"Pin where I am now\", to set an exact pin. It is not sent to us. A pin you save is stored on your device as coordinates.",
         "**Photos.** Only when you choose to add photos to a trip. The app receives the photos you pick, nothing else, and keeps its own copy on your device.",
         "**Clipboard.** Read only when you tap \"Paste\" in the save panel, to fill in a link or caption."
       ]

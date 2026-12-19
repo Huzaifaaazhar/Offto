@@ -176,3 +176,18 @@ coloured left borders, and cards around every section (sections are flat with a 
 **Kept on purpose.** Staggered arrival and mask reveals come from the motion principles above, not from habit.
 Route arrows and times in an itinerary (LHE → LHR, 02:15) are information. The passport stamp stays uppercase
 because it is a stamp. The `+` is still the one strong accent on the tab screens.
+
+## First run and the map
+
+**First-run screens.** A new traveller sees four short screens from Otto (the guide robot), then one that asks what they love, and then
+the app. It is full screen, the way most apps greet you: swipe or tap Next. Skip is on every screen, and nothing has to be answered.
+The last screen offers a few kinds of place (beaches, mountains, castles and so on) and a search for dream places. Tapping a place adds it
+to the wishlist straight away, so there is nothing to confirm. It can be replayed from the menu ("Take the tour again").
+Motion: the pages follow the finger and resist at the ends, Otto hops and the dots stretch as the page changes, each page fades as it leaves,
+and Done pulses to confirm. Otto blinks, floats and glows (secondary action) and holds still when reduce motion is on.
+
+**The map needs location.** The Explore map is not drawn until location is allowed. The first time the tab opens the system asks; until
+then the page is one question and one button (Fitts, Hick). If it was refused and the system will not ask again, the button opens Settings.
+Once allowed, the map opens on your surroundings: the list is the nearest places, and the radius widens until about fourteen places are
+inside so the map is never empty. Zooming out shows more, because the map holds every place and only groups them by zoom. A search or
+a filter fits the results instead, and the locate button brings you back.

@@ -10,10 +10,16 @@ interface SettingsState {
   currency: string;
   nearbyAlerts: boolean;
   seenCoach: boolean;
+  /** The first-run screens (Otto, then the taste screen) have been completed or skipped. */
+  onboarded: boolean;
+  /** Kinds of place the traveller said they love on the taste screen. */
+  interests: string[];
   /** When the traveller last saved a backup file, if ever. */
   lastBackupAt?: number;
   setLastBackup: (t: number) => void;
   setSeenCoach: () => void;
+  setOnboarded: (v: boolean) => void;
+  setInterests: (kinds: string[]) => void;
   setTheme: (t: ThemePreference) => void;
   setCurrency: (c: string) => void;
   setNearbyAlerts: (v: boolean) => void;
@@ -26,6 +32,10 @@ export const useSettings = create<SettingsState>()(
       currency: 'USD',
       nearbyAlerts: false,
       seenCoach: false,
+      onboarded: false,
+      interests: [],
+      setOnboarded: (onboarded) => set(onboarded ? { onboarded, seenCoach: true } : { onboarded }),
+      setInterests: (interests) => set({ interests }),
       setSeenCoach: () => set({ seenCoach: true }),
       setLastBackup: (lastBackupAt) => set({ lastBackupAt }),
       setTheme: (theme) => set({ theme }),
