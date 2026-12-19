@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { radius, space, useTheme } from '@/theme';
+import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { Screen } from '@/components/Screen';
@@ -78,7 +78,7 @@ export default function You() {
               return (
                 <Card key={r.id} style={{ padding: space.md, gap: space.sm }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                    <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                    <View style={{ width: 44, height: 44, borderRadius: innerRadius(radius.lg, space.md), backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
                       <Ionicons name={PLATFORM[r.platform]} size={22} color={c.text} />
                     </View>
                     <View style={{ flex: 1 }}>
@@ -86,11 +86,11 @@ export default function You() {
                       <Text variant="small" muted numberOfLines={1}>{r.url.replace(/^https?:\/\/(www\.)?/, '')}</Text>
                       <Text variant="tiny" faint>{timeAgo(r.createdAt)}</Text>
                     </View>
-                    <IconButton name="open-outline" label="Open reel" onPress={() => Linking.openURL(r.url)} tone="filled" />
+                    <IconButton name="open-outline" label="Open reel" onPress={() => Linking.openURL(r.url)} tone="filled" corner={innerRadius(radius.lg, space.md)} />
                   </View>
                   <View style={{ flexDirection: 'row', gap: space.sm }}>
-                    {!p && <Button label="Link a place" size="md" icon="location" onPress={() => openSave(undefined, { url: r.url, caption: r.caption, linkId: r.id })} style={{ flex: 1 }} />}
-                    <Button label="Remove" size="md" kind="soft" onPress={() => removeSave(r.id)} style={{ flex: p ? 1 : 0.6 }} />
+                    {!p && <Button label="Link a place" size="md" icon="location" onPress={() => openSave(undefined, { url: r.url, caption: r.caption, linkId: r.id })} style={{ flex: 1 }} corner={innerRadius(radius.lg, space.md)} />}
+                    <Button label="Remove" size="md" kind="soft" onPress={() => removeSave(r.id)} style={{ flex: p ? 1 : 0.6 }} corner={innerRadius(radius.lg, space.md)} />
                   </View>
                 </Card>
               );

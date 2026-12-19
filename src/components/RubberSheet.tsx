@@ -4,7 +4,7 @@ import Animated, { cancelAnimation, useAnimatedStyle, useDerivedValue, useShared
 import { scheduleOnRN } from 'react-native-worklets';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { motion, radius, space, useTheme } from '@/theme';
+import { innerRadius, motion, radius, space, useTheme } from '@/theme';
 import { IconButton, Text } from './ui';
 import { Scrim, ease, easeExit, rubberBand } from './motion';
 
@@ -93,7 +93,7 @@ export function RubberSheet({
               <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: c.border }} />
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 56 }}>
                 <Text variant="title">{title}</Text>
-                <IconButton name="close" label="Close" onPress={onClose} tone="filled" />
+                <IconButton name="close" label="Close" onPress={onClose} tone="filled" corner={innerRadius(radius.xl, space.lg)} />
               </View>
             </View>
           </GestureDetector>

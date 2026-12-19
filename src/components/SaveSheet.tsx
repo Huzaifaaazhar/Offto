@@ -4,7 +4,7 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { hit, radius, space, useTheme } from '@/theme';
+import { hit, innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI, type Rect } from '@/store/ui';
 import type { Place } from '@/data/types';
@@ -157,7 +157,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
                   borderWidth: picked?.id === p.id ? 1.5 : 0, borderColor: c.accentInk,
                 }}
               >
-                <PlaceArt place={p} style={{ width: 48, height: 48, borderRadius: radius.sm }} iconSize={20} />
+                <PlaceArt place={p} style={{ width: 48, height: 48, borderRadius: innerRadius(radius.md, space.sm) }} iconSize={20} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong" numberOfLines={1}>{p.name}</Text>
                   <Text variant="small" muted numberOfLines={1}>{whereLine(p)}</Text>

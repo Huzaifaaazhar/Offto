@@ -2,7 +2,7 @@ import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { radius, space, useTheme } from '@/theme';
+import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { tripSpent } from '@/store/selectors';
@@ -38,7 +38,7 @@ export default function Trips() {
             <Tap onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} scaleTo={0.985} accessibilityRole="button">
               <Card style={{ padding: space.lg, gap: space.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  <View style={{ width: 48, height: 48, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                  <View style={{ width: 48, height: 48, borderRadius: innerRadius(radius.lg, space.lg), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                     <Ionicons name="airplane" size={22} color={c.accentInk} />
                   </View>
                   <View style={{ flex: 1 }}>

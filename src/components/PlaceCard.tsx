@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import type { Place } from '@/data/types';
-import { radius, space, useTheme } from '@/theme';
+import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { fmtDistance } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
@@ -83,7 +83,7 @@ export function PlaceTile({ place, width = 220, height = 290 }: { place: Place; 
         </View>
       </Tap>
       <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>
-        <MarkButton placeId={place.id} kind="wishlist" compact name={place.name} />
+        <MarkButton placeId={place.id} kind="wishlist" compact name={place.name} corner={innerRadius(radius.lg, space.sm)} />
       </View>
     </View>
   );

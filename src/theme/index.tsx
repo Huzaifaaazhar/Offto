@@ -99,6 +99,13 @@ export const dark: Palette = {
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
 export const radius = { sm: 8, md: 14, lg: 20, xl: 28, pill: 999 } as const;
 
+/**
+ * Concentric corners. A rounded box inside a padded rounded box shares its centre only if the inner radius is the outer
+ * radius minus the gap between them. The floor is half the outer radius, so a deep inset never makes the inner corner
+ * look square against a round card.
+ */
+export const innerRadius = (outer: number, inset: number) => Math.max(outer - inset, outer / 2);
+
 /** Fitts's law: nothing tappable is smaller than this. Primary actions are bigger. */
 export const hit = { min: 48, primary: 56 } as const;
 

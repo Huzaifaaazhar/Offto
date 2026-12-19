@@ -7,7 +7,7 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ThemeOverride, radius, space, useTheme } from '@/theme';
+import { ThemeOverride, innerRadius, radius, space, useTheme } from '@/theme';
 import { usePlaceTheme, withAlpha } from '@/lib/placeTheme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
@@ -31,6 +31,9 @@ import { SwipeBack } from '@/components/SwipeBack';
 import { carouselLock } from '@/lib/chrome';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
 import { photoSource } from '@/data/localPhotos';
+
+/** The floating action bar is 52pt buttons with 6pt of padding, so it is 64pt tall and its corner is half of that. */
+const ACTION_BAR_R = 32;
 
 type Filter = 'all' | 'tip' | 'timing' | 'review';
 
@@ -308,13 +311,13 @@ function PlaceBody({ shade }: { shade: string }) {
 
       {/* Primary actions float at the bottom edge, in the thumb zone, in the same ink pill as the tab bar. */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + 12 }}>
-        <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: 36, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
+        <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: ACTION_BAR_R, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
           <Glass tone="dark" intensity={55} />
-          <Tap onPress={() => openAddToTrip(id)} accessibilityRole="button" accessibilityLabel="Add to trip" style={{ flex: 1, height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <Tap onPress={() => openAddToTrip(id)} accessibilityRole="button" accessibilityLabel="Add to trip" style={{ flex: 1, height: 52, borderRadius: innerRadius(ACTION_BAR_R, 6), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Ionicons name="map-outline" size={20} color={c.onPill} />
             <Text variant="bodyStrong" color={c.onPill}>Add to trip</Text>
           </Tap>
-          <Tap onPress={() => openCompose(id)} accessibilityRole="button" accessibilityLabel="Write a post" style={{ flex: 1.2, height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.accent }}>
+          <Tap onPress={() => openCompose(id)} accessibilityRole="button" accessibilityLabel="Write a post" style={{ flex: 1.2, height: 52, borderRadius: innerRadius(ACTION_BAR_R, 6), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.accent }}>
             <Ionicons name="create-outline" size={20} color={c.onAccent} />
             <Text variant="bodyStrong" color={c.onAccent}>Write a post</Text>
           </Tap>

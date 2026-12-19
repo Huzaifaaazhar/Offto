@@ -204,3 +204,13 @@ pages, the location gate, the trip, place and legal pages. It is deliberately ge
 text and the deep-peach ink still read at 4.5:1 on every stop (`backdropStops` in `src/lib/placeTheme.ts`, with a test). On a place page it takes the
 photo-tinted page colour, so the gradient follows the photo. Cards and the floating pill are unchanged, so they still read as glass on top of it.
 
+## Concentric corners
+
+Every rounded corner is part of a circle, and a rounded box inside a padded rounded box shares that circle's centre. So the inner radius is the outer
+radius minus the gap between them (`innerRadius(outer, inset)` in `src/theme/index.tsx`), and never below half the outer radius, so a deep inset
+does not make the inner corner look square. Used for: the icon or photo box in a card (Trips, You, trip stops, the Next up card, the save-a-place rows),
+the bookmark in the corner of a big place card, the close button and action buttons in the place preview and sheets, and the two buttons in the
+place page action bar (outer 32, inner 26). `Button`, `IconButton` and `MarkButton` take a `corner` for this. Pills inside pills (the tab bar and its
+highlight, the stepper, the segmented control, progress bars) were already concentric, because they are half their height at both levels.
+Free-standing circles, such as the floating map buttons, are their own shape and are left round.
+

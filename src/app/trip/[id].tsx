@@ -8,7 +8,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '@/theme';
+import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { ME, dayPins, inTripCurrency, overlaps, settle, tickets, tripSpent } from '@/store/selectors';
@@ -375,9 +375,9 @@ function TripBody() {
                   <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, stopId: s.id })} scaleTo={0.985} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Edit ${s.title}`}>
                     <Card style={{ padding: k === 'move' ? space.sm + 2 : space.md, flexDirection: 'row', gap: space.md, alignItems: 'center', borderColor: clash.has(s.id) ? c.warning : c.border, opacity: st === 'skipped' ? 0.55 : 1 }}>
                       {p && k === 'place' ? (
-                        <PlaceArt place={p} style={{ width: 52, height: 52, borderRadius: radius.md }} iconSize={20} />
+                        <PlaceArt place={p} style={{ width: 52, height: 52, borderRadius: innerRadius(radius.lg, space.md) }} iconSize={20} />
                       ) : (
-                        <View style={{ width: k === 'move' ? 40 : 52, height: k === 'move' ? 40 : 52, borderRadius: radius.md, backgroundColor: isRide(s) || k === 'drive' ? c.accentSoft : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+                        <View style={{ width: k === 'move' ? 40 : 52, height: k === 'move' ? 40 : 52, borderRadius: innerRadius(radius.lg, k === 'move' ? space.sm + 2 : space.md), backgroundColor: isRide(s) || k === 'drive' ? c.accentSoft : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
                           <Ionicons name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accentInk : c.textMuted} />
                         </View>
                       )}
@@ -551,7 +551,7 @@ function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => v
         {rows.map((k) => (
           <Tap key={k.key} onPress={k.onPress} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={k.label}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: c.surfaceAlt, minHeight: 72 }}>
-            <View style={{ width: 44, height: 44, borderRadius: radius.md, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: innerRadius(radius.md, space.lg), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
               <Ionicons name={k.icon} size={22} color={c.accentInk} />
             </View>
             <View style={{ flex: 1 }}>

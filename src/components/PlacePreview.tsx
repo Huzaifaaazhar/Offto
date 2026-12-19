@@ -5,7 +5,7 @@ import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { radius, space, useTheme } from '@/theme';
+import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI, type Rect } from '@/store/ui';
 import { bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
@@ -80,7 +80,7 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 96 }} bounces>
         <PlaceArt place={place} style={{ width, height: 230 }} iconSize={72}>
           <View style={{ position: 'absolute', top: space.md, right: space.md }}>
-            <IconButton name="close" label="Close" color="#111114" onPress={close} tone="filled" style={{ backgroundColor: 'rgba(255,255,255,0.9)' }} />
+            <IconButton name="close" label="Close" color="#111114" onPress={close} tone="filled" corner={innerRadius(radius.xl, space.md)} style={{ backgroundColor: 'rgba(255,255,255,0.9)' }} />
           </View>
         </PlaceArt>
         <View style={{ padding: space.xl, gap: space.lg }}>
@@ -110,8 +110,8 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
       </ScrollView>
       {/* Primary actions pinned to the thumb zone (Fitts's law). */}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, flexDirection: 'row', gap: space.sm, backgroundColor: c.bg }}>
-        <Button label="Add to trip" kind="soft" icon="map-outline" onPress={addToTrip} style={{ flex: 1 }} />
-        <Button label="Open page" onPress={openFull} style={{ flex: 1.2 }} />
+        <Button label="Add to trip" kind="soft" icon="map-outline" onPress={addToTrip} style={{ flex: 1 }} corner={innerRadius(radius.xl, space.lg)} />
+        <Button label="Open page" onPress={openFull} style={{ flex: 1.2 }} corner={innerRadius(radius.xl, space.lg)} />
       </View>
     </View>
   );

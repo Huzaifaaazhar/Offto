@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { radius, space, useTheme } from '@/theme';
+import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useGeo } from '@/hooks/useGeo';
@@ -75,7 +75,7 @@ export default function Feed() {
               <Text variant="small" color={c.onPillMuted}>{`${upNext.trip.title}, day ${upNext.dayNumber}`}</Text>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 {upNext.stop?.placeId && places[upNext.stop.placeId] ? (
-                  <PlaceArt place={places[upNext.stop.placeId]} style={{ width: 64, height: 64, borderRadius: radius.md }} />
+                  <PlaceArt place={places[upNext.stop.placeId]} style={{ width: 64, height: 64, borderRadius: innerRadius(radius.lg, space.lg) }} />
                 ) : null}
                 <View style={{ flex: 1, gap: 2 }}>
                   <Text variant="title" color={c.onPill} numberOfLines={2}>{upNext.stop ? upNext.stop.title : 'Today is done'}</Text>

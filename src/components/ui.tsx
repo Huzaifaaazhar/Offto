@@ -94,10 +94,12 @@ export function Tap({
 /* --------------------------------- Button --------------------------------- */
 
 export function Button({
-  label, onPress, icon, kind = 'primary', size = 'lg', disabled, style, full,
+  label, onPress, icon, kind = 'primary', size = 'lg', disabled, style, full, corner,
 }: {
   label: string; onPress?: () => void; icon?: IconName; kind?: 'primary' | 'soft' | 'ghost' | 'danger';
   size?: 'md' | 'lg'; disabled?: boolean; style?: StyleProp<ViewStyle>; full?: boolean;
+  /** Corner radius when the button sits inside a rounded panel, so its corners are concentric with the panel's (see `innerRadius`). */
+  corner?: number;
 }) {
   const { c } = useTheme();
   const bg = kind === 'primary' ? c.accent : kind === 'danger' ? c.favoriteSoft : kind === 'soft' ? c.surface : 'transparent';
@@ -109,7 +111,7 @@ export function Button({
       accessibilityLabel={label}
       style={[
         {
-          height: size === 'lg' ? hit.primary : hit.min, borderRadius: radius.pill, backgroundColor: bg,
+          height: size === 'lg' ? hit.primary : hit.min, borderRadius: corner ?? radius.pill, backgroundColor: bg,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm,
           paddingHorizontal: space.xl, opacity: disabled ? 0.45 : 1, alignSelf: full ? 'stretch' : 'auto',
           borderWidth: kind === 'soft' ? StyleSheet.hairlineWidth : 0, borderColor: c.border,
@@ -124,8 +126,8 @@ export function Button({
 }
 
 export function IconButton({
-  name, onPress, label, size = 22, tone = 'plain', style, color,
-}: { name: IconName; onPress?: () => void; label: string; size?: number; tone?: 'plain' | 'filled'; style?: StyleProp<ViewStyle>; color?: string }) {
+  name, onPress, label, size = 22, tone = 'plain', style, color, corner,
+}: { name: IconName; onPress?: () => void; label: string; size?: number; tone?: 'plain' | 'filled'; style?: StyleProp<ViewStyle>; color?: string; corner?: number }) {
   const { c } = useTheme();
   return (
     <Tap
@@ -133,7 +135,7 @@ export function IconButton({
       accessibilityRole="button"
       accessibilityLabel={label}
       style={[
-        { width: hit.min, height: hit.min, borderRadius: hit.min / 2, alignItems: 'center', justifyContent: 'center' },
+        { width: hit.min, height: hit.min, borderRadius: corner ?? hit.min / 2, alignItems: 'center', justifyContent: 'center' },
         tone === 'filled' && { backgroundColor: c.surfaceAlt },
         style,
       ]}

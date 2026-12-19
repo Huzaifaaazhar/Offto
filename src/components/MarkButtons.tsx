@@ -35,8 +35,8 @@ function celebrate(
  * pulses out of it to confirm success. State is already saved by the time the ring appears.
  */
 export function MarkButton({
-  placeId, kind, compact, name,
-}: { placeId: string; kind: Kind; compact?: boolean; name?: string }) {
+  placeId, kind, compact, name, corner,
+}: { placeId: string; kind: Kind; compact?: boolean; name?: string; corner?: number }) {
   const { c } = useTheme();
   const mark = useApp((s) => s.marks[placeId]) ?? EMPTY_MARK;
   const toggle = useApp((s) => (kind === 'wishlist' ? s.toggleWishlist : kind === 'visited' ? s.toggleVisited : s.toggleFavorite));
@@ -73,7 +73,7 @@ export function MarkButton({
         accessibilityLabel={`${cfg.label}${on ? ', selected' : ''}`}
         accessibilityState={{ selected: on }}
         style={{
-          height: size, minWidth: size, borderRadius: radius.pill, paddingHorizontal: compact ? 0 : space.lg,
+          height: size, minWidth: size, borderRadius: corner ?? radius.pill, paddingHorizontal: compact ? 0 : space.lg,
           flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8,
           backgroundColor: on ? cfg.soft : c.surfaceAlt,
         }}
@@ -82,7 +82,7 @@ export function MarkButton({
           <CrossfadeIcon name={on ? cfg.on : cfg.off} size={compact ? 22 : 24} color={on ? cfg.tint : c.textMuted} />
         </View>
         {!compact && <Text variant="bodyStrong" color={on ? cfg.tint : c.text}>{cfg.label}</Text>}
-        <PulseRing trigger={tick} color={cfg.tint} />
+        <PulseRing trigger={tick} color={cfg.tint} radius={corner} />
       </Tap>
     </Animated.View>
   );
