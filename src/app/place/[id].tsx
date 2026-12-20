@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { Backdrop } from '@/components/Backdrop';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
@@ -59,7 +58,7 @@ function PlaceThemed() {
     document.body.style.backgroundColor = bg;
     return () => { document.documentElement.style.backgroundColor = c.bg; document.body.style.backgroundColor = c.bg; };
   }, [bg, c.bg]);
-  if (!theme) return <PlaceBody shade="#0F1730" />;
+  if (!theme) return <PlaceBody shade="#121110" />;
   return (
     <ThemeOverride palette={theme.palette} mode={mode}>
       <Animated.View style={[{ flex: 1 }, fade]}><PlaceBody shade={theme.shade} /></Animated.View>
@@ -135,7 +134,7 @@ function PlaceBody({ shade }: { shade: string }) {
   const reels = saves.filter((s) => s.placeId === id);
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      <Backdrop />
+      
       <Animated.ScrollView
         onScroll={onScroll} scrollEventThrottle={16}
         showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always"

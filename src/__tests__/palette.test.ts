@@ -1,5 +1,5 @@
 import { dark, light, type Palette } from '@/theme';
-import { backdropStops, contrast, derivePlaceTheme } from '@/lib/placeTheme';
+import { contrast, derivePlaceTheme } from '@/lib/placeTheme';
 import type { Four } from '@/lib/imageColors';
 
 const pairs = (p: Palette): [string, number][] => [
@@ -26,18 +26,23 @@ describe('palette', () => {
     expect(parseInt(dark.text.slice(1, 3), 16)).toBeGreaterThan(230);
   });
 
-  test('the three base colours are powder blue, soft lavender and warm peach', () => {
-    const hue = (hex: string) => {
-      const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
-      const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
-      const h = max === r ? ((g - b) / d) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4;
-      return Math.round(((h * 60) + 360) % 360);
-    };
-    expect(hue(light.bg)).toBeGreaterThan(205); expect(hue(light.bg)).toBeLessThan(225); // powder blue (#8DB9F0 is 213)
-    expect(light.surface).toBe('#E9E8F8'); // soft lavender white
-    expect(light.accent).toBe('#F5B69E'); // warm sunset peach
-    expect(hue(light.visitedSoft)).toBeGreaterThan(245); expect(hue(light.visitedSoft)).toBeLessThan(275); // lavender
-    expect(hue(light.accent)).toBeGreaterThan(10); expect(hue(light.accent)).toBeLessThan(25); // peach
+  test('the app is white and black: every base colour is a neutral, only slightly warm, and never pure white or pure black', () => {
+    const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+    for (const p of [light, dark]) {
+      for (const hex of [p.bg, p.surface, p.surfaceAlt, p.border, p.accent, p.pill]) {
+        const v = rgb(hex);
+        expect(Math.max(...v) - Math.min(...v)).toBeLessThanOrEqual(14); // no hue to speak of
+        expect(['#FFFFFF', '#000000']).not.toContain(hex.toUpperCase());
+      }
+      for (const hex of [p.text, p.onPill]) expect(['#FFFFFF', '#000000']).not.toContain(hex.toUpperCase());
+    }
+    // Warm, not cold: red is never below blue.
+    for (const hex of [light.bg, light.surface, dark.bg, dark.surface]) { const [r, , b] = rgb(hex); expect(r).toBeGreaterThanOrEqual(b); }
+    // Light mode is light and dark mode is dark, and the page is never the brightest thing on it.
+    expect(rgb(light.bg)[0]).toBeGreaterThan(230);
+    expect(rgb(dark.bg)[0]).toBeLessThan(30);
+    expect(rgb(light.surface)[0]).toBeGreaterThanOrEqual(rgb(light.bg)[0]);
+    expect(rgb(dark.surface)[0]).toBeGreaterThanOrEqual(rgb(dark.bg)[0]);
   });
 
   const photos: Four[] = [
@@ -49,26 +54,14 @@ describe('palette', () => {
   test.each(photos.flatMap((p) => (['light', 'dark'] as const).map((m) => [p[0], m, p] as const)))('place theme from %s in %s mode keeps the base and reads', (_c, mode, four) => {
     const { palette } = derivePlaceTheme(four, 'nature', mode);
     for (const [what, ratio] of pairs(palette).slice(0, 6)) expect({ what, ok: ratio >= 4.5 }).toEqual({ what, ok: true });
-    expect(palette.visited).toBe((mode === 'dark' ? dark : light).visited);
-  });
-});
-
-describe('backdrop gradient', () => {
-  test.each([['light', light], ['dark', dark]] as const)('text still reads on every stop of the %s gradient', (mode, p) => {
-    const s = backdropStops(p.bg, mode);
-    for (const stop of [s.lift, p.bg, s.deep]) {
-      expect({ stop, ok: contrast(p.text, stop) >= 4.5 }).toEqual({ stop, ok: true });
-      expect({ stop, ok: contrast(p.textMuted, stop) >= 4.5 }).toEqual({ stop, ok: true });
-      expect({ stop, ok: contrast(p.accentInk, stop) >= 4.5 }).toEqual({ stop, ok: true });
-    }
+    expect(palette.text).toBe((mode === 'dark' ? dark : light).text);
   });
 
-  test('the second blue is deeper than the page and the lift is lighter, and neither leaves the blue family', () => {
-    const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).reduce((a, b) => a + b, 0);
-    const s = backdropStops(light.bg, 'light');
-    expect(lum(s.lift)).toBeGreaterThan(lum(light.bg));
-    expect(lum(s.deep)).toBeLessThan(lum(light.bg));
-    const [r, , b] = [1, 3, 5].map((i) => parseInt(s.deep.slice(i, i + 2), 16));
-    expect(b).toBeGreaterThan(r + 40);
+  test('a place page takes its colour from the photo: a blue photo and a red photo give different pages', () => {
+    const hue = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255); const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return 0; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return Math.round(((h * 60) + 360) % 360); };
+    const blue = derivePlaceTheme(photos[0], 'nature', 'light').palette, red = derivePlaceTheme(photos[2], 'nature', 'light').palette;
+    expect(blue.bg).not.toBe(red.bg);
+    expect(blue.accent).not.toBe(red.accent);
+    expect(Math.abs(hue(blue.accent) - hue(red.accent))).toBeGreaterThan(40);
   });
 });

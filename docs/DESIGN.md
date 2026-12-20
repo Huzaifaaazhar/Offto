@@ -145,23 +145,23 @@ for everything and lets weight and size carry the hierarchy. Titles are extra bo
 regular. A monospaced face (DM Mono) is kept for things that read like a departure board: times, codes and
 coordinates. Labels are sentence case, not spaced capitals.
 
-**Colour.** Three colours from the reference palette we were given, and shades of them:
-- **Powder blue (#8DB9F0)** is the main colour. The page is powder blue, lightened a little (#ADC9F3) so small text
-  stays readable.
-- **Soft lavender white (#E9E8F8)** is the second. Every card, sheet and field is this colour, like the pale
-  panels over a powder-blue sky in the reference. Lavender also marks what you have done (visited, progress).
-- **Warm sunset peach (#F5B69E)** is the last. It is the one warm colour, like the warm light in the reference's
-  house, so it is kept for the `+`, primary actions and "wishlist", and the `+` stands out (Von Restorff).
+**Colour.** The app is white and black, nothing else. Light mode is warm paper: the page is an off-white (#F4F2EE) that is easy on the
+eye, cards sit on it a shade lighter (#FBFAF7), and nothing is ever pure white or pure black. Text is a soft black (#141414) and the
+strong fill (the `+`, primary buttons, a switched-on state) is ink (#171614). Dark mode is the mirror: a soft black page (#121110),
+charcoal cards (#1B1A18), off-white text (#F2F0EC) and an off-white fill. The floating pill is soft paper in light mode and lifted
+charcoal in dark mode, so the `+` is the only solid ink on the tab screens (Von Restorff). Saved states are told apart by shape,
+not by colour: a bookmark, a tick, a heart, and on the map a hollow ring, a solid dot and a solid dot with a tick. Contrast and the
+"neutral, warm, never pure" rule are checked in `src/__tests__/palette.test.ts`. There is no gradient behind the pages.
 
-Text is black in light mode and white in dark mode, never tinted, so it reads cleanly on every colour. The floating pill
-is a deep indigo (#2B2A6B), as the reference's buttons are. Peach has two roles: `accent` is the fill (dark text sits on it) and `accentInk` is a deeper
-peach for text and icons on a pale page. Dark mode is deep indigo-blue with the same three hues. Contrast is checked in
-`src/__tests__/palette.test.ts`.
+**Place pages are the only colour.** A place page takes its tint and its accent from the colours of its own photo (see "Place page
+colours"). The page is the base paper leaned toward the photo's tint, text stays the base ink, and the accent, which fills the round
+action buttons and the primary button, follows the photo's main hue pushed until it reads: a lake page is green or blue, a medieval
+tavern page is brown, a desert page is red.
 
-**Place pages keep their own colour.** Each place still takes its colour from its photo, but the three base colours
-stay underneath: surfaces are a half-and-half blend of the base and the photo's tint, text stays near the base ink,
-"visited" stays lavender, and the accent is the base peach nudged toward the photo's accent and pushed until it reads.
-A lake page leans cooler, a medieval-tavern page leans warmer, and both are recognisably Offto.
+**Ideas taken from listing apps, not copied.** Photo cards with the save button floating in the corner and the name and place
+underneath on the page (Feed rails). A round arrow button beside a section title in place of a text link. A pill with a soft shadow
+for the search at the top of the Feed and for the category chips. Four round quick actions with their names underneath at the top
+of a place page (wishlist, visited, rate, favorite), then one line for the rating.
 
 **Structure.** The Feed opens on a "Next up" card for the trip you are on (day, next stop, time, progress),
 so the first thing you see is what happens next. Rows lead with the place name, then one muted line. Sections
@@ -195,14 +195,6 @@ then the page is one question and one button (Fitts, Hick). If it was refused an
 Once allowed, the map opens on your surroundings: the list is the nearest places, and the radius widens until about fourteen places are
 inside so the map is never empty. Zooming out shows more, because the map holds every place and only groups them by zoom. A search or
 a filter fits the results instead, and the locate button brings you back.
-
-## Backdrop gradient
-
-The page is no longer one flat blue. `Backdrop` (`src/components/Backdrop.tsx`) draws the page colour with a lighter blue lifted at the top, a second,
-deeper blue pooling at the bottom, and two soft glows of lavender and white, as one static SVG behind every scrolling screen, the first-run
-pages, the location gate, the trip, place and legal pages. It is deliberately gentle: the deepest stop is only slightly darker than the page so black
-text and the deep-peach ink still read at 4.5:1 on every stop (`backdropStops` in `src/lib/placeTheme.ts`, with a test). On a place page it takes the
-photo-tinted page colour, so the gradient follows the photo. Cards and the floating pill are unchanged, so they still read as glass on top of it.
 
 ## Concentric corners
 

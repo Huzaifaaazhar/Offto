@@ -62,11 +62,13 @@ function deriveFromPhoto(photoFour: Four | undefined, category: Category, mode: 
   // Enough of the picture's hue to be felt, never so much that text or cards turn garish.
   const tint = clamp(dom.s * 0.8, 0.16, 0.55);
   const h = dom.h;
-  const accS = clamp(acc.s, 0.5, 0.92);
+  // The accent follows the picture's main hue, so a sea page is blue and a desert page is red. The picture's own accent only sets how light it is.
+  const accH = dom.h;
+  const accS = clamp(Math.max(dom.s * 1.15, acc.s * 0.6), 0.45, 0.85);
 
   if (mode === 'light') {
     const bg = hslToHex(h, tint, 0.915);
-    const accent = readable(acc.h, accS, clamp(acc.l, 0.38, 0.55), bg, 4.5, true);
+    const accent = readable(accH, accS, clamp(acc.l, 0.38, 0.55), bg, 4.5, true);
     const inkS = Math.min(tint, 0.3);
     const pill = hslToHex(h, 0.28, 0.09);
     return {
@@ -82,8 +84,8 @@ function deriveFromPhoto(photoFour: Four | undefined, category: Category, mode: 
         textFaint: readable(h, 0.1, 0.55, bg, 3, true),
         accent,
         accentInk: accent,
-        accentSoft: hslToHex(acc.h, 0.55, 0.88),
-        onAccent: contrast('#FFFFFF', accent) >= 4.5 ? '#FFFFFF' : hslToHex(h, 0.3, 0.08),
+        accentSoft: hslToHex(accH, 0.5, 0.88),
+        onAccent: contrast('#FBFAF7', accent) >= 4.5 ? '#FBFAF7' : hslToHex(h, 0.3, 0.08),
         scrim: withAlpha(hslToHex(h, 0.3, 0.07), 0.55),
         shadow: hslToHex(h, 0.4, 0.1),
         tabBar: withAlpha(bg, 0.94),
@@ -95,7 +97,7 @@ function deriveFromPhoto(photoFour: Four | undefined, category: Category, mode: 
   }
   const dTint = clamp(dom.s * 0.6, 0.14, 0.45);
   const bg = hslToHex(h, dTint, 0.07);
-  const accent = readable(acc.h, accS, clamp(acc.l + 0.06, 0.55, 0.7), bg, 4.5, false);
+  const accent = readable(accH, accS, clamp(acc.l + 0.06, 0.55, 0.7), bg, 4.5, false);
   return {
     shade: hslToHex(h, dTint, 0.04),
     palette: {
@@ -109,8 +111,8 @@ function deriveFromPhoto(photoFour: Four | undefined, category: Category, mode: 
       textFaint: readable(h, 0.08, 0.5, bg, 3, false),
       accent,
       accentInk: accent,
-      accentSoft: hslToHex(acc.h, 0.4, 0.16),
-      onAccent: contrast('#FFFFFF', accent) >= 4.5 ? '#FFFFFF' : hslToHex(h, 0.3, 0.08),
+      accentSoft: hslToHex(accH, 0.4, 0.16),
+      onAccent: contrast('#FBFAF7', accent) >= 4.5 ? '#FBFAF7' : hslToHex(h, 0.3, 0.08),
       scrim: withAlpha(hslToHex(h, 0.3, 0.03), 0.64),
       shadow: '#000000',
       tabBar: withAlpha(bg, 0.94),
@@ -157,52 +159,44 @@ export function mixHex(a: string, b: string, t: number) {
 }
 
 /**
- * The app's three base colours (powder blue, soft lavender, warm peach) stay the foundation of every place page. The photo
- * only leans them its way: surfaces are a blend of the base and the photo's tint, text stays near the base ink, and the
- * accent is the base peach nudged toward the photo's accent, then pushed until it reads on the page. "Visited" stays lavender.
+ * The app itself is white and black; a place page is the only place colour appears, and it comes from the place's own photo.
+ * Surfaces are the base paper (or charcoal) leaned toward the photo's tint, text stays the base ink so it always reads, and the
+ * accent, which fills the buttons and marks the saved states, is the photo's own accent colour pushed until it reads on the page.
  */
 export function derivePlaceTheme(photoFour: Four | undefined, category: Category, mode: 'light' | 'dark'): PlaceTheme {
   const raw = deriveFromPhoto(photoFour, category, mode);
   const base = mode === 'dark' ? dark : light;
   const r = raw.palette;
-  const lean = 0.5;
+  const lean = 0.55;
   const bg = mixHex(base.bg, r.bg, lean);
-  const accentHsl = rgbToHsl(hexToRgb(mixHex(base.accentInk, r.accent, 0.4)));
-  const accent = readable(accentHsl.h, clamp(accentHsl.s, 0.45, 0.9), accentHsl.l, bg, 4.5, mode === 'light');
+  const accentHsl = rgbToHsl(hexToRgb(mixHex(base.accentInk, r.accent, 0.85)));
+  const accent = readable(accentHsl.h, clamp(accentHsl.s, 0.4, 0.9), accentHsl.l, bg, 4.5, mode === 'light');
+  const surface = mixHex(base.surface, r.surface, lean);
   return {
-    shade: mixHex(mode === 'dark' ? '#0A1024' : '#1B1E4B', raw.shade, lean),
+    shade: mixHex(mode === 'dark' ? '#0A0908' : '#1B1A17', raw.shade, 0.6),
     palette: {
       ...r,
       bg,
-      surface: mixHex(base.surface, r.surface, lean),
+      surface,
       surfaceAlt: mixHex(base.surfaceAlt, r.surfaceAlt, lean),
       border: mixHex(base.border, r.border, lean),
       text: base.text,
-      textMuted: readable(0, 0, mode === 'light' ? 0.24 : 0.75, bg, mode === 'light' ? 5.5 : 6, mode === 'light'),
-      textFaint: readable(0, 0, mode === 'light' ? 0.34 : 0.55, bg, 3, mode === 'light'),
+      textMuted: readable(0, 0, mode === 'light' ? 0.28 : 0.75, bg, mode === 'light' ? 5.5 : 6, mode === 'light'),
+      textFaint: readable(0, 0, mode === 'light' ? 0.4 : 0.55, bg, 3, mode === 'light'),
       accent,
       accentInk: accent,
-      accentSoft: mixHex(base.accentSoft, r.accentSoft, 0.35),
-      onAccent: contrast('#FFFFFF', accent) >= 4.5 ? '#FFFFFF' : base.onAccent,
-      visited: base.visited,
-      visitedSoft: base.visitedSoft,
+      accentSoft: mixHex(base.accentSoft, r.accentSoft, 0.5),
+      onAccent: contrast('#FBFAF7', accent) >= 4.5 ? '#FBFAF7' : base.onAccent === '#141414' ? '#141414' : '#171614',
+      visited: accent,
+      visitedSoft: mixHex(base.visitedSoft, r.accentSoft, 0.5),
       favorite: accent,
-      favoriteSoft: mixHex(base.favoriteSoft, r.accentSoft, 0.35),
+      favoriteSoft: mixHex(base.favoriteSoft, r.accentSoft, 0.5),
       tabBar: withAlpha(bg, 0.94),
-      pill: mixHex(base.pill, r.pill, lean),
+      pill: mode === 'dark' ? mixHex(base.pill, r.pill, lean) : mixHex(base.pill, surface, 0.5),
       onPill: base.onPill,
       onPillMuted: base.onPillMuted,
+      pillActive: base.pillActive,
+      pillEdge: base.pillEdge,
     },
   };
-}
-
-/**
- * The page is not one flat blue. It is the page colour with a lighter blue lifted at the top and a second, deeper blue
- * pooling at the bottom, plus a soft glow of lavender. Only these three stops are used, and a place page passes its own
- * photo-tinted page colour, so the gradient follows the photo. Kept gentle: the deepest stop is still pale enough for text.
- */
-export function backdropStops(bg: string, mode: 'light' | 'dark') {
-  return mode === 'dark'
-    ? { lift: mixHex(bg, '#3A4E9E', 0.3), deep: mixHex(bg, '#060A1A', 0.5), glow: '#7A6FE0' }
-    : { lift: mixHex(bg, '#FFFFFF', 0.34), deep: mixHex(bg, '#7FB0F0', 0.3), glow: '#E9E8F8' };
 }

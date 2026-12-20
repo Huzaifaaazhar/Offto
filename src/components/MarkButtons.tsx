@@ -90,7 +90,6 @@ export function MarkButton({
 
 /* ------------------------- IMDb-style action block ------------------------ */
 
-const GOLD = '#E89A7A';
 
 function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, name?: string) {
   const { c } = useTheme();
@@ -119,15 +118,36 @@ function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, n
   return { mark, on: mark[kind], press, tick, style };
 }
 
+/** One round action with its name underneath, the way a listing page lays out its quick actions. */
+function ActionCircle({
+  anim, circleRef, icon, label, on, onPress, a11y, tick, tint,
+}: {
+  anim?: any; circleRef?: React.RefObject<any>; icon: React.ComponentProps<typeof CrossfadeIcon>['name']; label: string; on: boolean;
+  onPress: () => void; a11y: string; tick: number; tint?: string;
+}) {
+  const { c } = useTheme();
+  const fill = tint ?? c.accent;
+  return (
+    <Animated.View ref={circleRef} collapsable={false} style={[{ flex: 1, alignItems: 'center' }, anim]}>
+      <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: 6, minWidth: hit.min }}>
+        <View style={{ width: hit.primary, height: hit.primary, borderRadius: hit.primary / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? fill : c.surfaceAlt }}>
+          <CrossfadeIcon name={icon} size={26} color={on ? c.onAccent : c.text} />
+          <PulseRing trigger={tick} color={fill} radius={hit.primary / 2} />
+        </View>
+        <Text variant="small" style={{ fontWeight: on ? '700' : '500' }} numberOfLines={1}>{label}</Text>
+      </Tap>
+    </Animated.View>
+  );
+}
+
 /**
- * The two big actions on a place page, then a row of numbers.
- *   [ ✓ Added to wishlist ]   outlined, full width, 56pt
- *   [ 👁 Mark as visited   ]   tinted fill, full width, 56pt
- *   ★ 4.6  3 ratings            [ Rate ] [ Favorite ]
- * Rating a place also marks it visited, so the three states never disagree.
+ * The quick actions on a place page: four round buttons with their names under them, then one line of reading.
+ *   ( bookmark )  ( tick )  ( star )  ( heart )
+ *    Wishlist     Visited    Rate      Favorite
+ *   ★ 4.6, 3 ratings
+ * Rating a place also marks it visited, so the states never disagree.
  */
 export function PlaceActions({ placeId, name }: { placeId: string; name?: string }) {
-  const { c } = useTheme();
   // Each button keeps its own ref so a flight or stamp can start from the exact element that was pressed.
   const wishRef = useRef<any>(null);
   const seenRef = useRef<any>(null);
@@ -145,81 +165,35 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
     : '';
 
   return (
-    <View style={{ gap: space.sm }}>
-      <Animated.View ref={wishRef} collapsable={false} style={wish.style}>
-        <Tap
-          onPress={wish.press}
-          accessibilityRole="button"
-          accessibilityLabel={wish.on ? 'On your wishlist, tap to remove' : 'Add to wishlist'}
-          accessibilityState={{ selected: wish.on }}
-          style={{
-            minHeight: hit.primary + 8, borderRadius: radius.md, borderWidth: 1.5, borderColor: wish.on ? c.accentInk : c.border,
-            backgroundColor: wish.on ? c.accentSoft : 'transparent', paddingHorizontal: space.lg, paddingVertical: 10,
-            flexDirection: 'row', alignItems: 'center', gap: space.lg,
-          }}
-        >
-          <CrossfadeIcon name={wish.on ? 'checkmark' : 'bookmark-outline'} size={28} color={wish.on ? c.accentInk : c.textMuted} />
-          <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong" color={wish.on ? c.accentInk : c.text}>{wish.on ? 'Added to wishlist' : 'Add to wishlist'}</Text>
-            <Text variant="small" muted>{wish.on ? 'Saved for your next trip' : 'Keep it for when you go'}</Text>
-          </View>
-          <PulseRing trigger={wish.tick} color={c.accent} radius={radius.md} />
-        </Tap>
-      </Animated.View>
-
-      <Animated.View ref={seenRef} collapsable={false} style={seen.style}>
-        <Tap
-          onPress={seen.press}
-          accessibilityRole="button"
-          accessibilityLabel={seen.on ? 'Visited, tap to undo' : 'Mark as visited'}
-          accessibilityState={{ selected: seen.on }}
-          style={{
-            height: hit.primary, borderRadius: radius.md, backgroundColor: seen.on ? c.visitedSoft : c.surfaceAlt,
-            paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.lg,
-          }}
-        >
-          <CrossfadeIcon name={seen.on ? 'checkmark-circle' : 'eye-outline'} size={28} color={c.visited} />
-          <View style={{ flex: 1 }}>
-            <Text variant="bodyStrong" color={c.visited}>{seen.on ? 'Visited' : 'Mark as visited'}</Text>
-            {seen.on && visitedOn ? <Text variant="small" muted>on {visitedOn}</Text> : null}
-          </View>
-          <PulseRing trigger={seen.tick} color={c.visited} radius={radius.md} />
-        </Tap>
-      </Animated.View>
-
-      {/* The rating, then two plain buttons. A line of reading with two actions, not three identical icon tiles. */}
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.sm }}>
-        <View style={{ flex: 1, flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
-          {avg ? (
-            <>
-              <Text variant="heading"><Text variant="heading" color={GOLD}>★ </Text>{avg.avg.toFixed(1)}</Text>
-              <Text variant="small" muted>{avg.count} {avg.count === 1 ? 'rating' : 'ratings'}</Text>
-            </>
-          ) : (
-            <Text variant="small" muted>No ratings yet</Text>
-          )}
-        </View>
-
-        <Tap
-          onPress={() => openRate(placeId)} accessibilityRole="button"
-          accessibilityLabel={mine ? `Your rating ${mine.rating} out of 5, tap to change` : 'Rate this place'}
-          style={{ height: hit.min, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: mine ? c.accentInk : c.border, flexDirection: 'row', alignItems: 'center', gap: 6 }}
-        >
-          <CrossfadeIcon name={mine ? 'star' : 'star-outline'} size={18} color={c.accentInk} />
-          <Text variant="bodyStrong" color={mine ? c.accentInk : c.text}>{mine ? `${mine.rating}/5` : 'Rate'}</Text>
-        </Tap>
-
-        <Animated.View ref={favRef} collapsable={false} style={fav.style}>
-          <Tap
-            onPress={fav.press} accessibilityRole="button" accessibilityState={{ selected: fav.on }}
-            accessibilityLabel={fav.on ? 'Favorite, tap to remove' : 'Add to favorites'}
-            style={{ height: hit.min, paddingHorizontal: space.lg, borderRadius: radius.pill, borderWidth: 1.5, borderColor: fav.on ? c.favorite : c.border, backgroundColor: fav.on ? c.favoriteSoft : 'transparent', flexDirection: 'row', alignItems: 'center', gap: 6 }}
-          >
-            <CrossfadeIcon name={fav.on ? 'heart' : 'heart-outline'} size={18} color={fav.on ? c.favorite : c.textMuted} />
-            <Text variant="bodyStrong" color={fav.on ? c.favorite : c.text}>Favorite</Text>
-            <PulseRing trigger={fav.tick} color={c.favorite} radius={radius.pill} />
-          </Tap>
-        </Animated.View>
+    <View style={{ gap: space.md }}>
+      <View style={{ flexDirection: 'row' }}>
+        <ActionCircle
+          circleRef={wishRef} anim={wish.style} icon={wish.on ? 'bookmark' : 'bookmark-outline'} label={wish.on ? 'Saved' : 'Wishlist'} on={wish.on} tick={wish.tick}
+          onPress={wish.press} a11y={wish.on ? 'On your wishlist, tap to remove' : 'Add to wishlist'}
+        />
+        <ActionCircle
+          circleRef={seenRef} anim={seen.style} icon={seen.on ? 'checkmark' : 'eye-outline'} label={seen.on ? 'Visited' : 'Mark visited'} on={seen.on} tick={seen.tick}
+          onPress={seen.press} a11y={seen.on ? 'Visited, tap to undo' : 'Mark as visited'}
+        />
+        <ActionCircle
+          icon={mine ? 'star' : 'star-outline'} label={mine ? `${mine.rating} of 5` : 'Rate'} on={!!mine} tick={0}
+          onPress={() => openRate(placeId)} a11y={mine ? `Your rating ${mine.rating} out of 5, tap to change` : 'Rate this place'}
+        />
+        <ActionCircle
+          circleRef={favRef} anim={fav.style} icon={fav.on ? 'heart' : 'heart-outline'} label={fav.on ? 'Favorite' : 'Favorite'} on={fav.on} tick={fav.tick}
+          onPress={fav.press} a11y={fav.on ? 'Favorite, tap to remove' : 'Add to favorites'}
+        />
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
+        {avg ? (
+          <>
+            <Text variant="heading">{`★ ${avg.avg.toFixed(1)}`}</Text>
+            <Text variant="small" muted>{`${avg.count} ${avg.count === 1 ? 'rating' : 'ratings'}`}</Text>
+          </>
+        ) : (
+          <Text variant="small" muted>No ratings yet</Text>
+        )}
+        {visitedOn ? <Text variant="small" muted>{`, you went on ${visitedOn}`}</Text> : null}
       </View>
     </View>
   );

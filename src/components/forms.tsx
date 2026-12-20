@@ -61,7 +61,7 @@ export function Stars({ value, onChange, size = 30 }: { value: number; onChange?
     <View style={{ flexDirection: 'row', gap: 2 }}>
       {[1, 2, 3, 4, 5].map((n) => (
         <Tap key={n} onPress={onChange ? () => onChange(n) : undefined} minSize={!!onChange} accessibilityRole={onChange ? 'button' : undefined} accessibilityLabel={onChange ? `${n} ${n === 1 ? 'star' : 'stars'}` : undefined} style={{ width: onChange ? hit.min : size, height: onChange ? hit.min : size, alignItems: 'center', justifyContent: 'center' }}>
-          <CrossfadeIcon name={n <= Math.round(value) ? 'star' : 'star-outline'} size={size} color={n <= Math.round(value) ? '#E89A7A' : c.textFaint} />
+          <CrossfadeIcon name={n <= Math.round(value) ? 'star' : 'star-outline'} size={size} color={n <= Math.round(value) ? c.accentInk : c.textFaint} />
         </Tap>
       ))}
     </View>

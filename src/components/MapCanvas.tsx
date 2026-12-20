@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import MapView, { Marker, type Region } from 'react-native-maps';
 import { useTheme } from '@/theme';
 import { Text } from './ui';
+import { PinDot } from './PinDot';
 import { boundsOf, clusterByGrid, mergeClose } from '@/lib/cluster';
 import { boundsAround } from '@/lib/nearby';
 import type { MapCanvasProps } from './mapTypes';
@@ -77,17 +78,19 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
         }
         const p = cl.items[0];
         const st = stateOf(p.id);
-        const color = st === 'wishlist' ? c.accent : st === 'visited' ? c.visited : c.textFaint;
         return (
           <Marker
             key={p.id}
             coordinate={{ latitude: p.lat, longitude: p.lng }}
-            pinColor={color}
+            anchor={{ x: 0.5, y: 0.5 }}
+            tracksViewChanges={false}
             title={p.name}
             description={p.city}
             opacity={selectedId && selectedId !== p.id ? 0.7 : 1}
             onPress={() => onPressPlace(p.id)}
-          />
+          >
+            <PinDot state={st} selected={selectedId === p.id} />
+          </Marker>
         );
       })}
     </MapView>

@@ -1,9 +1,8 @@
 import React, { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import type { Place } from '@/data/types';
-import { innerRadius, radius, space, useTheme } from '@/theme';
+import { elevation, innerRadius, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { fmtDistance } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
@@ -64,25 +63,36 @@ export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; dist
   );
 }
 
-/** A tall, photo-first card. The title sits on the picture; the mono line is the ticket stub. */
-export function PlaceTile({ place, width = 220, height = 290 }: { place: Place; width?: number; height?: number }) {
-  const { ref, press } = useExpandFrom(place.id, radius.xl);
+/**
+ * A photo card in the way stay and place listings are usually drawn: the picture is the card, rounded, with the save button
+ * floating in its corner and a small badge in the other; the name and where it is sit underneath on the page, not on the picture.
+ * `height` is the height of the photo.
+ */
+export function PlaceTile({ place, width = 220, height = 270 }: { place: Place; width?: number; height?: number }) {
+  const { c, mode } = useTheme();
+  const { ref, press } = useExpandFrom(place.id, radius.lg);
   useTiltSource();
   // The photo sits a layer behind the frame: tilt the phone and it drifts, like looking through a window. Drawn 8% large so no edge shows.
   const depth = useAnimatedStyle(() => ({ transform: [{ translateX: -tiltX.value * 9 }, { translateY: -tiltY.value * 7 }, { scale: 1.08 }] }));
+  const badge = isBestNow(place) ? 'Good time to go' : null;
   return (
-    <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.lg, overflow: 'hidden' }}>
-      <Tap onPress={press} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${place.name}, ${whereLine(place, false)}`} style={{ width, height }}>
-        <Animated.View style={[{ width, height }, depth]}><PlaceArt place={place} style={{ width, height }} /></Animated.View>
-        <LinearGradient colors={['rgba(0,0,0,0.38)', 'transparent']} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 80 }} />
-        <LinearGradient colors={['transparent', 'rgba(8,6,3,0.82)']} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: height * 0.62 }} />
-        <View style={{ position: 'absolute', left: space.md, right: 58, bottom: space.md, gap: 3 }}>
-          <Text variant="title" color="#fff" numberOfLines={3} style={{ fontSize: width > 200 ? 28 : 24, lineHeight: width > 200 ? 30 : 26 }}>{place.name}</Text>
-          <Text variant="small" color="rgba(255,255,255,0.86)" numberOfLines={1}>{whereLine(place)}</Text>
-          <CountsLine placeId={place.id} light />
+    <View style={{ width }}>
+      <Tap onPress={press} scaleTo={0.98} accessibilityRole="button" accessibilityLabel={`${place.name}, ${whereLine(place, false)}`} style={{ width, gap: space.sm }}>
+        <View ref={ref} collapsable={false} style={{ width, height, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt }}>
+          <Animated.View style={[{ width, height }, depth]}><PlaceArt place={place} style={{ width, height }} /></Animated.View>
+          {badge && (
+            <View style={{ position: 'absolute', left: space.sm, top: space.sm, height: 28, paddingHorizontal: space.md, borderRadius: radius.pill, backgroundColor: c.surface, justifyContent: 'center', ...elevation(1, mode === 'dark') }}>
+              <Text variant="tiny" style={{ fontWeight: '700' }}>{badge}</Text>
+            </View>
+          )}
+        </View>
+        <View style={{ gap: 2, paddingRight: space.xs }}>
+          <Text variant="bodyStrong" numberOfLines={1}>{place.name}</Text>
+          <Text variant="small" muted numberOfLines={1}>{whereLine(place)}</Text>
+          <CountsLine placeId={place.id} />
         </View>
       </Tap>
-      <View style={{ position: 'absolute', right: space.sm, bottom: space.sm }}>
+      <View style={{ position: 'absolute', right: space.sm, top: space.sm }}>
         <MarkButton placeId={place.id} kind="wishlist" compact name={place.name} corner={innerRadius(radius.lg, space.sm)} />
       </View>
     </View>

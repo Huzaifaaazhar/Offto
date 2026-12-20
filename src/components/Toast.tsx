@@ -38,7 +38,7 @@ export function ToastHost() {
         ]}
       >
         <Glass tone={mode === 'light' ? 'dark' : 'light'} />
-        <Text variant="small" color={mode === 'light' ? '#fff' : '#111114'} numberOfLines={1}>{text}</Text>
+        <Text variant="small" color={mode === 'light' ? '#F2F0EC' : '#141414'} numberOfLines={1}>{text}</Text>
       </Animated.View>
     </View>
   );

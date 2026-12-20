@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { innerRadius, radius, space, useTheme } from '@/theme';
+import { elevation, hit, innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useGeo } from '@/hooks/useGeo';
@@ -27,7 +27,7 @@ const Reveal = ({ i, children }: { i: number; children: React.ReactNode }) => {
 const MONTH = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 
 export default function Feed() {
-  const { c } = useTheme();
+  const { c, mode } = useTheme();
   const win = useWindowDimensions();
   const places = useApp((s) => s.places);
   const marks = useApp((s) => s.marks);
@@ -37,6 +37,7 @@ export default function Feed() {
   const openSave = useUI((s) => s.openSave);
   const setIntent = useUI((s) => s.setExploreIntent);
   const setTab = useUI((s) => s.setTab);
+  const focusSearch = useUI((s) => s.focusSearch);
   const geo = useGeo();
 
   const all = useMemo(() => Object.values(places), [places]);
@@ -63,6 +64,20 @@ export default function Feed() {
   let i = 0;
   return (
     <Screen title="Where to next?">
+      <Reveal i={i++}>
+        <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>
+          <Tap
+            onPress={focusSearch} accessibilityRole="search" accessibilityLabel="Search places, countries and things to do" scaleTo={0.985}
+            style={{
+              height: hit.primary, borderRadius: radius.pill, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm,
+              borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, ...elevation(2, mode === 'dark'),
+            }}
+          >
+            <Ionicons name="search" size={20} color={c.text} />
+            <Text variant="bodyStrong">Search places and things to do</Text>
+          </Tap>
+        </View>
+      </Reveal>
       {upNext && (
         <Reveal i={i++}>
           <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>

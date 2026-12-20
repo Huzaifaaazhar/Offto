@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import { Text, Tap } from './ui';
 import { useTheme } from '@/theme';
 import type { MapCanvasProps } from './mapTypes';
-import { LinearGradient } from 'expo-linear-gradient';
+import { PinDot } from './PinDot';
 import { boundsOf, clusterByGrid, mergeClose } from '@/lib/cluster';
 import { boundsAround } from '@/lib/nearby';
 import { Ionicons } from '@expo/vector-icons';
@@ -22,7 +22,7 @@ const CELL_PX = 52; // pins closer than this (on screen) are merged into one num
  * The native app uses the real map (see MapCanvas.tsx), with the same grouping.
  */
 export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomInset, home, fitHome, recenterKey = 0 }: MapCanvasProps) {
-  const { c, mode } = useTheme();
+  const { c } = useTheme();
   const [size, setSize] = useState({ w: 0, h: 0 });
   const [zoom, setZoom] = useState<ReturnType<typeof boundsOf> | null>(null);
 
@@ -56,10 +56,7 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
 
   return (
     <View style={{ flex: 1 }} onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}>
-      <LinearGradient
-        colors={mode === 'light' ? ['#9CBCEB', '#D8D6F4'] : ['#121C3E', '#1F1F52']}
-        style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }}
-      />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: c.surfaceAlt }} />
       {[0.2, 0.4, 0.6, 0.8].map((f) => (
         <View key={f} style={{ position: 'absolute', left: 0, right: 0, top: f * size.h, height: 1, backgroundColor: c.border, opacity: 0.6 }} />
       ))}
@@ -85,10 +82,9 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
         }
         const p = cl.items[0];
         const st = stateOf(p.id);
-        const color = st === 'wishlist' ? c.accent : st === 'visited' ? c.visited : c.textFaint;
         return (
           <Tap key={p.id} onPress={() => onPressPlace(p.id)} style={{ position: 'absolute', left: x - 22, top: y - 22, width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }} accessibilityLabel={p.name}>
-            <View style={{ width: selectedId === p.id ? 22 : 16, height: selectedId === p.id ? 22 : 16, borderRadius: 11, backgroundColor: color, borderWidth: 3, borderColor: c.surface }} />
+            <PinDot state={st} selected={selectedId === p.id} />
             {(showLabels || selectedId === p.id) && <Text variant="tiny" muted style={{ position: 'absolute', top: 36, left: -28, width: 100, textAlign: 'center' }} numberOfLines={1}>{p.name}</Text>}
           </Tap>
         );
@@ -96,8 +92,8 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
       {home && (() => {
         const { x, y } = proj(home.lat, home.lng);
         return (
-          <View pointerEvents="none" style={{ position: 'absolute', left: x - 16, top: y - 16, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(75,58,158,0.22)', alignItems: 'center', justifyContent: 'center' }}>
-            <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.visited, borderWidth: 3, borderColor: '#FFFFFF' }} />
+          <View pointerEvents="none" style={{ position: 'absolute', left: x - 16, top: y - 16, width: 32, height: 32, borderRadius: 16, backgroundColor: 'rgba(20,20,20,0.14)', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 14, height: 14, borderRadius: 7, backgroundColor: c.accent, borderWidth: 3, borderColor: c.surface }} />
           </View>
         );
       })()}

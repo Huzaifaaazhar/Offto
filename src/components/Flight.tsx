@@ -72,7 +72,7 @@ export function FlightHost() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: cur.color, alignItems: 'center', justifyContent: 'center' }, style]}>
-        <Ionicons name={cur.icon} size={16} color={contrast('#FFFFFF', cur.color) >= 4.5 ? '#FFFFFF' : '#2A1308'} />
+        <Ionicons name={cur.icon} size={16} color={contrast('#FBFAF7', cur.color) >= 4.5 ? '#FBFAF7' : '#141414'} />
       </Animated.View>
     </View>
   );

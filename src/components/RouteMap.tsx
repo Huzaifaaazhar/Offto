@@ -1,5 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useTheme } from '@/theme';
 import { Text } from './ui';
@@ -28,7 +29,13 @@ export function RouteMap({ path, fuel, height }: RouteMapProps) {
             </View>
           </Marker>
         ))}
-        {fuel.map((p) => <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} pinColor="#E8A317" title={p.label ?? 'Fuel stop'} />)}
+        {fuel.map((p) => (
+          <Marker key={p.id} coordinate={{ latitude: p.lat, longitude: p.lng }} anchor={{ x: 0.5, y: 0.5 }} tracksViewChanges={false} title={p.label ?? 'Fuel stop'}>
+            <View style={{ width: 26, height: 26, borderRadius: 8, backgroundColor: c.surface, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name="color-fill-outline" size={14} color={c.accent} />
+            </View>
+          </Marker>
+        ))}
       </MapView>
     </View>
   );

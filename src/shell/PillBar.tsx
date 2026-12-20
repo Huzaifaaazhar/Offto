@@ -56,10 +56,10 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
       accessibilityLabel={label}
       style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
     >
-      <Animated.View style={pop}><TabIcon kind={kind} a={a} off={c.onPillMuted} on="#FFFFFF" /></Animated.View>
+      <Animated.View style={pop}><TabIcon kind={kind} a={a} off={c.onPillMuted} on={c.onPill} /></Animated.View>
       <Animated.View style={[{ overflow: 'hidden', alignItems: 'center' }, labelStyle]}>
         <Animated.View style={labelColor}>
-          <Text variant="tiny" color="#ffffff" numberOfLines={1} style={{ fontSize: 10.5, letterSpacing: 0 }}>{label}</Text>
+          <Text variant="tiny" color={c.onPill} numberOfLines={1} style={{ fontSize: 10.5, letterSpacing: 0 }}>{label}</Text>
         </Animated.View>
       </Animated.View>
     </Pressable>
@@ -74,7 +74,7 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
  * - The "+" is the same element that grows into the quick-actions menu.
  */
 export function PillBar() {
-  const { c } = useTheme();
+  const { c, mode } = useTheme();
   const win = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const setTab = useUI((s) => s.setTab);
@@ -180,14 +180,14 @@ export function PillBar() {
           style={[
             {
               position: 'absolute', flexDirection: 'row', alignItems: 'center', overflow: 'hidden',
-              ...elevation(4, true),
-              borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.12)',
+              ...elevation(4, mode === 'dark'),
+              borderWidth: StyleSheet.hairlineWidth, borderColor: c.pillEdge,
             },
             pillStyle, pillPos,
           ]}
         >
-          <Glass tone="dark" intensity={55} />
-          <Animated.View style={[{ position: 'absolute', left: 0, top: 6, backgroundColor: 'rgba(255,255,255,0.16)' }, capsule]} />
+          <Glass tone={mode === 'dark' ? 'dark' : 'light'} intensity={55} />
+          <Animated.View style={[{ position: 'absolute', left: 0, top: 6, backgroundColor: c.pillActive }, capsule]} />
           {TABS.map((t, i) => (
             <Slot key={t.key} index={i} kind={t.key} label={t.label} pillW={pillW} onPress={() => go(i)} />
           ))}
@@ -201,7 +201,7 @@ export function PillBar() {
         style={[
           {
             position: 'absolute', backgroundColor: c.accent, overflow: 'hidden',
-            shadowColor: c.accentInk, shadowOpacity: 0.4, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
+            shadowColor: c.shadow, shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
           },
           plusStyle,
         ]}

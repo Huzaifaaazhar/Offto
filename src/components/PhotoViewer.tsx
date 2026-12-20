@@ -34,7 +34,7 @@ export function PhotoViewerHost() {
   const style = useAnimatedStyle(() => ({ opacity: p.value, transform: [{ scale: 0.96 + 0.04 * p.value }] }));
   if (!shown) return null;
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0F1730' }, style]}>
+    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: '#0C0B0A' }, style]}>
       <ScrollView
         ref={(r) => { scroller.current = r; }}
         horizontal

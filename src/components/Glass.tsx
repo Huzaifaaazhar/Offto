@@ -13,8 +13,8 @@ import { LinearGradient } from 'expo-linear-gradient';
 export type GlassTone = 'dark' | 'light';
 
 const WASH: Record<GlassTone, string> = {
-  dark: Platform.OS === 'android' ? 'rgba(43,42,107,0.9)' : 'rgba(43,42,107,0.58)',
-  light: Platform.OS === 'android' ? 'rgba(233,232,248,0.9)' : 'rgba(233,232,248,0.55)',
+  dark: Platform.OS === 'android' ? 'rgba(24,22,20,0.9)' : 'rgba(24,22,20,0.6)',
+  light: Platform.OS === 'android' ? 'rgba(252,251,248,0.94)' : 'rgba(252,251,248,0.66)',
 };
 
 export function Glass({ tone, intensity = 45, style }: { tone: GlassTone; intensity?: number; style?: StyleProp<ViewStyle> }) {
@@ -23,7 +23,7 @@ export function Glass({ tone, intensity = 45, style }: { tone: GlassTone; intens
       {Platform.OS !== 'android' && <BlurView tint={tone} intensity={intensity} style={StyleSheet.absoluteFill} />}
       <View style={[StyleSheet.absoluteFill, { backgroundColor: WASH[tone] }]} />
       <LinearGradient
-        colors={[tone === 'dark' ? 'rgba(255,255,255,0.2)' : 'rgba(255,255,255,0.7)', 'rgba(255,255,255,0)']}
+        colors={[tone === 'dark' ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.5)', 'rgba(255,255,255,0)']}
         style={[StyleSheet.absoluteFill, { height: '55%' }]}
       />
     </View>

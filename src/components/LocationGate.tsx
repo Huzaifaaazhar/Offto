@@ -1,6 +1,5 @@
 import React, { useEffect, useRef } from 'react';
 import { Linking, Platform, StyleSheet, View } from 'react-native';
-import { Backdrop } from './Backdrop';
 import { Ionicons } from '@expo/vector-icons';
 import { hit, space, useTheme } from '@/theme';
 import { useGeo } from '@/hooks/useGeo';
@@ -52,7 +51,7 @@ export function LocationGate() {
 
   return (
     <View style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }]} accessibilityViewIsModal={false}>
-      <Backdrop />
+      
       <View style={{ alignItems: 'center', gap: space.lg, maxWidth: 340 }}>
         <Ionicons name={settings ? 'location-outline' : 'navigate-outline'} size={72} color={c.accentInk} />
         <View style={{ gap: space.sm, alignItems: 'center' }}>

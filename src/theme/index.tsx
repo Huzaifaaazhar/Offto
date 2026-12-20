@@ -16,8 +16,9 @@ export type Palette = {
   text: string;
   textMuted: string;
   textFaint: string;
-  accent: string; // brand + wishlist, as a fill
-  /** The same peach, deep enough to read as text or an icon on the page. */
+  /** The one strong fill: the `+`, primary buttons, a switched-on state. Ink in light mode, soft white in dark mode. */
+  accent: string;
+  /** The same colour as text or an icon on the page. */
   accentInk: string;
   accentSoft: string;
   onAccent: string;
@@ -29,71 +30,74 @@ export type Palette = {
   scrim: string; // dim layer for "stage the focus"
   shadow: string;
   tabBar: string;
-  /** Floating pill: ink on paper in light mode, a lifted charcoal in dark. */
+  /** Floating pill: soft white paper in light mode, a lifted charcoal in dark. */
   pill: string;
   onPill: string;
   onPillMuted: string;
+  /** The capsule behind the current tab, and the hairline around the pill. */
+  pillActive: string;
+  pillEdge: string;
 };
 
 /**
- * The palette is three colours, taken from the reference we were given, and shades of them.
- *  - Powder blue (#8DB9F0) is the main colour: it is the page, lightened a little so small text stays readable.
- *  - Soft lavender white (#E9E8F8) is the second: it is the surface of every card, sheet and field, the way the
- *    reference puts pale lavender panels on a powder-blue sky. Lavender also marks what you have done (visited).
- *  - Warm sunset peach (#F5B69E) is the last: the one warm colour, kept for the `+`, primary actions and "wishlist",
- *    like the warm light in the reference's house, so it stands out (Von Restorff).
- * Text is black in light mode and white in dark mode, never tinted, so it reads cleanly on every colour. The floating pill
- * is a deep indigo, as the reference's buttons are.
- * `accent` is the peach fill. `accentInk` is a deeper peach for text and icons on a pale page.
+ * The palette is white and black, nothing else. Light mode is warm paper: the page is an off-white that is easy on the eye, the
+ * cards sit on it a shade lighter, and nothing is ever pure #FFFFFF or pure black. Dark mode is the mirror: a soft black page with
+ * charcoal cards and an off-white for text. The only colour in the app comes from the place itself: a place page takes its tint
+ * and its accent from the colours of its own photo (see lib/placeTheme.ts).
+ * `accent` is the strong fill (ink in light, off-white in dark); `onAccent` is the text on it.
  */
 export const light: Palette = {
-  bg: '#ADC9F3',
-  surface: '#E9E8F8',
-  surfaceAlt: '#D3D9F4',
-  border: '#9FB6E4',
-  text: '#111114',
-  textMuted: '#38383F',
-  textFaint: '#52525A',
-  accent: '#F5B69E',
-  accentInk: '#8C2E10',
-  accentSoft: '#FBDCCF',
-  onAccent: '#2A1308',
-  visited: '#4B3A9E',
-  visitedSoft: '#D9D3F6',
-  favorite: '#8C2E10',
-  favoriteSoft: '#FBDCCF',
-  warning: '#7A400A',
-  scrim: 'rgba(22,22,64,0.55)',
-  shadow: '#1B1E4B',
-  tabBar: 'rgba(173,201,243,0.94)',
-  pill: '#2B2A6B',
-  onPill: '#FFFFFF',
-  onPillMuted: 'rgba(255,255,255,0.64)',
+  bg: '#F4F2EE',
+  surface: '#FBFAF7',
+  surfaceAlt: '#EAE7E1',
+  border: '#DDD9D1',
+  text: '#141414',
+  textMuted: '#4F4D49',
+  textFaint: '#6B6862',
+  accent: '#171614',
+  accentInk: '#171614',
+  accentSoft: '#E6E3DC',
+  onAccent: '#FBFAF7',
+  visited: '#171614',
+  visitedSoft: '#E6E3DC',
+  favorite: '#171614',
+  favoriteSoft: '#E6E3DC',
+  warning: '#8A4B00',
+  scrim: 'rgba(20,19,17,0.5)',
+  shadow: '#2A2620',
+  tabBar: 'rgba(244,242,238,0.94)',
+  pill: '#FCFBF8',
+  onPill: '#141414',
+  onPillMuted: 'rgba(20,20,20,0.5)',
+  pillActive: 'rgba(20,20,20,0.08)',
+  pillEdge: 'rgba(20,20,20,0.08)',
 };
 
 export const dark: Palette = {
-  bg: '#0F1730',
-  surface: '#19224A',
-  surfaceAlt: '#232E5E',
-  border: '#34417A',
-  text: '#F6F6F9',
-  textMuted: '#BDBFCC',
-  textFaint: '#80839A',
-  accent: '#F5B69E',
-  accentInk: '#F5B69E',
-  accentSoft: '#3D2630',
-  onAccent: '#2A1308',
-  visited: '#C9BEF7',
-  visitedSoft: '#2C2660',
-  favorite: '#F5B69E',
-  favoriteSoft: '#3D2630',
-  warning: '#F2B15C',
-  scrim: 'rgba(4,6,20,0.68)',
+  bg: '#121110',
+  surface: '#1B1A18',
+  surfaceAlt: '#262421',
+  border: '#34312D',
+  text: '#F2F0EC',
+  textMuted: '#B8B5AE',
+  textFaint: '#8C8982',
+  accent: '#F2F0EC',
+  accentInk: '#F2F0EC',
+  accentSoft: '#2C2A26',
+  onAccent: '#141414',
+  visited: '#F2F0EC',
+  visitedSoft: '#2C2A26',
+  favorite: '#F2F0EC',
+  favoriteSoft: '#2C2A26',
+  warning: '#E3A650',
+  scrim: 'rgba(0,0,0,0.62)',
   shadow: '#000000',
-  tabBar: 'rgba(15,23,48,0.94)',
-  pill: '#2B2A6B',
-  onPill: '#FFFFFF',
-  onPillMuted: 'rgba(255,255,255,0.54)',
+  tabBar: 'rgba(18,17,16,0.94)',
+  pill: '#2A2825',
+  onPill: '#F2F0EC',
+  onPillMuted: 'rgba(242,240,236,0.55)',
+  pillActive: 'rgba(242,240,236,0.14)',
+  pillEdge: 'rgba(242,240,236,0.1)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;

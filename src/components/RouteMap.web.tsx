@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import { boundsOf } from '@/lib/cluster';
@@ -9,7 +8,7 @@ import type { RouteMapProps } from './routeTypes';
 
 /** Web preview of the route: pins on a plain canvas joined by a line. The phone uses the real map. */
 export function RouteMap({ path, fuel, height }: RouteMapProps) {
-  const { c, mode } = useTheme();
+  const { c } = useTheme();
   const [w, setW] = useState(0);
   const all = [...path, ...fuel];
   const b = useMemo(() => (all.length ? boundsOf(all, 0.18, 0.05) : { minLat: 0, maxLat: 1, minLng: 0, maxLng: 1 }), [all.length, path, fuel]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -22,7 +21,7 @@ export function RouteMap({ path, fuel, height }: RouteMapProps) {
   const at = (p: { lat: number; lng: number }) => ({ x: ox + (p.lng - b.minLng) * kx * scale, y: oy + (b.maxLat - p.lat) * scale });
   return (
     <View style={{ height, borderRadius: 20, overflow: 'hidden' }} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
-      <LinearGradient colors={mode === 'light' ? ['#9CBCEB', '#D8D6F4'] : ['#121C3E', '#1F1F52']} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+      <View style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, backgroundColor: c.surfaceAlt }} />
       {w > 0 && path.slice(1).map((p, i) => {
         const a = at(path[i]), z = at(p);
         const len = Math.hypot(z.x - a.x, z.y - a.y);
@@ -41,8 +40,8 @@ export function RouteMap({ path, fuel, height }: RouteMapProps) {
       {w > 0 && fuel.map((p) => {
         const { x, y } = at(p);
         return (
-          <View key={p.id} style={{ position: 'absolute', left: x - 13, top: y - 13, width: 26, height: 26, borderRadius: 8, backgroundColor: '#E8A317', borderWidth: 2, borderColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="color-fill-outline" size={14} color="#fff" />
+          <View key={p.id} style={{ position: 'absolute', left: x - 13, top: y - 13, width: 26, height: 26, borderRadius: 8, backgroundColor: c.surface, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="color-fill-outline" size={14} color={c.accent} />
           </View>
         );
       })}

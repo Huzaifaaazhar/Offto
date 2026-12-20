@@ -13,7 +13,6 @@ import { KIND_BY_KEY } from '@/lib/kinds';
 import { whereLine } from '@/lib/flags';
 import { tick as haptic } from '@/lib/haptics';
 import type { Place } from '@/data/types';
-import { Backdrop } from './Backdrop';
 import { PlaceArt } from './PlaceArt';
 import { CrossfadeIcon, PulseRing, ease, usePulse } from './motion';
 import { Tap, Text } from './ui';
@@ -37,6 +36,8 @@ export function Onboarding() {
   const out = useSharedValue(1);
   const pulse = usePulse();
   const [page, setPage] = useState(0);
+  // The pages are as tall as the space between Skip and the dots, so their content is centred there instead of sitting at the top.
+  const [H, setH] = useState(0);
   const [kinds, setKinds] = useState<string[]>([]);
   const W = win.width;
   const last = page === ONBOARDING_PAGES - 1;
@@ -60,7 +61,7 @@ export function Onboarding() {
 
   return (
     <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: c.bg }, frame]}>
-      <Backdrop />
+      
       <View style={{ height: insets.top + space.sm }} />
       <View style={{ height: hit.min, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', paddingHorizontal: space.md }}>
         <Tap onPress={finish} accessibilityRole="button" accessibilityLabel="Skip" style={{ minHeight: hit.min, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' }}>
@@ -72,10 +73,11 @@ export function Onboarding() {
         ref={scroller}
         horizontal pagingEnabled bounces showsHorizontalScrollIndicator={false}
         onScroll={onScroll} scrollEventThrottle={16}
+        onLayout={(e) => setH(e.nativeEvent.layout.height)}
         keyboardShouldPersistTaps="handled"
         style={{ flex: 1 }}
       >
-        {INTRO.map((s, i) => <IntroPage key={s.title} i={i} W={W} x={x} step={s} />)}
+        {INTRO.map((s, i) => <IntroPage key={s.title} i={i} W={W} H={H} x={x} step={s} />)}
         <TastePage W={W} x={x} i={INTRO.length} kinds={kinds} setKinds={setKinds} />
       </Animated.ScrollView>
 
@@ -112,12 +114,12 @@ function useLayerStyle(i: number, W: number, x: { value: number }, speed: number
   });
 }
 
-function IntroPage({ i, W, x, step }: { i: number; W: number; x: { value: number }; step: (typeof INTRO)[number] }) {
+function IntroPage({ i, W, H, x, step }: { i: number; W: number; H: number; x: { value: number }; step: (typeof INTRO)[number] }) {
   const { c } = useTheme();
   const icon = useLayerStyle(i, W, x, 120);
   const text = useLayerStyle(i, W, x, 40);
   return (
-    <View style={{ width: W, paddingHorizontal: space.xl, justifyContent: 'center', paddingBottom: space.xxl }}>
+    <View style={{ width: W, height: H || undefined, paddingHorizontal: space.xl, justifyContent: 'center', paddingBottom: space.xxl }}>
       <Animated.View style={[{ alignItems: 'center', marginBottom: space.xl }, icon]}>
         <Ionicons name={step.icon} size={96} color={c.accentInk} />
       </Animated.View>
@@ -215,10 +217,10 @@ function DreamTile({ place, width, on, onToggle }: { place: Place; width: number
       >
         <PlaceArt place={place} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 10, paddingVertical: 10, backgroundColor: 'rgba(15,23,48,0.62)' }}>
-          <Text variant="small" color="#FFFFFF" style={{ fontWeight: '800' }} numberOfLines={2}>{place.name}</Text>
+          <Text variant="small" color="#FBFAF7" style={{ fontWeight: '800' }} numberOfLines={2}>{place.name}</Text>
         </View>
         <View style={{ position: 'absolute', top: 8, right: 8 }}>
-          <CrossfadeIcon name={on ? 'heart' : 'heart-outline'} size={26} color={on ? c.accent : '#FFFFFF'} />
+          <CrossfadeIcon name={on ? 'heart' : 'heart-outline'} size={26} color="#FBFAF7" />
         </View>
       </Tap>
       <PulseRing trigger={pulse.tick} color={c.accent} radius={4} />

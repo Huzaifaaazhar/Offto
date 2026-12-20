@@ -7,7 +7,7 @@ import Animated, {
   Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
-import { hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
+import { elevation, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
 
@@ -150,7 +150,7 @@ export function IconButton({
 export function Chip({
   label, active, onPress, icon, tint,
 }: { label: string; active?: boolean; onPress?: () => void; icon?: IconName; tint?: string }) {
-  const { c } = useTheme();
+  const { c, mode } = useTheme();
   const on = tint ?? c.text;
   const fg = active ? (tint ? c.onAccent : c.bg) : c.text;
   return (
@@ -159,9 +159,10 @@ export function Chip({
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
       style={{
-        height: 40, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row',
-        alignItems: 'center', gap: 6, backgroundColor: active ? on : c.surface,
+        height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row',
+        alignItems: 'center', gap: 8, backgroundColor: active ? on : c.surface,
         borderWidth: StyleSheet.hairlineWidth, borderColor: active ? on : c.border,
+        ...elevation(1, mode === 'dark'),
       }}
     >
       {icon && <Ionicons name={icon} size={16} color={active ? fg : c.textMuted} />}
@@ -227,11 +228,13 @@ export function Card({ children, style, flat }: { children: React.ReactNode; sty
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: space.md }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: space.sm }}>
       <Text variant="title">{title}</Text>
       {action && (
-        <Tap onPress={onAction} style={{ minHeight: hit.min, justifyContent: 'center' }}>
-          <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{action}</Text>
+        <Tap onPress={onAction} accessibilityRole="button" accessibilityLabel={action} style={{ width: hit.min, height: hit.min, alignItems: 'flex-end', justifyContent: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
+            <Ionicons name="arrow-forward" size={18} color={c.text} />
+          </View>
         </Tap>
       )}
     </View>
