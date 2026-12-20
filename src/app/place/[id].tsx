@@ -18,6 +18,7 @@ import { enrich } from '@/lib/discover';
 import { googleDirectionsUrl, googleMapsUrl } from '@/lib/places';
 import { PlaceArt } from '@/components/PlaceArt';
 import { PlaceActions } from '@/components/MarkButtons';
+import { DotLoader } from '@/components/DotLoader';
 import { PlaceCountsRow } from '@/components/PlaceCounts';
 import { Glass } from '@/components/Glass';
 import { tiltX, tiltY, useTiltSource } from '@/lib/tilt';
@@ -58,9 +59,16 @@ function PlaceThemed() {
     document.body.style.backgroundColor = bg;
     return () => { document.documentElement.style.backgroundColor = c.bg; document.body.style.backgroundColor = c.bg; };
   }, [bg, c.bg]);
+  // A page that is ready within a blink never shows the loader; one that takes longer shows it on the page colour until it fades in.
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { if (settled) { setSlow(false); return; } const t = setTimeout(() => setSlow(true), 140); return () => clearTimeout(t); }, [settled]);
+  const waiting = !settled && slow;
   if (!theme) return <PlaceBody shade="#121110" />;
   return (
     <ThemeOverride palette={theme.palette} mode={mode}>
+      {waiting && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', backgroundColor: c.bg }]}><DotLoader size={44} /></View>
+      )}
       <Animated.View style={[{ flex: 1 }, fade]}><PlaceBody shade={theme.shade} /></Animated.View>
     </ThemeOverride>
   );

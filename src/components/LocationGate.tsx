@@ -58,7 +58,7 @@ export function LocationGate() {
           <Text variant="title" style={{ textAlign: 'center' }}>{title}</Text>
           <Text variant="body" muted style={{ textAlign: 'center' }}>{body}</Text>
         </View>
-        <Button label={label} onPress={act} disabled={gate === 'asking'} full style={{ minHeight: hit.primary }} />
+        <Button label={label} onPress={act} loading={gate === 'asking'} full style={{ minHeight: hit.primary }} />
       </View>
     </View>
   );

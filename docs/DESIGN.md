@@ -206,3 +206,14 @@ place page action bar (outer 32, inner 26). `Button`, `IconButton` and `MarkButt
 highlight, the stepper, the segmented control, progress bars) were already concentric, because they are half their height at both levels.
 Free-standing circles, such as the floating map buttons, are their own shape and are left round.
 
+
+## Loading
+
+One loader everywhere: the Gate Shift dot grid (`src/components/DotLoader.tsx`), a 5x5 circle of 21 dots whose opacity follows three overlapping waves. Its maths lives in `src/lib/dotLoader.ts` as a pure function, so it is tested without a screen. Source and licence notes are in `docs/THIRD_PARTY.md`.
+
+- **One clock:** every loader on screen reads the same shared value, so twenty photo tiles loading at once cost one animation, not twenty. It runs only while at least one loader is mounted.
+- **Seamless loop:** the clock covers 20 base cycles, the common multiple of the three wave speeds, so the pattern never jumps when it wraps.
+- **Where it shows:** a photo that has not arrived (tiles, cards, heroes, in the contour art), the place page while its colours are read (only if that takes longer than 140 ms, so a quick page never flashes it), the full-screen photo viewer, the "From the map" and search placeholders, and any button that is busy (the label stays, the icon turns into the loader and the press is disabled).
+- **When it stops:** it leaves when the photo arrives, or when the photo has failed its last retry, so a dead link shows the contour art and not a loader that never ends.
+- **Reduce motion:** shows one still frame.
+- **Colour:** the surrounding text colour, so it works in light and dark and on a place page's own palette.

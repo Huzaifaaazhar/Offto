@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '@/theme';
 import type { Category, Place } from '@/data/types';
 import { photoSource } from '@/data/localPhotos';
+import { DotLoader } from './DotLoader';
 
 type Tone = { bg: string; line: string; dBg: string; dLine: string };
 
@@ -71,24 +72,35 @@ const RETRY_MS = [1500, 4000, 9000, 20000];
  * without a retry the photo would stay blank until the screen is reopened. Each retry remounts the image
  * after a growing delay, and a place whose photo never loads keeps its contour art.
  */
-function Photo({ uri }: { uri: string }) {
+function Photo({ uri, loaderSize, loaderColor }: { uri: string; loaderSize: number; loaderColor: string }) {
   const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState(false);
+  const [gaveUp, setGaveUp] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  useEffect(() => { setAttempt(0); }, [uri]);
+  useEffect(() => { setAttempt(0); setLoaded(false); setGaveUp(false); }, [uri]);
   return (
-    <Image
-      key={attempt}
-      source={photoSource(uri)}
-      style={StyleSheet.absoluteFill}
-      contentFit="cover"
-      transition={220}
-      cachePolicy="memory-disk"
-      onError={() => {
-        if (typeof photoSource(uri) === 'number' || attempt >= RETRY_MS.length) return;
-        timer.current = setTimeout(() => setAttempt((a) => a + 1), RETRY_MS[attempt] + Math.random() * 800);
-      }}
-    />
+    <>
+      {/* While the photo is on its way the loader sits on the contour art. It goes when the photo arrives, or when we stop trying. */}
+      {!loaded && !gaveUp && (
+        <View pointerEvents="none" style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }]}>
+          <DotLoader size={loaderSize} color={loaderColor} label="Loading photo" />
+        </View>
+      )}
+      <Image
+        key={attempt}
+        source={photoSource(uri)}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        transition={220}
+        cachePolicy="memory-disk"
+        onLoad={() => setLoaded(true)}
+        onError={() => {
+          if (typeof photoSource(uri) === 'number' || attempt >= RETRY_MS.length) { setGaveUp(true); return; }
+          timer.current = setTimeout(() => setAttempt((a) => a + 1), RETRY_MS[attempt] + Math.random() * 800);
+        }}
+      />
+    </>
   );
 }
 
@@ -103,7 +115,11 @@ export const PlaceArt = React.memo(function PlaceArt({
   const tone = CATEGORY[place.category].tone;
   const art = useMemo(() => contours(place.id ?? place.category), [place.id, place.category]);
   const dark = mode === 'dark';
-  const w = StyleSheet.flatten(style)?.width;
+  const flat = StyleSheet.flatten(style);
+  const w = flat?.width;
+  const h = flat?.height;
+  // The loader is a third of the shorter side of the picture, never tiny and never bigger than a thumb.
+  const loaderSize = Math.round(Math.min(40, Math.max(16, Math.min(typeof w === 'number' ? w : 120, typeof h === 'number' ? h : 120) * 0.3)));
   const uri = place.photoUrl ? thumbUri(place.photoUrl, typeof w === 'number' ? w : undefined) : null;
   return (
     <View style={[{ overflow: 'hidden', backgroundColor: dark ? tone.dBg : tone.bg }, style]}>
@@ -113,7 +129,7 @@ export const PlaceArt = React.memo(function PlaceArt({
         ))}
         <Circle cx={art.cx} cy={art.cy} r={0.9} fill={dark ? tone.dLine : tone.line} />
       </Svg>
-      {uri ? <Photo uri={uri} /> : null}
+      {uri ? <Photo uri={uri} loaderSize={loaderSize} loaderColor={dark ? tone.dLine : tone.line} /> : null}
       {children}
     </View>
   );

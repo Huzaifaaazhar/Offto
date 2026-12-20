@@ -654,7 +654,7 @@ function RatesSheet({ open, onClose, trip, foreign }: { open: boolean; onClose: 
         Type the rate you actually got. Or fill the empty ones with a public reference rate, which covers about 30 currencies. Totals are shown in {trip.currency}.
       </Text>
       {empty.length > 0 && (
-        <Button label={busy ? 'Looking up…' : 'Fill empty with reference rates'} icon="cloud-download-outline" kind="soft" size="md" onPress={fill} disabled={busy} full />
+        <Button label={busy ? 'Looking up…' : 'Fill empty with reference rates'} icon="cloud-download-outline" kind="soft" size="md" onPress={fill} loading={busy} full />
       )}
       {note ? <Text variant="small" muted>{note}</Text> : null}
       {foreign.map((cur) => (

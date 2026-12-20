@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import { Image } from 'expo-image';
+import { DotLoader } from './DotLoader';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -45,6 +46,7 @@ export function PhotoViewerHost() {
       >
         {shown.photos.map((u, i) => (
           <View key={`${i}-${u.slice(-24)}`} style={{ width: win.width, height: win.height, alignItems: 'center', justifyContent: 'center' }}>
+            <View pointerEvents="none" style={{ position: 'absolute', alignItems: 'center', justifyContent: 'center', width: win.width, height: win.height * 0.8 }}><DotLoader size={40} color="#F2F0EC" label="Loading photo" /></View>
             <Image source={{ uri: u }} style={{ width: win.width, height: win.height * 0.8 }} contentFit="contain" accessibilityLabel={`Photo ${i + 1} of ${shown.photos.length}`} />
           </View>
         ))}

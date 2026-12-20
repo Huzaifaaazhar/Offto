@@ -128,8 +128,8 @@ function Inner() {
 
       <View style={{ gap: space.sm }}>
         <Text variant="tiny" faint>Your data</Text>
-        <Button label={busy === 'save' ? 'Making your backup…' : 'Back up to Drive or Files'} icon="cloud-upload-outline" size="md" onPress={doBackup} disabled={busy !== null} full />
-        <Button label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'} icon="cloud-download-outline" kind="soft" size="md" onPress={doRestore} disabled={busy !== null} full />
+        <Button label={busy === 'save' ? 'Making your backup…' : 'Back up to Drive or Files'} icon="cloud-upload-outline" size="md" onPress={doBackup} loading={busy === 'save'} disabled={busy === 'restore'} full />
+        <Button label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'} icon="cloud-download-outline" kind="soft" size="md" onPress={doRestore} loading={busy === 'restore'} disabled={busy === 'save'} full />
         <Text variant="small" faint>
           {lastBackupAt ? `Last backup: ${new Date(lastBackupAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}. ` : 'You have not made a backup yet. '}
           {Platform.OS === 'web' ? 'The backup downloads as a file; keep it somewhere safe.' : 'Pick Google Drive in the share sheet. One file holds your trips, flights, fares, notes, reviews, wishlist, visited places and photos. Restoring adds it to what is on this phone and never deletes anything.'}

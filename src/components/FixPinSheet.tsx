@@ -64,7 +64,7 @@ function Form({ placeId, onClose }: { placeId: string; onClose: () => void }) {
       <Field label="Exact location">
         <Input value={text} onChangeText={(v) => { setText(v); setMsg(''); }} placeholder="Coordinates, or a full Google Maps link" autoCapitalize="none" autoCorrect={false} />
         <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          <Button label={busy ? 'Finding you…' : 'Use my location'} icon="locate" kind="soft" size="md" onPress={here} disabled={busy} />
+          <Button label={busy ? 'Finding you…' : 'Use my location'} icon="locate" kind="soft" size="md" onPress={here} loading={busy} />
           <Button label="Open this place in Maps" icon="map-outline" kind="ghost" size="md" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place.name)}`)} />
           {parsed ? <Button label="Check this pin" icon="open-outline" kind="ghost" size="md" onPress={() => Linking.openURL(mapsPinUrl(parsed))} /> : null}
         </View>

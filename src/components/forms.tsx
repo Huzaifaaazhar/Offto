@@ -168,7 +168,7 @@ export function PinField({ value, onChange, query }: { value: Pin | undefined; o
     <Field label="Pin">
       <Input value={text} onChangeText={set} placeholder="Paste coordinates, e.g. 31.5204, 74.3587" autoCapitalize="none" autoCorrect={false} />
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-        <Button label={busy ? 'Finding you…' : 'Use my location'} icon="locate" kind="soft" size="md" onPress={here} disabled={busy} />
+        <Button label={busy ? 'Finding you…' : 'Use my location'} icon="locate" kind="soft" size="md" onPress={here} loading={busy} />
         {query ? <Button label="Find on a map" icon="map-outline" kind="ghost" size="md" onPress={() => Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`)} /> : null}
         {ok && <Button label="Check pin" icon="open-outline" kind="ghost" size="md" onPress={() => Linking.openURL(mapsPinUrl(parseLatLng(text)!))} />}
       </View>
@@ -263,7 +263,7 @@ export function PinsField({ rows, onChange, places }: { rows: PinRow[]; onChange
               </View>
             )}
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-              <Button label={busy === r.id ? 'Finding you…' : 'Here'} icon="locate" kind="soft" size="md" onPress={() => here(r.id)} disabled={busy !== null} />
+              <Button label={busy === r.id ? 'Finding you…' : 'Here'} icon="locate" kind="soft" size="md" onPress={() => here(r.id)} loading={busy === r.id} disabled={busy !== null && busy !== r.id} />
               {r.at !== undefined && <Text variant="tiny" faint>{fmtTime(r.at)}</Text>}
               {r.text.trim() && !ok && <Text variant="tiny" color={c.warning}>Not read yet</Text>}
               <View style={{ flex: 1 }} />
@@ -276,7 +276,7 @@ export function PinsField({ rows, onChange, places }: { rows: PinRow[]; onChange
       })}
       <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
         <Button label="Add a pin" icon="add" kind="soft" size="md" onPress={() => onChange([...rows, newRow()])} />
-        <Button label={busy === 'new' ? 'Finding you…' : 'Pin where I am now'} icon="navigate-outline" kind="soft" size="md" onPress={() => here()} disabled={busy !== null} />
+        <Button label={busy === 'new' ? 'Finding you…' : 'Pin where I am now'} icon="navigate-outline" kind="soft" size="md" onPress={() => here()} loading={busy === 'new'} disabled={busy !== null && busy !== 'new'} />
       </View>
       {msg ? <Text variant="tiny" color={c.warning}>{msg}</Text> : null}
       <Text variant="tiny" faint>Pins in order draw the route. Add as many as you like. A pin without readable coordinates is not saved.</Text>

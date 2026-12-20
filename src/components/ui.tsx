@@ -4,12 +4,13 @@ import {
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Animated, {
-  Easing, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSpring, withTiming,
+  Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Ionicons } from '@expo/vector-icons';
 import { elevation, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
+import { DotLoader } from './DotLoader';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -94,10 +95,11 @@ export function Tap({
 /* --------------------------------- Button --------------------------------- */
 
 export function Button({
-  label, onPress, icon, kind = 'primary', size = 'lg', disabled, style, full, corner,
+  label, onPress, icon, kind = 'primary', size = 'lg', disabled, loading, style, full, corner,
 }: {
   label: string; onPress?: () => void; icon?: IconName; kind?: 'primary' | 'soft' | 'ghost' | 'danger';
-  size?: 'md' | 'lg'; disabled?: boolean; style?: StyleProp<ViewStyle>; full?: boolean;
+  /** Working on it: the loader takes the icon's place and the button ignores presses until it is done. */
+  size?: 'md' | 'lg'; disabled?: boolean; loading?: boolean; style?: StyleProp<ViewStyle>; full?: boolean;
   /** Corner radius when the button sits inside a rounded panel, so its corners are concentric with the panel's (see `innerRadius`). */
   corner?: number;
 }) {
@@ -106,9 +108,10 @@ export function Button({
   const fg = kind === 'primary' ? c.onAccent : kind === 'danger' ? c.favorite : c.text;
   return (
     <Tap
-      onPress={disabled ? undefined : onPress}
+      onPress={disabled || loading ? undefined : onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ busy: !!loading, disabled: !!disabled }}
       style={[
         {
           height: size === 'lg' ? hit.primary : hit.min, borderRadius: corner ?? radius.pill, backgroundColor: bg,
@@ -119,7 +122,7 @@ export function Button({
         style,
       ]}
     >
-      {icon && <Ionicons name={icon} size={20} color={fg} />}
+      {loading ? <DotLoader size={22} color={fg} /> : icon && <Ionicons name={icon} size={20} color={fg} />}
       <Text variant="bodyStrong" color={fg}>{label}</Text>
     </Tap>
   );
@@ -254,11 +257,12 @@ export function EmptyState({ title, body, action, onAction }: { icon?: IconName;
 
 /* ---------------------------------- Skeleton ------------------------------ */
 
-/** Shown immediately while remote data loads so the UI never feels stalled (Doherty threshold). */
+/** Shown immediately while remote data loads so the UI never feels stalled (Doherty threshold): a quiet block with the loader in its middle. */
 export function Skeleton({ style }: { style?: StyleProp<ViewStyle> }) {
   const { c } = useTheme();
-  const p = useSharedValue(0);
-  useEffect(() => { p.value = withRepeat(withTiming(1, { duration: 900 }), -1, true); }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  const a = useAnimatedStyle(() => ({ opacity: interpolate(p.value, [0, 1], [0.5, 1]) }));
-  return <Animated.View style={[{ backgroundColor: c.surfaceAlt, borderRadius: radius.md }, a, style]} />;
+  return (
+    <View style={[{ backgroundColor: c.surfaceAlt, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', minHeight: 56 }, style]}>
+      <DotLoader size={28} color={c.textMuted} />
+    </View>
+  );
 }
