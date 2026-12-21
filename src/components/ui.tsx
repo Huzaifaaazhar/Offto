@@ -188,22 +188,23 @@ export function Chip({
   const on = tint ?? c.text;
   const fg = tint ? c.onAccent : c.bg;
   const reduce = useReducedMotion();
-  const [w, setW] = React.useState(0);
   const fill = useSharedValue(active ? 1 : 0);
   useEffect(() => {
-    // The colour floods in from the left as a wipe, with the label turning light behind its edge, and drains the same way.
+    // The colour floods in from the left as a wipe and drains the same way. The label is drawn twice in the same place, dark and light,
+    // and the two trade places behind the edge of the wipe, so nothing has to be measured.
     fill.value = reduce ? (active ? 1 : 0) : withTiming(active ? 1 : 0, { duration: 220, easing: Easing.bezier(0.45, 0, 0.2, 1) });
   }, [active, reduce, fill]);
-  const wipe = useAnimatedStyle(() => ({ width: fill.value * w }));
-  // The base layer sizes the chip. The light layer on top is the same content at the same width, revealed by the wipe.
-  const content = (col: string, ic: string, fixed?: number, measure?: boolean) => (
-    <View
-      onLayout={measure ? (e) => { const lw = e.nativeEvent.layout.width; if (Math.abs(lw - w) > 0.5) setW(lw); } : undefined}
-      style={{ width: fixed, height: 44, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+  const wipe = useAnimatedStyle(() => ({ transform: [{ scaleX: fill.value }] }));
+  const dim = useAnimatedStyle(() => ({ opacity: 1 - fill.value }));
+  const lit = useAnimatedStyle(() => ({ opacity: fill.value }));
+  const layer = (col: string, style: any, over?: boolean) => (
+    <Animated.View
+      pointerEvents="none"
+      style={[{ height: 44, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: 8 }, over ? { position: 'absolute', left: 0, top: 0, right: 0 } : null, style]}
     >
-      {icon && <Icon name={icon} size={16} color={ic} />}
+      {icon && <Icon name={icon} size={16} color={over ? col : c.textMuted} />}
       <Text variant="small" color={col} numberOfLines={1} style={{ fontWeight: '600', flexShrink: 0 }}>{label}</Text>
-    </View>
+    </Animated.View>
   );
   return (
     <Tap
@@ -212,13 +213,10 @@ export function Chip({
       accessibilityState={{ selected: !!active }}
       style={{ borderRadius: radius.pill, ...elevation(1, mode === 'dark') }}
     >
-      <View
-        style={{ borderRadius: radius.pill, overflow: 'hidden', backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: active ? on : c.border }}
-      >
-        {content(c.text, c.textMuted, undefined, true)}
-        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden', backgroundColor: on }, wipe]}>
-          {content(fg, fg, w || undefined)}
-        </Animated.View>
+      <View style={{ borderRadius: radius.pill, overflow: 'hidden', backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: active ? on : c.border }}>
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, right: 0, backgroundColor: on, transformOrigin: 'left center' } as any, wipe]} />
+        {layer(c.text, dim)}
+        {layer(fg, lit, true)}
       </View>
     </Tap>
   );
