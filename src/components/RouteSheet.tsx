@@ -112,7 +112,7 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
 
         {path.length >= 2 && (
           <View style={{ gap: space.xs }}>
-            <Button label="Open the route in Google Maps" icon="map-outline" kind="soft" size="md" onPress={() => Linking.openURL(mapsRouteUrl(sampled))} full />
+            <Button label="Open in Maps" icon="map-outline" kind="soft" size="md" onPress={() => Linking.openURL(mapsRouteUrl(sampled))} full />
             {sampled.length < path.length && <Text variant="tiny" faint>GOOGLE MAPS TAKES ABOUT TEN POINTS, SO {sampled.length} OF YOUR {path.length} PINS ARE SENT, SPREAD EVENLY.</Text>}
           </View>
         )}

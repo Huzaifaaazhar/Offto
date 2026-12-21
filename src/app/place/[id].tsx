@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react';
+import { StatusBar } from 'expo-status-bar';
+import { displayName } from '@/lib/names';
 import { Linking, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { LinearGradient } from 'expo-linear-gradient';
 import { Icon, type IconName } from '@/components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeOverride, innerRadius, radius, space, useTheme } from '@/theme';
-import { usePlaceTheme, withAlpha } from '@/lib/placeTheme';
+import { usePlaceTheme } from '@/lib/placeTheme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { EMPTY_MARK, bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
@@ -153,8 +154,6 @@ function PlaceBody({ shade }: { shade: string }) {
         contentContainerStyle={{ paddingTop: heroH, paddingBottom: 150 }}
       >
         <View style={{ minHeight: win.height }}>
-        {/* A wash of the photo's accent colour under the hero, fading into the page. */}
-        <LinearGradient colors={[c.accentSoft, withAlpha(c.accentSoft, 0)]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: 360 }} pointerEvents="none" />
         <View style={{ padding: space.lg, gap: space.xl }}>
           <PlaceActions placeId={id} name={place.name} />
 
@@ -178,13 +177,13 @@ function PlaceBody({ shade }: { shade: string }) {
             {((place.kinds && place.kinds.length > 0) || place.unesco) && (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                 {place.unesco && (
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.accent, paddingHorizontal: 12, height: 28, borderRadius: radius.pill }}>
                     <Icon name="ribbon-outline" size={13} color={c.onAccent} />
                     <Text variant="tiny" color={c.onAccent}>UNESCO world heritage</Text>
                   </View>
                 )}
                 {(place.kinds ?? []).map((k) => (
-                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accentInk, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
+                  <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, borderWidth: 1, borderColor: c.accentInk, paddingHorizontal: 12, height: 28, borderRadius: radius.pill }}>
                     <Icon name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accentInk} />
                     <Text variant="tiny" color={c.accentInk}>{(KIND_BY_KEY[k]?.label ?? k)}</Text>
                   </View>
@@ -219,7 +218,7 @@ function PlaceBody({ shade }: { shade: string }) {
           )}
 
           <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
-            <View style={{ gap: 2 }}>
+            <View style={{ gap: 4 }}>
               <Text variant="small" muted>Location</Text>
               <Text variant="bodyStrong">{[place.district, place.region, place.state].filter((x, i, a) => x && a.indexOf(x) === i).join(', ') || whereLine(place, false)}</Text>
               <Text variant="small" faint>{place.lat.toFixed(5)}, {place.lng.toFixed(5)}{place.pinSource === 'you' ? ', pin set by you' : place.approx ? ', approximate pin' : ''}</Text>
@@ -258,13 +257,13 @@ function PlaceBody({ shade }: { shade: string }) {
 
           {(place.sourceUrl || place.photoCredit) && (
             <View style={{ gap: space.sm }}>
-              <Tap onPress={() => setCreditsOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Credits" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}>
+              <Tap onPress={() => setCreditsOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Credits" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 36 }}>
                 <Icon name="information-circle-outline" size={15} color={c.textFaint} />
                 <Text variant="tiny" faint>Credits</Text>
                 <Icon name={creditsOpen ? 'chevron-up' : 'chevron-down'} size={12} color={c.textFaint} />
               </Tap>
               {creditsOpen && (
-                <View style={{ gap: 6 }}>
+                <View style={{ gap: 8 }}>
                   {place.sourceUrl ? (
                     <Tap onPress={() => Linking.openURL(place.sourceUrl!)} minSize={false}>
                       <Text variant="tiny" faint>{`Description: ${(place.blurbSource ?? 'Wikipedia')} (CC BY-SA)`}</Text>
@@ -288,7 +287,7 @@ function PlaceBody({ shade }: { shade: string }) {
             />
             {shown.map((p) => <PostCard key={p.id} post={p} showPlace={false} />)}
             {shown.length === 0 && (
-              <Card flat><EmptyState icon="chatbubble-ellipses-outline" title="Nobody has posted about this place" body="Share a tip, the best timing, or a review. It helps the next person who saves this place." action="Write a post" onAction={() => openCompose(id)} /></Card>
+              <View><EmptyState icon="chatbubble-ellipses-outline" title="Nobody has posted about this place" body="Share a tip, the best time or a review." action="Write a post" onAction={() => openCompose(id)} /></View>
             )}
           </View>
         </View>
@@ -299,11 +298,12 @@ function PlaceBody({ shade }: { shade: string }) {
         <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: 0, height: heroH }, heroImg]}>
           <PlaceArt place={place} style={{ width: win.width, height: heroH }} />
         </Animated.View>
-        <LinearGradient colors={['rgba(0,0,0,0.42)', 'transparent', withAlpha(shade, 0.8)]} locations={[0, 0.4, 1]} style={StyleSheet.absoluteFill} pointerEvents="none" />
+        {/* A flat scrim, not a gradient: it holds the white title and the back button legible on any photo. */}
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.32)' }]} pointerEvents="none" />
         <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: shade }, veil]} />
-        <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl + 24, gap: 6 }, bigTitle]} pointerEvents="none">
+        <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, bottom: space.xl + 24, gap: 8 }, bigTitle]} pointerEvents="none">
           <MaskReveal mode="rise" delay={160}>
-            <Text variant="display" color="#fff" numberOfLines={3} style={{ maxWidth: win.width - 2 * space.lg }}>{place.name}</Text>
+            <Text variant="display" color="#fff" numberOfLines={2} style={{ maxWidth: win.width - 2 * space.lg }}>{displayName(place)}</Text>
           </MaskReveal>
           <Text variant="body" color="rgba(255,255,255,0.9)">{whereLine(place)}</Text>
         </Animated.View>
@@ -313,7 +313,7 @@ function PlaceBody({ shade }: { shade: string }) {
           </Animated.View>
         ) : null}
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, bottom: 0, height: 56, alignItems: 'center', justifyContent: 'center' }, barTitle]}>
-          <Text variant="serifSm" color="#fff" numberOfLines={1}>{place.name}</Text>
+          <Text variant="serifSm" color="#fff" numberOfLines={1}>{displayName(place)}</Text>
         </Animated.View>
       </Animated.View>
 
@@ -327,7 +327,7 @@ function PlaceBody({ shade }: { shade: string }) {
 
       {/* Primary actions float at the bottom edge, in the thumb zone, in the same ink pill as the tab bar. */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + 12 }}>
-        <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: ACTION_BAR_R, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
+        <View style={{ flexDirection: 'row', gap: 8, padding: 8, borderRadius: ACTION_BAR_R, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
           <Glass tone="dark" intensity={55} />
           <Tap onPress={() => openAddToTrip(id)} accessibilityRole="button" accessibilityLabel="Add to trip" style={{ flex: 1, height: 52, borderRadius: innerRadius(ACTION_BAR_R, 6), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Icon name="map-outline" size={20} color={c.onPill} />
@@ -339,6 +339,8 @@ function PlaceBody({ shade }: { shade: string }) {
           </Tap>
         </View>
       </View>
+      {/* The hero is a dark-scrimmed photo, so the clock and battery are white while this page is open. */}
+      <StatusBar style="light" />
       <FixPinSheet placeId={id} open={pinOpen} onClose={() => setPinOpen(false)} />
       {void mark}
     </View>
@@ -359,7 +361,7 @@ function Detail({ icon, text, onPress }: { icon: IconName; text: string; onPress
 function Fact({ icon, text }: { icon: IconName; text: string }) {
   const { c } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, paddingHorizontal: 12, height: 34, borderRadius: radius.pill }}>
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, paddingHorizontal: 12, height: 34, borderRadius: radius.pill }}>
       <Icon name={icon} size={14} color={c.textMuted} />
       <Text variant="small">{text}</Text>
     </View>

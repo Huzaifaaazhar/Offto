@@ -103,21 +103,43 @@ export const addDaysISO = (iso: string, n: number) => {
   return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
 };
 
-export const fmtDay = (iso: string) => {
-  const [y, m, d] = iso.split('-').map(Number);
-  const dt = new Date(y, m - 1, d);
-  return dt.toLocaleDateString('en-US', { weekday: 'short', day: 'numeric', month: 'short' });
+const parts = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d, dt: new Date(y, m - 1, d) }; };
+const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
+/** "Sat 5 Sep", with the year only when it is not this year ("Sat 5 Sep 2027"). The way people say a date, with no comma. */
+export const fmtDay = (iso: string, now: Date = new Date()) => {
+  const { y, m, d, dt } = parts(iso);
+  const base = `${WEEKDAYS[dt.getDay()]} ${d} ${MONTHS[m - 1]}`;
+  return y === now.getFullYear() ? base : `${base} ${y}`;
 };
 
-/** "Mon, 3 Mar", or "Day 2" when the trip has no dates yet. */
+/** "Today", "Tomorrow" or "Yesterday" when that is true, otherwise the date as people say it. */
+export const humanDay = (iso: string, now: Date = new Date()) => {
+  const diff = nightsBetween(todayOf(now), iso);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Tomorrow';
+  if (diff === -1) return 'Yesterday';
+  return fmtDay(iso, now);
+};
+
+const todayOf = (now: Date) => `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+/** "Sat 5 Sep", or "Day 2" when the trip has no dates yet. */
 export const dayLabel = (day: { date?: string }, index: number) => (day.date ? fmtDay(day.date) : `Day ${index + 1}`);
 
-/** "Mon, 3 Mar to Fri, 7 Mar, 5 days", or just "5 days" without dates. */
-export const tripRange = (days: { date?: string }[]) => {
+/** "5 to 7 Sep, 3 days", "28 Sep to 2 Oct, 5 days", or just "5 days" without dates. */
+export const tripRange = (days: { date?: string }[], now: Date = new Date()) => {
   const first = days[0]?.date;
   const last = days[days.length - 1]?.date;
   const n = `${days.length} ${days.length === 1 ? 'day' : 'days'}`;
-  return first && last ? `${fmtDay(first)} to ${fmtDay(last)}, ${n}` : n;
+  if (!first || !last) return n;
+  const a = parts(first);
+  const b = parts(last);
+  const yr = (p: { y: number }) => (p.y === now.getFullYear() ? '' : ` ${p.y}`);
+  if (first === last) return `${a.d} ${MONTHS[a.m - 1]}${yr(a)}, ${n}`;
+  if (a.y === b.y && a.m === b.m) return `${a.d} to ${b.d} ${MONTHS[b.m - 1]}${yr(b)}, ${n}`;
+  if (a.y === b.y) return `${a.d} ${MONTHS[a.m - 1]} to ${b.d} ${MONTHS[b.m - 1]}${yr(b)}, ${n}`;
+  return `${a.d} ${MONTHS[a.m - 1]} ${a.y} to ${b.d} ${MONTHS[b.m - 1]} ${b.y}, ${n}`;
 };
 
 /** Nights between two YYYY-MM-DD dates. */

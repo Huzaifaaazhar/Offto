@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import { displayName } from '@/lib/names';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { Icon } from '@/components/Icon';
@@ -97,7 +98,7 @@ export default function Feed() {
                 {upNext.stop?.placeId && places[upNext.stop.placeId] ? (
                   <PlaceArt place={places[upNext.stop.placeId]} style={{ width: 64, height: 64, borderRadius: innerRadius(radius.lg, space.lg) }} />
                 ) : null}
-                <View style={{ flex: 1, gap: 2 }}>
+                <View style={{ flex: 1, gap: 4 }}>
                   <Text variant="title" color={c.onAccent} numberOfLines={2}>{upNext.stop ? upNext.stop.title : 'Today is done'}</Text>
                   <Text variant="small" color={c.onAccent} style={{ opacity: 0.78 }}>
                     {upNext.stop
@@ -120,10 +121,10 @@ export default function Feed() {
       )}
       {wishlist.length === 0 && (
         <Reveal i={i++}>
-          <View style={{ marginHorizontal: space.lg, marginBottom: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+          <View style={{ marginHorizontal: space.lg, marginBottom: space.xl }}>
             <EmptyState
               scene="reel" tab={0}
-              title="Your saved reels have nowhere to go yet" body="Paste a reel link, pick the place it shows, and it goes on your map and wishlist instead of sitting in your saves."
+              title="Your saved reels have nowhere to go yet" body="Paste a reel link and pick its place. It lands on your map."
               action="Save your first place" onAction={() => openSave()}
             />
           </View>
@@ -161,7 +162,7 @@ export default function Feed() {
           <View style={{ marginBottom: space.xl }}>
             <SectionHeader title={`Best in ${MONTH[month - 1].charAt(0) + MONTH[month - 1].slice(1).toLowerCase()}`} />
             <View style={{ paddingHorizontal: space.lg }}>
-              <PlaceTile place={hero} width={win.width - space.lg * 2} height={Math.round((win.width - space.lg * 2) * 1.12)} />
+              <PlaceTile place={hero} width={win.width - space.lg * 2} />
             </View>
           </View>
         </Reveal>
@@ -195,7 +196,7 @@ export default function Feed() {
                 >
                   <Text variant="title" style={{ fontSize: 30, lineHeight: 34 }}>{flagEmoji(x.iso)}</Text>
                   <View>
-                    <Text variant="serifSm" numberOfLines={1}>{x.name}</Text>
+                    <Text variant="serifSm" numberOfLines={2}>{displayName(x)}</Text>
                     <Text variant="tiny" faint>{`${x.count} places`}</Text>
                   </View>
                 </Tap>
@@ -228,7 +229,7 @@ export default function Feed() {
         <Reveal i={i++}>
           <View style={{ marginBottom: space.xl }}>
             <SectionHeader title="Also good right now" />
-            <HScroll>{goodNow.filter((p) => p.id !== hero?.id).slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} width={170} height={220} />)}</HScroll>
+            <HScroll>{goodNow.filter((p) => p.id !== hero?.id).slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} width={176} />)}</HScroll>
           </View>
         </Reveal>
       )}

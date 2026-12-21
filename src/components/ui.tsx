@@ -4,7 +4,7 @@ import {
   type PressableProps, type StyleProp, type TextInputProps, type TextProps, type TextStyle, type ViewStyle,
 } from 'react-native';
 import Animated, {
-  Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming,
+  Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated';
 import { Icon, type IconName } from '@/components/Icon';
 import { elevation, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
@@ -13,6 +13,7 @@ import { CrossfadeIcon } from './motion';
 import { DotLoader } from './DotLoader';
 import { MotionScene, type SceneKind } from './graphics';
 import { DashedRule } from './Doodle';
+import { ArrowRelay, PenUnderline } from './micro';
 import { useUI } from '@/store/ui';
 
 export type { IconName };
@@ -169,7 +170,7 @@ export function Toggle({ value, onChange, label, hint }: { value: boolean; onCha
         <Text variant="body">{label}</Text>
         {hint ? <Text variant="small" faint>{hint}</Text> : null}
       </View>
-      <View style={{ width: 52, height: 30, borderRadius: 15, backgroundColor: value ? c.accent : c.surfaceAlt, padding: 3, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+      <View style={{ width: 52, height: 30, borderRadius: 15, backgroundColor: value ? c.accent : c.surfaceAlt, padding: 4, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
         <Animated.View style={[{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? c.onAccent : c.surface, alignItems: 'center', justifyContent: 'center' }, knob]}>
           {value ? <Icon name="checkmark" size={14} color={c.accent} weight={3} /> : null}
         </Animated.View>
@@ -185,58 +186,73 @@ export function Chip({
 }: { label: string; active?: boolean; onPress?: () => void; icon?: IconName; tint?: string }) {
   const { c, mode } = useTheme();
   const on = tint ?? c.text;
-  const fg = active ? (tint ? c.onAccent : c.bg) : c.text;
+  const fg = tint ? c.onAccent : c.bg;
+  const reduce = useReducedMotion();
+  const [w, setW] = React.useState(0);
+  const fill = useSharedValue(active ? 1 : 0);
+  useEffect(() => {
+    // The colour floods in from the left as a wipe, with the label turning light behind its edge, and drains the same way.
+    fill.value = reduce ? (active ? 1 : 0) : withTiming(active ? 1 : 0, { duration: 220, easing: Easing.bezier(0.45, 0, 0.2, 1) });
+  }, [active, reduce, fill]);
+  const wipe = useAnimatedStyle(() => ({ width: fill.value * w }));
+  // The base layer sizes the chip. The light layer on top is the same content at the same width, revealed by the wipe.
+  const content = (col: string, ic: string, fixed?: number, measure?: boolean) => (
+    <View
+      onLayout={measure ? (e) => { const lw = e.nativeEvent.layout.width; if (Math.abs(lw - w) > 0.5) setW(lw); } : undefined}
+      style={{ width: fixed, height: 44, paddingHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: 8 }}
+    >
+      {icon && <Icon name={icon} size={16} color={ic} />}
+      <Text variant="small" color={col} numberOfLines={1} style={{ fontWeight: '600', flexShrink: 0 }}>{label}</Text>
+    </View>
+  );
   return (
     <Tap
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected: !!active }}
-      style={{
-        height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row',
-        alignItems: 'center', gap: 8, backgroundColor: active ? on : c.surface,
-        borderWidth: StyleSheet.hairlineWidth, borderColor: active ? on : c.border,
-        ...elevation(1, mode === 'dark'),
-      }}
+      style={{ borderRadius: radius.pill, ...elevation(1, mode === 'dark') }}
     >
-      {icon && <Icon name={icon} size={16} color={active ? fg : c.textMuted} />}
-      <Text variant="small" color={fg} style={{ fontWeight: '600' }}>{label}</Text>
+      <View
+        style={{ borderRadius: radius.pill, overflow: 'hidden', backgroundColor: c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: active ? on : c.border }}
+      >
+        {content(c.text, c.textMuted, undefined, true)}
+        <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 0, top: 0, bottom: 0, overflow: 'hidden', backgroundColor: on }, wipe]}>
+          {content(fg, fg, w || undefined)}
+        </Animated.View>
+      </View>
     </Tap>
   );
 }
 
-/** Max 3-4 options keeps choices fast to scan (Hick's law). */
+/** Max 3-4 options keeps choices fast to scan (Hick's law). The chosen one is underlined with a pen stroke that draws in. */
 export function Segmented<T extends string>({
   options, value, onChange,
 }: { options: { value: T; label: string; count?: number }[]; value: T; onChange: (v: T) => void }) {
   const { c } = useTheme();
-  const [w, setW] = React.useState(0);
-  const idx = Math.max(0, options.findIndex((o) => o.value === value));
-  const x = useSharedValue(idx);
-  useEffect(() => { x.value = withSpring(idx, { damping: 20, stiffness: 260 }); }, [idx]); // eslint-disable-line react-hooks/exhaustive-deps
-  const segW = w / options.length;
-  const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * segW }], width: segW }));
   return (
-    <View
-      onLayout={(e) => setW(e.nativeEvent.layout.width - 8)}
-      style={{ flexDirection: 'row', backgroundColor: c.surfaceAlt, borderRadius: radius.pill, padding: 4 }}
-    >
-      <Animated.View
-        style={[{ position: 'absolute', left: 4, top: 4, bottom: 4, borderRadius: radius.pill, backgroundColor: c.surface }, pill]}
-      />
-      {options.map((o) => (
-        <Tap
-          key={o.value}
-          onPress={() => onChange(o.value)}
-          haptic
-          scaleTo={0.98}
-          style={{ flex: 1, height: 40, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 6 }}
-          accessibilityRole="tab"
-          accessibilityState={{ selected: o.value === value }}
-        >
-          <Text variant="small" color={o.value === value ? c.text : c.textMuted} style={{ fontWeight: '700' }}>{o.label}</Text>
-          {o.count !== undefined && <Text variant="tiny" faint>{o.count}</Text>}
-        </Tap>
-      ))}
+    <View style={{ flexDirection: 'row' }}>
+      {options.map((o, i) => {
+        const on = o.value === value;
+        return (
+          <Tap
+            key={o.value}
+            onPress={() => onChange(o.value)}
+            haptic
+            scaleTo={0.98}
+            style={{ flex: 1, height: 44, alignItems: 'center', justifyContent: 'center' }}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View>
+                <Text variant="body" color={on ? c.text : c.textMuted} style={{ fontWeight: '700' }}>{o.label}</Text>
+                <PenUnderline active={on} color={c.accentInk} seed={i + 2} />
+              </View>
+              {o.count !== undefined && <Text variant="tiny" faint>{o.count}</Text>}
+            </View>
+          </Tap>
+        );
+      })}
     </View>
   );
 }
@@ -261,13 +277,14 @@ export function Card({ children, style, flat }: { children: React.ReactNode; sty
 
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   const { c } = useTheme();
+  const [relay, setRelay] = React.useState(0);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.lg, marginBottom: space.sm }}>
       <Text variant="title">{title}</Text>
       {action && (
-        <Tap onPress={onAction} accessibilityRole="button" accessibilityLabel={action} style={{ width: hit.min, height: hit.min, alignItems: 'flex-end', justifyContent: 'center' }}>
+        <Tap onPress={() => { setRelay((n) => n + 1); onAction?.(); }} accessibilityRole="button" accessibilityLabel={action} style={{ width: hit.min, height: hit.min, alignItems: 'flex-end', justifyContent: 'center' }}>
           <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="arrow-forward" size={18} color={c.text} />
+            <ArrowRelay play={relay} size={18} color={c.text} render={(s, col) => <Icon name="arrow-forward" size={s} color={col} />} />
           </View>
         </Tap>
       )}

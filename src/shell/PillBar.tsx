@@ -54,7 +54,8 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
       onPress={onPress}
       accessibilityRole="tab"
       accessibilityLabel={label}
-      style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
+      // Pressed: the whole slot sinks a little and dims, at once, so a tap is felt before the page answers.
+      style={({ pressed }) => ({ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.6 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}
     >
       <Animated.View style={pop}><TabIcon kind={kind} a={a} off={c.onPillMuted} on={c.onPill} /></Animated.View>
       <Animated.View style={[{ overflow: 'hidden', alignItems: 'center' }, labelStyle]}>
@@ -214,7 +215,7 @@ export function PillBar() {
             onPress={() => { tick(); setMenuOpen(!menuOpen); }}
             accessibilityRole="button"
             accessibilityLabel={menuOpen ? 'Close menu' : 'Add'}
-            style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
+            style={({ pressed }) => ({ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.8 : 1, transform: [{ scale: pressed ? 0.92 : 1 }] })}
           >
             <CrossfadeIcon name={menuOpen ? 'close' : 'add'} size={30} color={c.onAccent} />
           </Pressable>
@@ -241,7 +242,7 @@ function MenuRow({ i, progress, icon, label, onPress }: { i: number; progress: a
         onPress={() => { tick(); onPress(); }}
         accessibilityRole="button"
         accessibilityLabel={label}
-        style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl }}
+        style={({ pressed }) => ({ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl, opacity: pressed ? 0.6 : 1 })}
       >
         <Icon name={icon} size={22} color={c.onAccent} />
         <Text variant="heading" color={c.onAccent} numberOfLines={1}>{label}</Text>

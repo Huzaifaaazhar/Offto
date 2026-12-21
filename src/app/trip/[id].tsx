@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-native';
-import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { Extrapolation, FadeIn, FadeOut, LinearTransition, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { carouselLock } from '@/lib/chrome';
 import { SwipeBack } from '@/components/SwipeBack';
 import { ArcRoute } from '@/components/graphics';
@@ -84,6 +84,8 @@ function TripBody() {
   const openStopEditor = useUI((s) => s.openStopEditor);
   const toast = useUI((s) => s.showToast);
   const [dayIdx, setDayIdx] = useState(0);
+  // A ticket is narrow at rest (where, how long, how much) and opens to its legs and layovers when tapped.
+  const [openTix, setOpenTix] = useState<Record<string, boolean>>({});
   const [expenseOpen, setExpenseOpen] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [ratesOpen, setRatesOpen] = useState(false);
@@ -153,7 +155,7 @@ function TripBody() {
       
       <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} showsVerticalScrollIndicator={false} bounces alwaysBounceVertical overScrollMode="always" contentContainerStyle={{ paddingBottom: 150 }}>
         <View style={{ paddingTop: insets.top + 56 }} />
-        <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: 2 }}>
+        <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg, gap: 4 }}>
           <MaskReveal mode="rise"><Text variant="display" numberOfLines={2}>{trip.title}</Text></MaskReveal>
           <Tap onPress={() => setDatesOpen(true)} style={{ minHeight: 44, justifyContent: 'center' }} accessibilityRole="button" accessibilityLabel="Change trip dates">
             <Text variant="body" muted>{tripRange(trip.days)}{trip.days[0].date ? '' : ' (add dates)'}</Text>
@@ -176,23 +178,39 @@ function TripBody() {
                 const hub = (j: { mode: string }, s: string) => (j.mode === 'train' ? station(s) : airport(s));
                 const back = round && hub(last, last.to).toLowerCase() === hub(first, first.from).toLowerCase();
                 return (
-                  <View key={tk.id} style={{ gap: space.sm }}>
-                    {round && (
-                      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: space.sm }}>
-                        <Text variant="heading" style={{ flex: 1 }} numberOfLines={1}>
-                          {back ? `${hub(first, first.from)} ⇄ ${hub(first, first.to)}` : `${hub(first, first.from)} → ${hub(first, first.to)}, ${hub(last, last.from)} → ${hub(last, last.to)}`}
+                  <Animated.View key={tk.id} layout={LinearTransition.duration(220)} style={{ gap: space.sm }}>
+                    <Tap
+                      onPress={() => setOpenTix((o) => ({ ...o, [tk.id]: !o[tk.id] }))}
+                      accessibilityRole="button" accessibilityState={{ expanded: !!openTix[tk.id] }}
+                      accessibilityLabel={`${openTix[tk.id] ? 'Hide' : 'Show'} the legs of ${back ? `${hub(first, first.from)} and back` : `${hub(first, first.from)} to ${hub(first, first.to)}`}`}
+                      scaleTo={0.985}
+                      style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48 }}
+                    >
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Text variant="heading" numberOfLines={2}>
+                          {round ? (back ? `${hub(first, first.from)} ⇄ ${hub(first, first.to)}` : `${hub(first, first.from)} → ${hub(first, first.to)}, ${hub(last, last.from)} → ${hub(last, last.to)}`) : `${hub(first, first.from)} → ${hub(first, first.to)}`}
                         </Text>
-                        <Text variant="small" muted>{tk.price ? `${money(tk.price, tk.currency ?? trip.currency)} ticket` : 'Return ticket'}</Text>
+                        <Text variant="small" muted>
+                          {[
+                            round ? (tk.price ? `${money(tk.price, tk.currency ?? trip.currency)} ticket` : 'Return ticket') : null,
+                            !round && first.legs.length > 1 ? `${first.legs.length - 1} ${first.legs.length === 2 ? 'connection' : 'connections'}` : null,
+                            !round && jt(first) ? jt(first) : null,
+                            `${tk.journeys.reduce((n, j) => n + j.legs.length, 0)} ${tk.journeys.reduce((n, j) => n + j.legs.length, 0) === 1 ? 'leg' : 'legs'}`,
+                          ].filter(Boolean).join(', ')}
+                        </Text>
                       </View>
-                    )}
-                    <ArcRoute delay={120} />
+                      <Animated.View style={{ transform: [{ rotate: openTix[tk.id] ? '180deg' : '0deg' }] }}>
+                        <Icon name="chevron-down" size={20} color={c.textMuted} />
+                      </Animated.View>
+                    </Tap>
+                    {openTix[tk.id] && (
+                    <Animated.View entering={FadeIn.duration(200)} exiting={FadeOut.duration(120)} style={{ gap: space.sm }}>
+                    <ArcRoute delay={0} />
                     {tk.journeys.map((j, ji) => (
-                      <View key={ji} style={{ gap: 6 }}>
+                      <View key={ji} style={{ gap: 8 }}>
                         {round ? (
                           <Text variant="tiny" faint>{ji === 0 ? 'Going' : tk.journeys.length === 2 ? 'Coming back' : `${j.mode === 'train' ? 'Train' : 'Flight'} ${ji + 1}`}: {hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `, ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `, ${jt(j)}` : ''}</Text>
-                        ) : (
-                          <Text variant="heading">{hub(j, j.from)} → {hub(j, j.to)}{j.legs.length > 1 ? `  ·  ${j.legs.length - 1} ${j.legs.length === 2 ? 'connection' : 'connections'}` : ''}{jt(j) ? `, ${jt(j)}` : ''}</Text>
-                        )}
+                        ) : null}
                         {j.legs.map((l, li) => (
                           <View key={l.stop.id}>
                             {li > 0 && (
@@ -209,7 +227,9 @@ function TripBody() {
                         ))}
                       </View>
                     ))}
-                  </View>
+                    </Animated.View>
+                    )}
+                  </Animated.View>
                 );
               })}
             </Card>
@@ -244,7 +264,7 @@ function TripBody() {
             )}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {(Object.keys(spent.byCategory) as StopCategory[]).filter((k) => spent.byCategory[k] > 0).map((k) => (
-                <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surfaceAlt, paddingHorizontal: 10, height: 32, borderRadius: radius.pill }}>
+                <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.surfaceAlt, paddingHorizontal: 12, height: 32, borderRadius: radius.pill }}>
                   <Icon name={CAT[k].icon} size={14} color={c.textMuted} />
                   <Text variant="small">{money(spent.byCategory[k], trip.currency)}</Text>
                 </View>
@@ -275,7 +295,7 @@ function TripBody() {
                 <>
                   {trip.notes ? <Text variant="body">{trip.notes}</Text> : null}
                   {trip.suggestions ? (
-                    <View style={{ gap: 2 }}>
+                    <View style={{ gap: 4 }}>
                       <Text variant="tiny" faint>{"What I'd change"}</Text>
                       <Text variant="body" muted>{trip.suggestions}</Text>
                     </View>
@@ -314,7 +334,7 @@ function TripBody() {
           </Tap>
 
           {stayNotes.map((n) => (
-            <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+            <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name="bed-outline" size={14} color={c.textFaint} />
               <Text variant="small" faint>{n}</Text>
             </View>
@@ -347,7 +367,7 @@ function TripBody() {
                 {askHow && (
                   <Tap
                     onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, kind: 'move', afterId: prev.id, from: hopFrom, to: hopTo })}
-                    style={{ marginLeft: indent - 12, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                    style={{ marginLeft: indent - 12, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 8 }}
                     accessibilityRole="button" accessibilityLabel={`Add how you got from ${hopFrom} to ${hopTo}`}
                   >
                     <DottedLine height={40} />
@@ -362,7 +382,7 @@ function TripBody() {
                   <Text variant="note" faint style={{ marginLeft: indent, fontSize: 20, lineHeight: 22 }}>{fmtDuration(layover)} layover</Text>
                 )}
                 <View style={{ flexDirection: 'row', gap: space.sm }}>
-                  {hasTimes && <View style={{ width: 48, alignItems: 'flex-end', paddingTop: 14 }}>
+                  {hasTimes && <View style={{ width: 48, alignItems: 'flex-end', paddingTop: 16 }}>
                     {s.start !== undefined ? (
                       <>
                         <Text variant="note" style={{ fontSize: 23, lineHeight: 25 }}>{fmtTime(s.start)}</Text>
@@ -383,7 +403,7 @@ function TripBody() {
                           <Icon name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accentInk : c.textMuted} />
                         </View>
                       )}
-                      <View style={{ flex: 1, gap: 2 }}>
+                      <View style={{ flex: 1, gap: 4 }}>
                         <Text variant="bodyStrong" numberOfLines={1} style={st === 'skipped' ? { textDecorationLine: 'line-through' } : undefined}>{s.title}</Text>
                         {k === 'stay' && s.stay && (s.stay.checkIn || s.stay.checkOut) ? (
                           <Text variant="small" muted>
@@ -402,7 +422,7 @@ function TripBody() {
                         {s.addedOnTrip ? <Text variant="tiny" faint>Added on the trip</Text> : null}
                         {s.split ? <Text variant="tiny" faint>{`Split ${s.split.among.length} ways, paid by ${s.split.paidBy}`}</Text> : null}
                         {(visited || ownStars) ? (
-                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                             {visited && <Icon name="checkmark-circle" size={13} color={c.visited} />}
                             <Text variant="tiny" color={c.visited}>
                               {visited ? `Visited${s.actualMin ? `, ${fmtDuration(s.actualMin)}` : ''}` : ''}{ownStars ? `${visited ? ', ' : ''}${'★'.repeat(ownStars)}` : ''}
@@ -410,7 +430,7 @@ function TripBody() {
                           </View>
                         ) : null}
                         {s.photos?.length ? (
-                          <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
+                          <View style={{ flexDirection: 'row', gap: 8, marginTop: 4 }}>
                             {s.photos.slice(0, 4).map((u, pi) => (
                               <Tap key={`${pi}-${u.slice(-16)}`} onPress={() => useUI.getState().openViewer(s.photos!, pi)} accessibilityRole="imagebutton" accessibilityLabel={`Open photo ${pi + 1} of ${s.photos!.length}`} style={{ width: 52, height: 52, borderRadius: radius.sm, overflow: 'hidden' }}>
                                 <Image source={{ uri: u }} style={{ width: 52, height: 52 }} contentFit="cover" />
@@ -448,7 +468,7 @@ function TripBody() {
           })}
 
           {day.stops.length === 0 && (
-            <Card flat><EmptyState icon="calendar-outline" title="This day has no stops" body="Add a place, a flight, a train, a road trip, a hotel or how you got around. Tap a wishlist place to drop it straight in." /></Card>
+            <View><EmptyState icon="calendar-outline" title="This day has no stops" body="Add a place, a flight, a stay or a ride, or tap a wishlist place." /></View>
           )}
 
           {pins.length >= 2 && (
@@ -489,7 +509,7 @@ function TripBody() {
           <Button label="Share the whole itinerary" kind="soft" size="md" onPress={() => { Share.share({ title: trip.title, message: tripToText(trip, places) }).catch(() => {}); }} full />
           {trip.days.length > 1 && <Button label="Remove this day" kind="soft" size="md" onPress={() => { removeDay(trip.id, day.id); setDayIdx(0); }} full />}
           {confirmDelete ? (
-            <Button label="Tap again to delete this trip" kind="danger" size="md" onPress={() => { deleteTrip(trip.id); router.back(); }} full />
+            <Button label="Tap again to delete" kind="danger" size="md" onPress={() => { deleteTrip(trip.id); router.back(); }} full />
           ) : (
             <Button label="Delete trip" kind="ghost" size="md" onPress={() => setConfirmDelete(true)} full />
           )}
@@ -545,7 +565,7 @@ function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => v
     <RubberSheet open={open} onClose={close} title={step === 'root' ? 'Add to this day' : 'Getting there'} maxFraction={0.7}>
       <View style={{ gap: space.sm }}>
         {step === 'travel' && (
-          <Tap onPress={() => setStep('root')} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
+          <Tap onPress={() => setStep('root')} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
             <Icon name="chevron-back" size={18} color={c.accentInk} />
             <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>Back</Text>
           </Tap>
@@ -754,7 +774,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
           )}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
             {s.people.map((p) => (
-              <View key={p} style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 10, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+              <View key={p} style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.pill, paddingHorizontal: 12, height: 32, alignItems: 'center', justifyContent: 'center' }}>
                 <Text variant="small">{p}: paid {money(s.paid[p] ?? 0, trip.currency)}, share {money(s.owes[p] ?? 0, trip.currency)}</Text>
               </View>
             ))}

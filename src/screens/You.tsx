@@ -1,5 +1,7 @@
 import React, { useMemo, useState } from 'react';
-import { Linking, StyleSheet, View } from 'react-native';
+import { RollNumber } from '@/components/micro';
+import { displayName } from '@/lib/names';
+import { Linking, View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -31,7 +33,7 @@ export default function You() {
   return (
     <Screen title="You">
       <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
-        <View style={{ flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+        <View style={{ flexDirection: 'row' }}>
           {[
             // Von Restorff: of the three numbers only the one that is the point of the passport (places you have
             // actually been) is coloured, so the eye lands on it first; the other two are plain ink.
@@ -40,7 +42,7 @@ export default function You() {
             { n: wishlist.length, l: 'Wishlist', col: c.text },
           ].map((s, i) => (
             <View key={s.l} style={{ flex: 1, paddingVertical: space.lg, alignItems: 'center', borderTopWidth: 0 }}>
-              <PopNumber value={s.n}><Text variant="display" color={s.col} style={{ fontSize: 54, lineHeight: 56 }}>{s.n}</Text></PopNumber>
+              <PopNumber value={s.n}><RollNumber text={String(s.n)} variant="display" color={s.col} style={{ fontSize: 54, lineHeight: 56 }} lineHeight={56} /></PopNumber>
               <Text variant="tiny" faint>{s.l}</Text>
             </View>
           ))}
@@ -83,7 +85,7 @@ export default function You() {
                       <Icon name={PLATFORM[r.platform]} size={22} color={c.text} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text variant="bodyStrong" numberOfLines={1}>{p ? p.name : 'No place linked'}</Text>
+                      <Text variant="bodyStrong" numberOfLines={2}>{p ? displayName(p) : 'No place linked'}</Text>
                       <Text variant="small" muted numberOfLines={1}>{r.url.replace(/^https?:\/\/(www\.)?/, '')}</Text>
                       <Text variant="tiny" faint>{timeAgo(r.createdAt)}</Text>
                     </View>
@@ -98,7 +100,7 @@ export default function You() {
             })}
             {saves.length === 0 && (
               <Card>
-                <EmptyState scene="reel" tab={3} icon="film-outline" title="No reels saved" body="Paste a reel link when you save a place and it's kept here, tied to the place." action="Save a reel" onAction={() => openSave()} />
+                <EmptyState scene="reel" tab={3} icon="film-outline" title="No reels saved" body="Reels you save are kept here, tied to their place." action="Save a reel" onAction={() => openSave()} />
               </Card>
             )}
           </View>

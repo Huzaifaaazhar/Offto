@@ -277,3 +277,36 @@ oval, squared, hexagonal) and tilt depend only on the country, so a country alwa
 of the photo: a faint dashed outline marked "not yet" until you have been there, then inked. Marking a place visited slams the large
 stamp onto the screen, and the small one follows it onto the page, squashing wide on impact and springing back. There is no passport screen for now.
 
+## Polish pass: the "looks AI made" checklist and small interactions
+
+Two lists were checked against the app one item at a time. What changed, and where it lives:
+
+- **Left-aligned text:** the location gate and empty states read from the left. The first-run pages stay centred on purpose.
+- **One icon set:** all 142 icon names the app uses are drawn by hand (`Icon.tsx`); the stock set is only a fallback and nothing reaches it.
+- **One-line titles, names wrap:** `displayName()` (`lib/names.ts`) drops a name's tail when it only repeats the place's own city, district or country. Titles are at most two lines and lists wrap to two lines instead of cutting with "...". The full name stays in search and shared text.
+- **Short labels:** buttons, hints and empty states are one short line ("Back up", "Restore", "Open in Maps").
+- **Equal spacing:** gaps and padding are on the 4, 8, 12, 16, 24, 32 scale (`space`); stray 2, 3, 5, 6, 10 and 14 were moved onto it.
+- **Fewer lines:** no hairline under list rows, around the stats or around empty states. Dashed rules remain only between sections of a page.
+- **No gradients:** the glass edge is one flat line, and the place hero has a flat scrim, not a fade. No wash under the hero.
+- **Same crop:** every photo tile is 4:5 (`TILE_RATIO`) and every thumbnail is a square.
+- **Status bar:** white over a place's photo hero, otherwise it follows the theme.
+- **Grouped settings:** the drawer has three groups: Look and feel, Your data, Help and about.
+- **Human dates:** `fmtDay` writes "Sat 5 Sep" (year only if not this year), `humanDay` says Today, Tomorrow or Yesterday, and `tripRange` folds a range to "5 to 7 Sep, 3 days".
+- **Pressed states:** the tab slots, the `+` and its menu rows dim and sink while pressed; everything else already used `Tap`.
+- **Real app icon:** drawn by `scripts/make-icon.py` (a pin on contour rings, no letters, so a rename does not touch it). Adaptive, themed (monochrome), splash and favicon versions.
+
+Small interactions, all in `components/micro.tsx` unless noted:
+
+| Interaction | What it does |
+|---|---|
+| **Letter roll** (`RollNumber`) | Digits roll like an odometer when a count changes (place counts, stats, the drawer). They do not roll when first shown. |
+| **Viewfinder** | Saving a place frames its tile with four corner brackets that snap in like a camera focusing. |
+| **To Sent** | The Post button turns to "Sent" with a tick before the sheet closes. The post is saved first, and the button cannot post twice. |
+| **Colour select** (`Chip`) | A chip floods with colour as a wipe from the left, the label turning light behind its edge. |
+| **Square fill** (`TickButton`) | The stop check is a square box that fills from its centre with overshoot, then the tick crossfades in. Corners are concentric. |
+| **Arrow relay** | On a section's round arrow, the arrow slides out and a fresh one slides in. |
+| **Wide ticket** | A flight or train ticket is narrow at rest (route, legs, price) and opens to its legs and layovers on tap. |
+| **Pen underline** | The chosen option in a segmented control is underlined with a pen stroke that draws in and pulls back. |
+
+Left out on purpose: cursor tricks that only make sense with a mouse (drag cursor, cursor ring), one card style across the app, and the keyboard check on a real phone.
+

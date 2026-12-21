@@ -31,7 +31,7 @@ export default function Trips() {
         <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
         {trips.length === 0 && (
           <Card>
-            <EmptyState scene="route" tab={2} icon="map-outline" title="You have not planned a trip" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
+            <EmptyState scene="route" tab={2} icon="map-outline" title="You have not planned a trip" body="Start a trip, then add places, times and costs to each day." />
           </Card>
         )}
         {trips.map((t, ti) => {
@@ -46,14 +46,14 @@ export default function Trips() {
               <Card style={{ padding: space.lg, gap: space.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                   {cover ? (
-                    <PlaceArt place={cover} style={{ width: 72, height: 88, borderRadius: innerRadius(radius.lg, space.lg) }} iconSize={22} />
+                    <PlaceArt place={cover} style={{ width: 76, height: 76, borderRadius: innerRadius(radius.lg, space.lg) }} iconSize={22} />
                   ) : (
                     <View style={{ width: 72, height: 88, borderRadius: innerRadius(radius.lg, space.lg), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
                       <Icon name="airplane" size={26} color={c.accentInk} />
                     </View>
                   )}
                   <View style={{ flex: 1 }}>
-                    <Text variant="heading" numberOfLines={1}>{t.title}</Text>
+                    <Text variant="heading" numberOfLines={2}>{t.title}</Text>
                     <Text variant="small" muted>{tripRange(t.days)}</Text>
                     <StatusTag trip={t} />
                   </View>

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { RollNumber } from '@/components/micro';
 import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated, { cancelAnimation, interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
@@ -103,45 +104,39 @@ function Inner() {
 
   return (
     <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 60, gap: space.xl }} showsVerticalScrollIndicator={false} bounces>
-      <View style={{ gap: 2 }}>
+      <View style={{ gap: 4 }}>
         <Text variant="display" style={{ fontSize: 44, lineHeight: 46 }}>Offto</Text>
         <Note size={24}>your travel journal</Note>
       </View>
 
       <View style={{ flexDirection: 'row', gap: space.lg }}>
         {[{ n: visited.length, l: 'Visited' }, { n: countries, l: 'Countries' }, { n: wishlist, l: 'Wishlist' }].map((s) => (
-          <View key={s.l} style={{ gap: 2 }}>
-            <Text variant="title" style={{ fontSize: 34, lineHeight: 36 }}>{s.n}</Text>
+          <View key={s.l} style={{ gap: 4 }}>
+            <RollNumber text={String(s.n)} variant="title" style={{ fontSize: 34, lineHeight: 36 }} lineHeight={36} />
             <Text variant="tiny" faint>{s.l}</Text>
           </View>
         ))}
       </View>
 
-      <View style={{ height: StyleSheet.hairlineWidth, backgroundColor: c.border }} />
-
-      <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>Appearance</Text>
+      {/* Three groups, so settings are found by what they are for (Hick's law): how it looks and feels, what it holds, and the rest. */}
+      <View style={{ gap: space.md }}>
+        <Text variant="serifSm">Look and feel</Text>
         <Segmented value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'Auto' }]} />
-        <Toggle label="Page-turn sound" hint="A soft paper sound each time a page turns." value={pageSound} onChange={setPageSound} />
+        <Toggle label="Page-turn sound" hint="Paper sound on page turns" value={pageSound} onChange={setPageSound} />
+        <View style={{ gap: space.xs }}>
+          <Text variant="small" muted>Currency for new trips</Text>
+          <CurrencyField value={currency} onChange={setCurrency} />
+        </View>
       </View>
 
-      <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>Currency for new trips</Text>
-        <CurrencyField value={currency} onChange={setCurrency} />
-      </View>
-
-      <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>Your data</Text>
-        <Button label={busy === 'save' ? 'Making your backup…' : 'Back up to Drive or Files'} icon="cloud-upload-outline" size="md" onPress={doBackup} loading={busy === 'save'} disabled={busy === 'restore'} full />
-        <Button label={busy === 'restore' ? 'Restoring…' : 'Restore from a backup'} icon="cloud-download-outline" kind="soft" size="md" onPress={doRestore} loading={busy === 'restore'} disabled={busy === 'save'} full />
+      <View style={{ gap: space.md }}>
+        <Text variant="serifSm">Your data</Text>
+        <Button label={busy === 'save' ? 'Backing up…' : 'Back up'} icon="cloud-upload-outline" size="md" onPress={doBackup} loading={busy === 'save'} disabled={busy === 'restore'} full />
+        <Button label={busy === 'restore' ? 'Restoring…' : 'Restore'} icon="cloud-download-outline" kind="soft" size="md" onPress={doRestore} loading={busy === 'restore'} disabled={busy === 'save'} full />
         <Text variant="small" faint>
-          {lastBackupAt ? `Last backup: ${new Date(lastBackupAt).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}. ` : 'You have not made a backup yet. '}
-          {Platform.OS === 'web' ? 'The backup downloads as a file; keep it somewhere safe.' : 'Pick Google Drive in the share sheet. One file holds your trips, flights, fares, notes, reviews, wishlist, visited places and photos. Restoring adds it to what is on this phone and never deletes anything.'}
+          {lastBackupAt ? `Last backup ${new Date(lastBackupAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. ` : 'No backup yet. '}
+          {Platform.OS === 'web' ? 'It downloads as a file.' : 'Choose Google Drive in the share sheet.'}
         </Text>
-      </View>
-
-      <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>{`Places in the app: ${all.length}`}</Text>
         {importing ? (
           <View style={{ gap: space.sm }}>
             <Input value={json} onChangeText={setJson} placeholder='[{"id":"…","name":"…","lat":0,"lng":0}]' multiline autoCapitalize="none" autoCorrect={false}
@@ -152,15 +147,13 @@ function Inner() {
             </View>
           </View>
         ) : (
-          <Button label="Import places (JSON)" icon="download-outline" kind="soft" size="md" onPress={() => setImporting(true)} full />
+          <Button label="Import places" icon="download-outline" kind="soft" size="md" onPress={() => setImporting(true)} full />
         )}
-        <Text variant="small" faint>
-          {hasGoogle ? 'Search, photos, ratings and hours come from Google.' : 'Add EXPO_PUBLIC_GOOGLE_PLACES_KEY to search any place with live photos, ratings and hours.'}
-        </Text>
+        <Text variant="small" faint>{`${all.length} places in the app${hasGoogle ? ', with live Google details' : ''}.`}</Text>
       </View>
 
       <View style={{ gap: space.sm }}>
-        <Text variant="tiny" faint>About</Text>
+        <Text variant="serifSm">Help and about</Text>
         <Tap onPress={() => { setDrawer(false); useSettings.getState().setOnboarded(false); }}
           accessibilityRole="button" accessibilityLabel="Take the tour again"
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
@@ -168,7 +161,7 @@ function Inner() {
           <Text variant="body" style={{ flex: 1 }}>Take the tour again</Text>
           <Icon name="chevron-forward" size={16} color={c.textFaint} />
         </Tap>
-        {([['privacy', 'Privacy policy', 'shield-checkmark-outline'], ['terms', 'Terms and conditions', 'document-text-outline']] as const).map(([doc, label, icon]) => (
+        {([['privacy', 'Privacy policy', 'shield-checkmark-outline'], ['terms', 'Terms', 'document-text-outline']] as const).map(([doc, label, icon]) => (
           <Tap key={doc} onPress={() => { setDrawer(false); setTimeout(() => router.push({ pathname: '/legal/[doc]', params: { doc } }), 260); }}
             accessibilityRole="button" accessibilityLabel={label}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
@@ -177,12 +170,12 @@ function Inner() {
             <Icon name="chevron-forward" size={16} color={c.textFaint} />
           </Tap>
         ))}
-        <Text variant="small" faint>{`Offto ${APP_VERSION}, policy and terms version ${LEGAL.version}`}</Text>
+        <Text variant="small" faint>{`Version ${APP_VERSION}, terms ${LEGAL.version}`}</Text>
       </View>
 
       <View style={{ gap: space.sm }}>
         {confirmReset ? (
-          <Button label="Tap again to erase everything" kind="danger" size="md" onPress={() => { resetAll(); setConfirmReset(false); setDrawer(false); toast('All data reset'); }} full />
+          <Button label="Tap again to erase" kind="danger" size="md" onPress={() => { resetAll(); setConfirmReset(false); setDrawer(false); toast('All data reset'); }} full />
         ) : (
           <Button label="Reset app data" kind="ghost" size="md" onPress={() => setConfirmReset(true)} full />
         )}

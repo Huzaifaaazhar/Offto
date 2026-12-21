@@ -129,7 +129,7 @@ function ActionCircle({
   const fill = tint ?? c.accent;
   return (
     <Animated.View ref={circleRef} collapsable={false} style={[{ flex: 1, alignItems: 'center' }, anim]}>
-      <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: 6, minWidth: hit.min }}>
+      <Tap onPress={onPress} accessibilityRole="button" accessibilityLabel={a11y} accessibilityState={{ selected: on }} style={{ alignItems: 'center', gap: 8, minWidth: hit.min }}>
         <View style={{ width: hit.primary, height: hit.primary, borderRadius: hit.primary / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? fill : c.surfaceAlt }}>
           <CrossfadeIcon name={icon} size={26} color={on ? c.onAccent : c.text} />
           <PulseRing trigger={tick} color={fill} radius={hit.primary / 2} />
@@ -184,7 +184,7 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
           onPress={fav.press} a11y={fav.on ? 'Favorite, tap to remove' : 'Add to favorites'}
         />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
         {avg ? (
           <>
             <Text variant="heading">{`★ ${avg.avg.toFixed(1)}`}</Text>

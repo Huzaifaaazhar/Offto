@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
 import { Icon } from '@/components/Icon';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -14,22 +15,31 @@ import { CrossfadeIcon, MaskReveal, PulseRing, usePulse } from './motion';
 import { RubberSheet, SheetFooter } from './RubberSheet';
 
 /**
- * The round check on a stop. Frequency of use: it is the control used most on a trip, so it is the biggest target on the card
- * (48 pt, on the thumb's side) and one tap does the job. The icon crossfades with a blur and a ring pulses out on success.
+ * The check on a stop. Frequency of use: it is the control used most on a trip, so it is the biggest target on the card
+ * (48 pt, on the thumb's side) and one tap does the job. It is a square box (the corners are concentric: 9 outside, 7 inside the 2 pt
+ * edge) that fills from its centre with a little overshoot, then the tick crossfades in with a blur, and a ring pulses out on success.
  */
 export function TickButton({ state, onPress, label }: { state: StopState; onPress: () => void; label: string }) {
   const { c } = useTheme();
+  const reduce = useReducedMotion();
   const { tick, fire } = usePulse();
-  const icon = state === 'done' ? 'checkmark-circle' : state === 'skipped' ? 'remove-circle-outline' : 'ellipse-outline';
+  const done = state === 'done';
+  const fill = useSharedValue(done ? 1 : 0);
+  useEffect(() => {
+    fill.value = reduce ? (done ? 1 : 0) : done ? withSpring(1, { damping: 11, stiffness: 240, mass: 0.8 }) : withTiming(0, { duration: 140 });
+  }, [done, reduce, fill]);
+  const square = useAnimatedStyle(() => ({ opacity: fill.value > 0.02 ? 1 : 0, transform: [{ scale: 0.2 + 0.8 * fill.value }] }));
+  const glyph = done ? 'checkmark' : state === 'skipped' ? 'remove' : 'checkmark';
   return (
     <Tap
       onPress={() => { onPress(); if (state !== 'done') { fire(); success(); } }}
       style={{ width: 48, height: 48, alignItems: 'center', justifyContent: 'center', marginRight: -space.sm }}
-      accessibilityRole="checkbox" accessibilityState={{ checked: state === 'done' }} accessibilityLabel={label}
+      accessibilityRole="checkbox" accessibilityState={{ checked: done }} accessibilityLabel={label}
     >
-      <View style={{ width: 28, height: 28 }}>
-        <CrossfadeIcon name={icon} size={28} color={state === 'done' ? c.visited : c.textFaint} />
-        <PulseRing trigger={tick} color={c.visited} radius={14} />
+      <View style={{ width: 28, height: 28, borderRadius: 9, borderWidth: 2, borderColor: done ? c.visited : c.textFaint, alignItems: 'center', justifyContent: 'center' }}>
+        <Animated.View style={[{ position: 'absolute', left: -0.5, right: -0.5, top: -0.5, bottom: -0.5, borderRadius: 7.5, backgroundColor: c.visited }, square]} />
+        {(done || state === 'skipped') && <CrossfadeIcon name={glyph} size={18} color={done ? c.bg : c.textFaint} />}
+        <PulseRing trigger={tick} color={c.visited} radius={9} />
       </View>
     </Tap>
   );

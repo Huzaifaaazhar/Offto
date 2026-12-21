@@ -185,19 +185,19 @@ function ExploreMap() {
                     <Text variant="tiny" faint>Showing</Text>
                   ) : null}
                   {interpreted.kinds.map((k) => (
-                    <View key={`q-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.accentSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
+                    <View key={`q-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.accentSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
                       <Icon name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={14} color={c.accentInk} />
                       <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
                     </View>
                   ))}
                   {interpreted.where.map((w) => (
-                    <View key={`w-${w}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.visitedSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
+                    <View key={`w-${w}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.visitedSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
                       <Icon name="location" size={14} color={c.visited} />
                       <Text variant="small" color={c.visited} style={{ fontWeight: '700' }}>{w}</Text>
                     </View>
                   ))}
                   {chips.map((x) => (
-                    <Tap key={x.key} onPress={x.onRemove} accessibilityLabel={`Remove filter ${x.label}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surfaceAlt, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
+                    <Tap key={x.key} onPress={x.onRemove} accessibilityLabel={`Remove filter ${x.label}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: c.surfaceAlt, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
                       <Text variant="small" style={{ fontWeight: '600' }}>{x.label}</Text>
                       <Icon name="close" size={14} color={c.textMuted} />
                     </Tap>
@@ -244,7 +244,7 @@ function ExploreMap() {
       <Animated.View style={[{ position: 'absolute', left: space.lg, right: space.lg, height: 52, flexDirection: 'row', gap: space.sm }, barStyle]}>
         <View
           style={{
-            flex: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: space.lg, paddingRight: 6,
+            flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, paddingLeft: space.lg, paddingRight: 8,
             backgroundColor: c.surface, borderRadius: 26, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border,
             shadowColor: '#000', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 6,
           }}
@@ -277,7 +277,7 @@ function ExploreMap() {
         >
           <Icon name="options-outline" size={22} color={nFilters ? c.onAccent : c.text} />
           {nFilters > 0 && (
-            <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
+            <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4 }}>
               <Text variant="tiny" color={c.bg} style={{ fontSize: 9, lineHeight: 12 }}>{nFilters}</Text>
             </View>
           )}

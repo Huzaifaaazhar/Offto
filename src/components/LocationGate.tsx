@@ -50,13 +50,13 @@ export function LocationGate() {
   };
 
   return (
-    <View style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl }]} accessibilityViewIsModal={false}>
+    <View style={[StyleSheet.absoluteFill, { zIndex: 60, backgroundColor: c.bg, alignItems: 'flex-start', justifyContent: 'center', paddingHorizontal: space.xl }]} accessibilityViewIsModal={false}>
       
-      <View style={{ alignItems: 'center', gap: space.lg, maxWidth: 340 }}>
+      <View style={{ alignItems: 'flex-start', gap: space.lg, maxWidth: 340 }}>
         <MotionScene kind="nearby" active={tab === 1} size={232} delay={150} />
-        <View style={{ gap: space.sm, alignItems: 'center' }}>
-          <Text variant="title" style={{ textAlign: 'center' }}>{title}</Text>
-          <Text variant="body" muted style={{ textAlign: 'center' }}>{body}</Text>
+        <View style={{ gap: space.sm, alignItems: 'flex-start' }}>
+          <Text variant="title">{title}</Text>
+          <Text variant="body" muted>{body}</Text>
         </View>
         <Button label={label} onPress={act} loading={gate === 'asking'} full style={{ minHeight: hit.primary }} />
       </View>

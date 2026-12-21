@@ -51,13 +51,15 @@ function ComposeForm({ placeId }: { placeId: string }) {
   const [type, setType] = useState<PostType>('tip');
   const [body, setBody] = useState('');
   const [months, setMonths] = useState<number[]>([]);
+  const [sent, setSent] = useState(false);
   const { tick, fire } = usePulse();
 
-  const ok = body.trim().length > 2 && (type !== 'best_time' || months.length > 0);
+  const ok = !sent && body.trim().length > 2 && (type !== 'best_time' || months.length > 0);
   const post = () => {
     addPost({ placeId, type, body: body.trim(), months: type === 'best_time' ? months : undefined });
-    fire(); success(); toast('Posted');
-    setTimeout(close, 240);
+    // The post is saved already. The button says so for a moment before the sheet closes, so the end of the job is seen.
+    setSent(true); fire(); success(); toast('Posted');
+    setTimeout(close, 700);
   };
 
   return (
@@ -69,11 +71,11 @@ function ComposeForm({ placeId }: { placeId: string }) {
       {type === 'best_time' && <Field label="Which months?"><MonthGrid value={months} onChange={setMonths} /></Field>}
       <Input
         value={body} onChangeText={setBody} multiline placeholder={POST_TYPES.find((t) => t.value === type)?.hint}
-        style={{ minHeight: 110, paddingTop: 14, textAlignVertical: 'top' }}
+        style={{ minHeight: 110, paddingTop: 16, textAlignVertical: 'top' }}
       />
       <SheetFooter>
         <View>
-          <Button label="Post" icon="paper-plane" onPress={post} disabled={!ok} full />
+          <Button label={sent ? 'Sent' : 'Post'} icon={sent ? 'checkmark' : 'paper-plane'} onPress={sent ? undefined : post} disabled={!ok && !sent} full />
           <PulseRing trigger={tick} color={c.accent} radius={radius.pill} />
         </View>
       </SheetFooter>
@@ -132,7 +134,7 @@ function RateForm({ placeId }: { placeId: string }) {
       <Input
         value={comment} onChangeText={setComment} multiline maxLength={600}
         placeholder="What would you tell the next traveller? (optional)"
-        style={{ minHeight: 110, paddingTop: 14, textAlignVertical: 'top' }}
+        style={{ minHeight: 110, paddingTop: 16, textAlignVertical: 'top' }}
       />
       {!visited && <Text variant="small" faint>Rating a place also marks it as visited.</Text>}
       <SheetFooter>
@@ -222,7 +224,7 @@ function PhotoStrip({ photos, onAdd, onRemove, onOpen }: { photos: string[]; onA
         </View>
       ))}
       {photos.length < 12 && (
-        <Tap onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add photos" style={{ width: 84, height: 84, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+        <Tap onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add photos" style={{ width: 84, height: 84, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
           <Icon name="image-outline" size={22} color={c.textMuted} />
           <Text variant="tiny" muted>Add</Text>
         </Tap>
@@ -472,7 +474,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
             <Input value={d.number} onChangeText={(v) => up({ number: v })} placeholder={V.numberPh} autoCapitalize="characters" autoCorrect={false} />
           </Field>
           {kind === 'train' && (
-            <Field label="Class, coach and seat (optional)">
+            <Field label="Class, coach, seat">
               <Input value={d.cls} onChangeText={(v) => up({ cls: v })} placeholder="e.g. AC Business, coach 3" />
               <Input value={d.seat} onChangeText={(v) => up({ seat: v })} placeholder="Seat or berth (optional)" autoCapitalize="characters" autoCorrect={false} />
             </Field>
@@ -562,7 +564,7 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
           )}
           <TimeTaken minutes={d.minutes} onChange={(v) => up({ minutes: v })} clock={clockDur} label="How long it took" />
           <Field label="Distance in km (optional)">
-            <Input value={d.distance} onChangeText={(v) => up({ distance: v })} placeholder="From the odometer or the map. Left empty, it is measured along your pins." keyboardType="decimal-pad" />
+            <Input value={d.distance} onChangeText={(v) => up({ distance: v })} placeholder="Odometer or map. Blank: measured from your pins" keyboardType="decimal-pad" />
           </Field>
           <PinsField rows={d.pins} onChange={(pins) => up({ pins })} places={places} />
           {(d.vehicle === 'rental' || d.vehicle === 'bus') && (
