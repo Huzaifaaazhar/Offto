@@ -15,6 +15,8 @@ import { tick as haptic } from '@/lib/haptics';
 import type { Place } from '@/data/types';
 import { PlaceArt } from './PlaceArt';
 import { CrossfadeIcon, PulseRing, ease, usePulse } from './motion';
+import { MotionScene } from './graphics';
+import { LAUNCH_CLEAR_MS, launchPending } from './LaunchMark';
 import { Tap, Text } from './ui';
 
 /**
@@ -77,7 +79,7 @@ export function Onboarding() {
         keyboardShouldPersistTaps="handled"
         style={{ flex: 1 }}
       >
-        {INTRO.map((s, i) => <IntroPage key={s.title} i={i} W={W} H={H} x={x} step={s} />)}
+        {INTRO.map((s, i) => <IntroPage key={s.title} i={i} W={W} H={H} x={x} step={s} active={page === i} />)}
         <TastePage W={W} x={x} i={INTRO.length} kinds={kinds} setKinds={setKinds} />
       </Animated.ScrollView>
 
@@ -114,14 +116,16 @@ function useLayerStyle(i: number, W: number, x: { value: number }, speed: number
   });
 }
 
-function IntroPage({ i, W, H, x, step }: { i: number; W: number; H: number; x: { value: number }; step: (typeof INTRO)[number] }) {
+function IntroPage({ i, W, H, x, step, active }: { i: number; W: number; H: number; x: { value: number }; step: (typeof INTRO)[number]; active: boolean }) {
   const { c } = useTheme();
   const icon = useLayerStyle(i, W, x, 120);
   const text = useLayerStyle(i, W, x, 40);
+  // The first page waits for the launch iris to open, so its drawing is seen from the first stroke and not already finished underneath.
+  const [delay] = useState(() => (i === 0 && launchPending() ? LAUNCH_CLEAR_MS : 120));
   return (
     <View style={{ width: W, height: H || undefined, paddingHorizontal: space.xl, justifyContent: 'center', paddingBottom: space.xxl }}>
       <Animated.View style={[{ alignItems: 'center', marginBottom: space.xl }, icon]}>
-        <Ionicons name={step.icon} size={96} color={c.accentInk} />
+        <MotionScene kind={step.scene} active={active} size={Math.min(264, W - space.xl * 2)} delay={delay} />
       </Animated.View>
       <Animated.View style={[{ gap: space.md, alignItems: 'center' }, text]}>
         <Text variant="display" style={{ textAlign: 'center' }}>{step.title}</Text>

@@ -15,6 +15,7 @@ import { Figtree_800ExtraBold } from '@expo-google-fonts/figtree/800ExtraBold';
 import { DMMono_500Medium } from '@expo-google-fonts/dm-mono/500Medium';
 import { ThemeProvider, useTheme } from '@/theme';
 import { Overlays } from '@/components/Overlays';
+import { LaunchMark } from '@/components/LaunchMark';
 import { RECEDE, depth } from '@/lib/depth';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -40,6 +41,7 @@ function Shell() {
       </Stack>
       </Animated.View>
       <Overlays />
+      <LaunchMark />
     </View>
   );
 }

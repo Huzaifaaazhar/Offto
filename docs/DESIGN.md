@@ -217,3 +217,28 @@ One loader everywhere: the Gate Shift dot grid (`src/components/DotLoader.tsx`),
 - **When it stops:** it leaves when the photo arrives, or when the photo has failed its last retry, so a dead link shows the contour art and not a loader that never ends.
 - **Reduce motion:** shows one still frame.
 - **Colour:** the surrounding text colour, so it works in light and dark and on a place page's own palette.
+
+## Motion graphics
+
+Small line drawings that move, used where a page used to show a static icon. They are drawn in code (`src/components/graphics/index.tsx`), so they follow light and dark mode and a place page's own colour, and they cost no image files. Four scenes, one idea each:
+
+| Scene | What happens | Where |
+|---|---|---|
+| `pin` | Contour lines draw, a pin falls onto them, a ring spreads from where it lands | Welcome page |
+| `reel` | A reel card draws, a line carries from it to a map, a pin lands there | Save a reel page; empty Feed and empty reels |
+| `nearby` | You are the dot, rings spread out, places pop up around you | See what is around you; the location gate; Explore with nothing to show |
+| `route` | A plane flies a route and each stop fills in as it is reached | Plan the whole trip page; empty Trips |
+
+Also: the line between the airports on a ticket (`ArcRoute`) draws and a plane flies it once when the trip page opens, and the first second of the app (`LaunchMark`) drops a pin that lands, then opens the screen like an iris from that spot.
+
+How they follow the principles:
+- **Staging:** each scene is one number, progress 0 to 1, and every part plays in its own window of it (`seg`), so the thing you know comes first, then the line, then the pin.
+- **Slow in, slow out and arcs:** lines draw with an eased curve and the plane follows a curved path, turning to face where it is going.
+- **Squash and stretch, follow through, exaggeration:** a pin stretches tall as it falls, lands squashed wide, and rings back to shape (`pinDrop`). Small pins pop with an overshoot.
+- **Anticipation and secondary action:** a card or contour draws before the line leaves it; the ring that spreads when a pin lands is secondary to the landing.
+- **Timing and Doherty:** scenes take 1.5 to 2.2 s, never delay content (the text is already on screen), and the launch lasts about 1.1 s and never blocks a tap.
+- **Interruptible:** a scene plays when its page becomes the current one and runs back in 180 ms when it is not, as one re-targeted timing, so swiping away mid-drawing carries on from where it is.
+- **Reveal with a mask and origin awareness:** the launch opens as a growing circle from the pin's own spot, so the eye never loses it.
+- **Peak-end:** the first screen and the empty states are what people remember, so that is where the motion goes. Nothing loops.
+- **Reduce motion:** every scene shows its finished drawing and the launch is skipped.
+- **Maths:** `src/lib/graphicsMath.ts` holds the pure functions (windows, easings, curve length and heading, the pin drop). They are tested in `graphicsMath.test.ts`.

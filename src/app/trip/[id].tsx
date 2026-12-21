@@ -3,6 +3,7 @@ import { Linking, Platform, ScrollView, Share, StyleSheet, View } from 'react-na
 import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { carouselLock } from '@/lib/chrome';
 import { SwipeBack } from '@/components/SwipeBack';
+import { ArcRoute } from '@/components/graphics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
@@ -184,6 +185,7 @@ function TripBody() {
                         <Text variant="small" muted>{tk.price ? `${money(tk.price, tk.currency ?? trip.currency)} ticket` : 'Return ticket'}</Text>
                       </View>
                     )}
+                    <ArcRoute delay={120} />
                     {tk.journeys.map((j, ji) => (
                       <View key={ji} style={{ gap: 6 }}>
                         {round ? (

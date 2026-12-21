@@ -61,6 +61,7 @@ export default function You() {
             {(tab === 'wishlist' ? wishlist : visited).length === 0 && (
               <Card>
                 <EmptyState
+                  scene="pin" tab={3}
                   icon={tab === 'wishlist' ? 'bookmark-outline' : 'checkmark-circle-outline'}
                   title={tab === 'wishlist' ? 'Nothing on your wishlist yet' : 'You have not marked a visit yet'}
                   body={tab === 'wishlist' ? 'Tap the bookmark on any place, or hit + to save one from a reel.' : 'Mark places as visited and they show up here, with your country count.'}
@@ -97,7 +98,7 @@ export default function You() {
             })}
             {saves.length === 0 && (
               <Card>
-                <EmptyState icon="film-outline" title="No reels saved" body="Paste a reel link when you save a place and it's kept here, tied to the place." action="Save a reel" onAction={() => openSave()} />
+                <EmptyState scene="reel" tab={3} icon="film-outline" title="No reels saved" body="Paste a reel link when you save a place and it's kept here, tied to the place." action="Save a reel" onAction={() => openSave()} />
               </Card>
             )}
           </View>

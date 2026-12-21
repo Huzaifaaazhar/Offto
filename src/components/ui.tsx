@@ -11,6 +11,8 @@ import { elevation, hit, radius, resolveFontFamily, space, type, useTheme } from
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
 import { DotLoader } from './DotLoader';
+import { MotionScene, type SceneKind } from './graphics';
+import { useUI } from '@/store/ui';
 
 export type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
@@ -245,9 +247,15 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 }
 
 /** No icon in a circle, no decorative rule. An empty place says what is missing and offers one way forward. */
-export function EmptyState({ title, body, action, onAction }: { icon?: IconName; title: string; body: string; action?: string; onAction?: () => void }) {
+export function EmptyState({ title, body, action, onAction, scene, tab }: {
+  icon?: IconName; title: string; body: string; action?: string; onAction?: () => void;
+  /** A small drawing that plays once when the empty page is on screen. `tab` is the tab it lives on, so it waits until you get there. */
+  scene?: SceneKind; tab?: number;
+}) {
+  const current = useUI((s) => s.tab);
   return (
     <View style={{ padding: space.xl, gap: space.sm, alignItems: 'flex-start' }}>
+      {scene && <View style={{ marginBottom: space.sm, marginLeft: -space.sm }}><MotionScene kind={scene} active={tab === undefined || current === tab} size={188} delay={200} /></View>}
       <Text variant="title">{title}</Text>
       <Text variant="body" muted style={{ maxWidth: 320 }}>{body}</Text>
       {action && <Button label={action} onPress={onAction} size="md" style={{ marginTop: space.md }} />}

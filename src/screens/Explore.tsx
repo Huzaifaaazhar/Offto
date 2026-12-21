@@ -218,6 +218,7 @@ function ExploreMap() {
             ListEmptyComponent={
               liveBusy || live.length > 0 ? undefined : (
                 <EmptyState
+                  scene="nearby" tab={1}
                   icon="compass-outline"
                   title={mode === 'all' ? 'No place fits those filters' : `No ${mode} places yet`}
                   body={mode === 'all' ? 'Try fewer filters, or a different spelling.' : 'Tap the bookmark on a place to add it.'}

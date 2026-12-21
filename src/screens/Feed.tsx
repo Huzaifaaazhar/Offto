@@ -110,6 +110,7 @@ export default function Feed() {
         <Reveal i={i++}>
           <View style={{ marginHorizontal: space.lg, marginBottom: space.xl, borderTopWidth: StyleSheet.hairlineWidth, borderBottomWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
             <EmptyState
+              scene="reel" tab={0}
               title="Your saved reels have nowhere to go yet" body="Paste a reel link, pick the place it shows, and it goes on your map and wishlist instead of sitting in your saves."
               action="Save your first place" onAction={() => openSave()}
             />

@@ -25,7 +25,7 @@ export default function Trips() {
         <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
         {trips.length === 0 && (
           <Card>
-            <EmptyState icon="map-outline" title="You have not planned a trip" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
+            <EmptyState scene="route" tab={2} icon="map-outline" title="You have not planned a trip" body="Create a trip, then add places from your wishlist to each day with a time and a cost." />
           </Card>
         )}
         {trips.map((t, ti) => {
