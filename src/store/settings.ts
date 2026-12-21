@@ -9,6 +9,8 @@ interface SettingsState {
   theme: ThemePreference;
   currency: string;
   nearbyAlerts: boolean;
+  /** A soft paper sound on each page turn. On by default; the phone's silent switch still wins. */
+  pageSound: boolean;
   seenCoach: boolean;
   /** The first-run screens (the intro screens, then the taste screen) have been completed or skipped. */
   onboarded: boolean;
@@ -23,6 +25,7 @@ interface SettingsState {
   setTheme: (t: ThemePreference) => void;
   setCurrency: (c: string) => void;
   setNearbyAlerts: (v: boolean) => void;
+  setPageSound: (v: boolean) => void;
 }
 
 export const useSettings = create<SettingsState>()(
@@ -31,6 +34,7 @@ export const useSettings = create<SettingsState>()(
       theme: 'light',
       currency: 'USD',
       nearbyAlerts: false,
+      pageSound: true,
       seenCoach: false,
       onboarded: false,
       interests: [],
@@ -41,6 +45,7 @@ export const useSettings = create<SettingsState>()(
       setTheme: (theme) => set({ theme }),
       setCurrency: (currency) => set({ currency }),
       setNearbyAlerts: (nearbyAlerts) => set({ nearbyAlerts }),
+      setPageSound: (pageSound) => set({ pageSound }),
     }),
     { name: 'offto-settings', storage: createJSONStorage(() => AsyncStorage) },
   ),

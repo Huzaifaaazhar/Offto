@@ -174,9 +174,9 @@ function ExploreMap() {
           heights={heights} index={snap} onIndexChange={setSnap} containerHeight={h}
           header={
             <View style={{ gap: space.sm }}>
-              <Text variant="tiny" faint>
+              <Text variant="note" faint style={{ fontSize: 22, lineHeight: 25 }}>
                 {nearList
-                  ? `Around you, about ${fmtRadius(aroundKm)}. Zoom out for more.`
+                  ? `around you, about ${fmtRadius(aroundKm)}. zoom out for more`
                   : `${shownLocal.length} ${shownLocal.length === 1 ? 'place' : 'places'}${mode !== 'all' ? `, ${mode}` : ''}`}
               </Text>
               {(chips.length > 0 || understood) && (

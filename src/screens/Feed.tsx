@@ -17,6 +17,8 @@ import { HScroll, Screen } from '@/components/Screen';
 import { PlaceRow, PlaceTile } from '@/components/PlaceCard';
 import { PostCard } from '@/components/PostCard';
 import { Button, EmptyState, SectionHeader, Tap, Text } from '@/components/ui';
+import { DoodleArrow } from '@/components/Doodle';
+import { Note } from '@/components/Note';
 import { useStagger } from '@/components/motion';
 
 const Reveal = ({ i, children }: { i: number; children: React.ReactNode }) => {
@@ -63,7 +65,7 @@ export default function Feed() {
   const hero = goodNow[Math.floor((new Date().getDate() * 7) % Math.max(1, goodNow.length))];
   let i = 0;
   return (
-    <Screen title="Where to next?">
+    <Screen title="Where to" titleItalic="next?" doodle={<DoodleArrow style={{ position: 'absolute', right: 14, top: -22 }} />}>
       <Reveal i={i++}>
         <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>
           <Tap
@@ -85,23 +87,33 @@ export default function Feed() {
               onPress={() => router.push({ pathname: '/trip/[id]', params: { id: upNext.trip.id } })}
               scaleTo={0.985} accessibilityRole="button"
               accessibilityLabel={upNext.stop ? `Next on ${upNext.trip.title}: ${upNext.stop.title}` : `Today on ${upNext.trip.title} is finished`}
-              style={{ backgroundColor: c.pill, borderRadius: radius.lg, padding: space.lg, gap: space.md }}
+              style={{ backgroundColor: c.accent, borderRadius: radius.lg, padding: space.lg, gap: space.md, ...elevation(3, mode === 'dark') }}
             >
-              <Text variant="small" color={c.onPillMuted}>{`${upNext.trip.title}, day ${upNext.dayNumber}`}</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+                <Text variant="small" color={c.onAccent} style={{ opacity: 0.72, flex: 1 }} numberOfLines={1}>{`${upNext.trip.title}, day ${upNext.dayNumber}`}</Text>
+                <Note tilt={-3} color={mode === 'dark' ? '#8A5A38' : '#F3C9A8'} faint={false}>next up</Note>
+              </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                 {upNext.stop?.placeId && places[upNext.stop.placeId] ? (
                   <PlaceArt place={places[upNext.stop.placeId]} style={{ width: 64, height: 64, borderRadius: innerRadius(radius.lg, space.lg) }} />
                 ) : null}
                 <View style={{ flex: 1, gap: 2 }}>
-                  <Text variant="title" color={c.onPill} numberOfLines={2}>{upNext.stop ? upNext.stop.title : 'Today is done'}</Text>
-                  <Text variant="small" color={c.onPillMuted}>
+                  <Text variant="title" color={c.onAccent} numberOfLines={2}>{upNext.stop ? upNext.stop.title : 'Today is done'}</Text>
+                  <Text variant="small" color={c.onAccent} style={{ opacity: 0.78 }}>
                     {upNext.stop
                       ? `${upNext.stop.start !== undefined ? `At ${fmtTime(upNext.stop.start)}` : 'No time set'}${upNext.stop.durationMin ? `, about ${fmtDuration(upNext.stop.durationMin)}` : ''}`
                       : 'Everything planned for today is ticked off or skipped.'}
                   </Text>
                 </View>
               </View>
-              <Text variant="small" color={c.onPillMuted}>{`${upNext.done} of ${upNext.total} done today`}</Text>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+                <View style={{ flexDirection: 'row', gap: 4 }}>
+                  {Array.from({ length: Math.min(upNext.total, 10) }, (_, k) => (
+                    <View key={k} style={{ width: 14, height: 4, borderRadius: 2, backgroundColor: c.onAccent, opacity: k < Math.round((upNext.done / Math.max(1, upNext.total)) * Math.min(upNext.total, 10)) ? 0.95 : 0.28 }} />
+                  ))}
+                </View>
+                <Text variant="small" color={c.onAccent} style={{ opacity: 0.78 }}>{`${upNext.done} of ${upNext.total} done today`}</Text>
+              </View>
             </Tap>
           </View>
         </Reveal>

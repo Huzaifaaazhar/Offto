@@ -14,7 +14,8 @@ import { Icon } from '@/components/Icon';
 import { APP_VERSION, LEGAL } from '@/config/legal';
 import { drawerP, setDrawer } from '@/lib/chrome';
 import { exportBackup, importBackup } from '@/lib/backup';
-import { Button, Input, Segmented, Tap, Text } from '@/components/ui';
+import { Button, Input, Segmented, Tap, Text, Toggle } from '@/components/ui';
+import { Note } from '@/components/Note';
 import { DRAWER_FRACTION } from './Pager';
 
 /**
@@ -51,6 +52,8 @@ function Inner() {
   const setTheme = useSettings((s) => s.setTheme);
   const currency = useSettings((s) => s.currency);
   const setCurrency = useSettings((s) => s.setCurrency);
+  const pageSound = useSettings((s) => s.pageSound);
+  const setPageSound = useSettings((s) => s.setPageSound);
   const toast = useUI((s) => s.showToast);
   const [json, setJson] = useState('');
   const [importing, setImporting] = useState(false);
@@ -102,7 +105,7 @@ function Inner() {
     <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 60, gap: space.xl }} showsVerticalScrollIndicator={false} bounces>
       <View style={{ gap: 2 }}>
         <Text variant="display" style={{ fontSize: 44, lineHeight: 46 }}>Offto</Text>
-        <Text variant="small" muted>Your passport</Text>
+        <Note size={24}>your travel journal</Note>
       </View>
 
       <View style={{ flexDirection: 'row', gap: space.lg }}>
@@ -119,6 +122,7 @@ function Inner() {
       <View style={{ gap: space.sm }}>
         <Text variant="tiny" faint>Appearance</Text>
         <Segmented value={theme} onChange={setTheme} options={[{ value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' }, { value: 'system', label: 'Auto' }]} />
+        <Toggle label="Page-turn sound" hint="A soft paper sound each time a page turns." value={pageSound} onChange={setPageSound} />
       </View>
 
       <View style={{ gap: space.sm }}>

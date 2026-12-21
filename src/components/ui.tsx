@@ -12,6 +12,7 @@ import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
 import { DotLoader } from './DotLoader';
 import { MotionScene, type SceneKind } from './graphics';
+import { DashedRule } from './Doodle';
 import { useUI } from '@/store/ui';
 
 export type { IconName };
@@ -150,6 +151,33 @@ export function IconButton({
   );
 }
 
+/**
+ * A switch drawn to match the notebook: a pill track with a round knob that springs across (follow through) and a
+ * check that appears on it when it is on. Tapping anywhere on the row is the target, so the hit area is the whole row.
+ */
+export function Toggle({ value, onChange, label, hint }: { value: boolean; onChange: (v: boolean) => void; label: string; hint?: string }) {
+  const { c } = useTheme();
+  const x = useSharedValue(value ? 1 : 0);
+  useEffect(() => { x.value = withSpring(value ? 1 : 0, { damping: 12, stiffness: 260, mass: 0.7 }); }, [value]); // eslint-disable-line react-hooks/exhaustive-deps
+  const knob = useAnimatedStyle(() => ({ transform: [{ translateX: x.value * 22 }] }));
+  return (
+    <Tap
+      onPress={() => onChange(!value)} accessibilityRole="switch" accessibilityState={{ checked: value }} accessibilityLabel={label}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 }} scaleTo={0.985}
+    >
+      <View style={{ flex: 1 }}>
+        <Text variant="body">{label}</Text>
+        {hint ? <Text variant="small" faint>{hint}</Text> : null}
+      </View>
+      <View style={{ width: 52, height: 30, borderRadius: 15, backgroundColor: value ? c.accent : c.surfaceAlt, padding: 3, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+        <Animated.View style={[{ width: 24, height: 24, borderRadius: 12, backgroundColor: value ? c.onAccent : c.surface, alignItems: 'center', justifyContent: 'center' }, knob]}>
+          {value ? <Icon name="checkmark" size={14} color={c.accent} weight={3} /> : null}
+        </Animated.View>
+      </View>
+    </Tap>
+  );
+}
+
 /* ---------------------------------- Chips --------------------------------- */
 
 export function Chip({
@@ -223,8 +251,9 @@ export function Card({ children, style, flat }: { children: React.ReactNode; sty
   const { c } = useTheme();
   return (
     <View style={[flat
-      ? { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.border }
+      ? null
       : { backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }, style]}>
+      {flat ? <DashedRule style={{ position: 'absolute', top: 0, left: 0, right: 0 }} /> : null}
       {children}
     </View>
   );

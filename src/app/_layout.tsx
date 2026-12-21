@@ -36,9 +36,11 @@ function Shell() {
       <Animated.View style={[{ flex: 1, overflow: 'hidden', backgroundColor: c.bg }, recede]}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: 'transparent' }, animation: 'slide_from_right', gestureEnabled: false }}>
         <Stack.Screen name="index" options={{ contentStyle: { backgroundColor: c.bg } }} />
-        <Stack.Screen name="place/[id]" />
-        <Stack.Screen name="trip/[id]" />
-        <Stack.Screen name="legal/[doc]" />
+        {/* These pages turn like a leaf of the notebook (see SwipeBack). The page beneath has to stay in view while the leaf is lifted,
+            so they are transparent and the navigator adds no animation of its own. */}
+        <Stack.Screen name="place/[id]" options={{ presentation: 'transparentModal', animation: 'none' }} />
+        <Stack.Screen name="trip/[id]" options={{ presentation: 'transparentModal', animation: 'none' }} />
+        <Stack.Screen name="legal/[doc]" options={{ presentation: 'transparentModal', animation: 'none' }} />
       </Stack>
       </Animated.View>
       <Overlays />

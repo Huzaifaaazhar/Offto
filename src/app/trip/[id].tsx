@@ -6,6 +6,7 @@ import { SwipeBack } from '@/components/SwipeBack';
 import { ArcRoute } from '@/components/graphics';
 import { router, useLocalSearchParams } from 'expo-router';
 import { Icon, type IconName } from '@/components/Icon';
+import { DottedLine } from '@/components/Doodle';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { innerRadius, radius, space, useTheme } from '@/theme';
@@ -124,8 +125,7 @@ function TripBody() {
   const inTrip = new Set(day.stops.map((s) => s.placeId).filter(Boolean));
   const tix = tickets(trip);
   const hasFlights = tix.length > 0;
-  const modes = new Set(tix.flatMap((tk) => tk.journeys.map((j) => j.mode)));
-  const rideHead = modes.size > 1 ? 'FLIGHTS AND TRAINS' : modes.has('train') ? 'TRAINS' : 'FLIGHTS';
+  const rideHead = 'the way there';
   const pins = dayPins(day.stops, places);
   const unconverted = Object.entries(spent.unconverted);
   const stays = trip.days.flatMap((d) => d.stops.filter((s) => s.kind === 'stay' && s.stay?.checkIn && s.stay?.checkOut));
@@ -168,7 +168,7 @@ function TripBody() {
         {hasFlights && (
           <View style={{ paddingHorizontal: space.lg, paddingBottom: space.lg }}>
             <Card style={{ padding: space.lg, gap: space.md }}>
-              <Text variant="tiny" faint>{rideHead}</Text>
+              <Text variant="note" faint>{rideHead}</Text>
               {tix.map((tk) => {
                 const round = tk.journeys.length > 1;
                 const first = tk.journeys[0], last = tk.journeys[tk.journeys.length - 1];
@@ -221,7 +221,7 @@ function TripBody() {
           <Card style={{ padding: space.lg, gap: space.md }}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
               <View>
-                <Text variant="small" muted>Planned + spent</Text>
+                <Text variant="note" faint>planned and spent</Text>
                 <Text variant="display" color={trip.budget && spent.total > trip.budget ? c.favorite : c.text}>{money(spent.total, trip.currency)}</Text>
               </View>
               <View style={{ alignItems: 'flex-end' }}>
@@ -270,7 +270,7 @@ function TripBody() {
         <View style={{ paddingHorizontal: space.lg, marginTop: space.md }}>
           <Tap onPress={() => setNotesOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel="Edit trip notes">
             <Card flat style={{ paddingVertical: space.lg, gap: space.sm }}>
-              <Text variant="tiny" faint>Trip notes</Text>
+              <Text variant="note" faint>trip notes</Text>
               {trip.notes || trip.suggestions ? (
                 <>
                   {trip.notes ? <Text variant="body">{trip.notes}</Text> : null}
@@ -347,24 +347,25 @@ function TripBody() {
                 {askHow && (
                   <Tap
                     onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, kind: 'move', afterId: prev.id, from: hopFrom, to: hopTo })}
-                    style={{ marginLeft: indent, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
+                    style={{ marginLeft: indent - 12, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
                     accessibilityRole="button" accessibilityLabel={`Add how you got from ${hopFrom} to ${hopTo}`}
                   >
+                    <DottedLine height={40} />
                     <Icon name="add-circle-outline" size={16} color={c.accentInk} />
-                    <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{toAirport ? `How did you get to the ${hub(s)}?` : toStay ? `How did you get from the ${hub(prev!)}?` : 'How did you get here?'}</Text>
+                    <Text variant="note" color={c.accentInk} style={{ fontSize: 21, lineHeight: 24 }}>{toAirport ? `How did you get to the ${hub(s)}?` : toStay ? `How did you get from the ${hub(prev!)}?` : 'How did you get here?'}</Text>
                   </Tap>
                 )}
                 {!askHow && i > 0 && gap > 0 && layover === undefined && (
-                  <Text variant="tiny" faint style={{ marginLeft: indent }}>{fmtDuration(gap)} free</Text>
+                  <Text variant="note" faint style={{ marginLeft: indent, fontSize: 20, lineHeight: 22 }}>{fmtDuration(gap)} free</Text>
                 )}
                 {layover !== undefined && (
-                  <Text variant="tiny" faint style={{ marginLeft: indent }}>{fmtDuration(layover)} layover</Text>
+                  <Text variant="note" faint style={{ marginLeft: indent, fontSize: 20, lineHeight: 22 }}>{fmtDuration(layover)} layover</Text>
                 )}
                 <View style={{ flexDirection: 'row', gap: space.sm }}>
                   {hasTimes && <View style={{ width: 48, alignItems: 'flex-end', paddingTop: 14 }}>
                     {s.start !== undefined ? (
                       <>
-                        <Text variant="bodyStrong">{fmtTime(s.start)}</Text>
+                        <Text variant="note" style={{ fontSize: 23, lineHeight: 25 }}>{fmtTime(s.start)}</Text>
                         {(isRide(s) || k === 'drive') && (f ?? s.drive)?.arrives !== undefined ? (
                           <Text variant="tiny" faint>{fmtTime((f ?? s.drive)!.arrives!)}{(f ?? s.drive)!.nextDay ? '+1' : ''}</Text>
                         ) : s.durationMin > 0 ? <Text variant="tiny" faint>{fmtTime(s.start + s.durationMin)}</Text> : null}

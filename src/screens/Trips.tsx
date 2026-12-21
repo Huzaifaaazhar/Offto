@@ -13,15 +13,21 @@ import { Screen } from '@/components/Screen';
 import { BudgetBar } from '@/components/BudgetBar';
 import { Button, Card, EmptyState, Tap, Text } from '@/components/ui';
 import { Stagger } from '@/components/motion';
+import { Note } from '@/components/Note';
+import { PlaceArt } from '@/components/PlaceArt';
 
 export default function Trips() {
   const { c } = useTheme();
   const trips = useApp((s) => s.trips);
   const setNewTrip = useUI((s) => s.setNewTrip);
+  const places = useApp((s) => s.places);
+  const WORDS = ['nothing', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
+  const inBook = trips.length === 0 ? 'the pages are blank' : `${WORDS[trips.length] ?? trips.length} in the book`;
 
   return (
     <Screen title="Trips">
       <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
+        <Note size={26} style={{ marginTop: -10, marginLeft: 2 }}>{inBook}</Note>
         <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
         {trips.length === 0 && (
           <Card>
@@ -33,14 +39,19 @@ export default function Trips() {
           const pending = Object.keys(unconverted).length;
           const stops = t.days.reduce((n, d) => n + d.stops.length, 0);
           const pg = tripProgress(t);
+          const cover = t.days.flatMap((d) => d.stops).map((s) => (s.placeId ? places[s.placeId] : undefined)).find((p) => p?.photoUrl);
           return (
             <Stagger key={t.id} i={ti}>
             <Tap onPress={() => router.push({ pathname: '/trip/[id]', params: { id: t.id } })} scaleTo={0.985} accessibilityRole="button">
               <Card style={{ padding: space.lg, gap: space.md }}>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                  <View style={{ width: 48, height: 48, borderRadius: innerRadius(radius.lg, space.lg), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-                    <Icon name="airplane" size={22} color={c.accentInk} />
-                  </View>
+                  {cover ? (
+                    <PlaceArt place={cover} style={{ width: 72, height: 88, borderRadius: innerRadius(radius.lg, space.lg) }} iconSize={22} />
+                  ) : (
+                    <View style={{ width: 72, height: 88, borderRadius: innerRadius(radius.lg, space.lg), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
+                      <Icon name="airplane" size={26} color={c.accentInk} />
+                    </View>
+                  )}
                   <View style={{ flex: 1 }}>
                     <Text variant="heading" numberOfLines={1}>{t.title}</Text>
                     <Text variant="small" muted>{tripRange(t.days)}</Text>

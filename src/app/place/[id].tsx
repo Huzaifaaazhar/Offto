@@ -27,7 +27,7 @@ import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
 import { monthRanges } from '@/components/PlacePreview';
 import { MaskReveal } from '@/components/motion';
-import { SwipeBack } from '@/components/SwipeBack';
+import { SwipeBack, useTurnHold } from '@/components/SwipeBack';
 import { carouselLock } from '@/lib/chrome';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
 import { photoSource } from '@/data/localPhotos';
@@ -47,6 +47,8 @@ function PlaceThemed() {
   const { mode, c } = useTheme();
   const place = useApp((s) => s.places[id]);
   const { theme, settled } = usePlaceTheme(place?.photoUrl, place?.category, mode);
+  // The leaf waits for the page's colours, so the page that turns down is the finished one.
+  useTurnHold(!settled);
   // The page is mounted at once so its photos start loading, but stays invisible until its colours are known (or 350 ms pass), then fades in.
   const reveal = useSharedValue(settled ? 1 : 0);
   useEffect(() => { if (settled) reveal.value = withTiming(1, { duration: 220 }); }, [settled, reveal]);
@@ -230,7 +232,7 @@ function PlaceBody({ shade }: { shade: string }) {
           <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
               <View>
-                <Text variant="small" muted>Best time to visit</Text>
+                <Text variant="note" faint>best time to go</Text>
                 <Text variant="title">{monthRanges(best)}</Text>
               </View>
               <Button label="Add yours" size="md" kind="soft" icon="add" onPress={() => openCompose(id)} />

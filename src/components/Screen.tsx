@@ -7,6 +7,7 @@ import { carouselLock, usePageScroll } from '@/lib/chrome';
 import { MenuButton } from '@/shell/MenuButton';
 import { MaskReveal } from './motion';
 import { Text } from './ui';
+import { PaperGrid } from './Doodle';
 
 const BAR = 52;
 const TITLE_H = 64;
@@ -17,9 +18,9 @@ const TITLE_H = 64;
  * Pulling past the top stretches the title (the scroll view bounces; the title follows).
  */
 export function Screen({
-  title, kicker, right, children, contentStyle, scroll = true,
+  title, titleItalic, doodle, kicker, right, children, contentStyle, scroll = true,
 }: {
-  title: string; kicker?: string; right?: React.ReactNode; children: React.ReactNode;
+  title: string; titleItalic?: string; doodle?: React.ReactNode; kicker?: string; right?: React.ReactNode; children: React.ReactNode;
   contentStyle?: StyleProp<ViewStyle>; scroll?: boolean;
 }) {
   const { c } = useTheme();
@@ -45,8 +46,9 @@ export function Screen({
     <View style={{ paddingTop: top + BAR, paddingHorizontal: space.lg, paddingBottom: space.lg }}>
       <Animated.View style={[{ transformOrigin: 'left center' } as any, bigTitle]}>
         <MaskReveal mode="rise">
-          <Text variant="display">{title}</Text>
+          <Text variant="display">{title}{titleItalic ? <Text variant="display" style={{ fontStyle: 'italic' }}>{`\n${titleItalic}`}</Text> : null}</Text>
         </MaskReveal>
+        {doodle}
       </Animated.View>
     </View>
   );
@@ -57,7 +59,7 @@ export function Screen({
       <View style={{ position: 'absolute', left: space.sm, right: space.sm, top, height: BAR, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <MenuButton />
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, alignItems: 'center' }, barTitle]}>
-          <Text variant="serifSm" numberOfLines={1}>{title}</Text>
+          <Text variant="serifSm" numberOfLines={1}>{titleItalic ? `${title} ${titleItalic}` : title}</Text>
         </Animated.View>
         <View style={{ minWidth: 48, alignItems: 'flex-end' }}>{right}</View>
       </View>
@@ -65,11 +67,11 @@ export function Screen({
   );
 
   if (!scroll) {
-    return <View style={{ flex: 1, backgroundColor: c.bg }}>{head}<View style={[{ flex: 1 }, contentStyle]}>{children}</View>{bar}</View>;
+    return <View style={{ flex: 1, backgroundColor: c.bg }}><PaperGrid />{head}<View style={[{ flex: 1 }, contentStyle]}>{children}</View>{bar}</View>;
   }
   return (
     <View style={{ flex: 1, backgroundColor: c.bg }}>
-      
+      <PaperGrid />
       <Animated.ScrollView
         onScroll={handler}
         scrollEventThrottle={16}
