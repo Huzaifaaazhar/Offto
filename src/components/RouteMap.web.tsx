@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/theme';
 import { boundsOf } from '@/lib/cluster';
 import { Text } from './ui';
@@ -41,7 +41,7 @@ export function RouteMap({ path, fuel, height }: RouteMapProps) {
         const { x, y } = at(p);
         return (
           <View key={p.id} style={{ position: 'absolute', left: x - 13, top: y - 13, width: 26, height: 26, borderRadius: 8, backgroundColor: c.surface, borderWidth: 2, borderColor: c.accent, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="color-fill-outline" size={14} color={c.accent} />
+            <Icon name="color-fill-outline" size={14} color={c.accent} />
           </View>
         );
       })}

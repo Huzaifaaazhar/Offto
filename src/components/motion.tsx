@@ -4,11 +4,10 @@ import Animated, {
   type SharedValue,
   Easing, interpolate, useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import Svg, { Circle, Defs, Mask, Rect } from 'react-native-svg';
 import { motion } from '@/theme';
 
-type IconName = React.ComponentProps<typeof Ionicons>['name'];
 
 /** Blur style that works on web (CSS string) and Android (RN filter array). iOS ignores it and falls back to scale + fade. */
 export const blurStyle = (px: number): any =>
@@ -71,11 +70,11 @@ export function CrossfadeIcon({
     <View style={[{ width: size, height: size }, style]}>
       {prev && (
         <Animated.View style={[StyleSheet.absoluteFill, outStyle]} pointerEvents="none">
-          <Ionicons name={prev} size={size} color={color} />
+          <Icon name={prev} size={size} color={color} />
         </Animated.View>
       )}
       <Animated.View style={[StyleSheet.absoluteFill, inStyle]}>
-        <Ionicons name={cur} size={size} color={color} />
+        <Icon name={cur} size={size} color={color} />
       </Animated.View>
     </View>
   );

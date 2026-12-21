@@ -4,7 +4,7 @@ import Animated, {
   Extrapolation, interpolate, runOnJS, useAnimatedReaction, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue, withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { hit, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useSettings } from '@/store/settings';
@@ -85,7 +85,7 @@ export function Onboarding() {
 
       <View style={{ height: hit.primary, marginBottom: insets.bottom + space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md }}>
         <Tap onPress={() => goTo(page - 1)} accessibilityLabel="Back" disabled={page === 0} style={{ width: hit.primary, height: hit.primary, alignItems: 'center', justifyContent: 'center', opacity: page === 0 ? 0 : 1 }}>
-          <Ionicons name="chevron-back" size={28} color={c.text} />
+          <Icon name="chevron-back" size={28} color={c.text} />
         </Tap>
         <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessibilityLabel={`Screen ${page + 1} of ${ONBOARDING_PAGES}`}>
           {Array.from({ length: ONBOARDING_PAGES }).map((_, i) => <Dot key={i} i={i} W={W} x={x} />)}
@@ -134,7 +134,7 @@ function IntroPage({ i, W, H, x, step, active }: { i: number; W: number; H: numb
           <View style={{ flexDirection: 'row', marginTop: space.xl, alignSelf: 'stretch', maxWidth: 380 }}>
             {step.items.map((it) => (
               <View key={it.label} style={{ flex: 1, alignItems: 'center', gap: 8 }}>
-                <Ionicons name={it.icon} size={26} color={c.text} />
+                <Icon name={it.icon} size={26} color={c.text} />
                 <Text variant="small" style={{ textAlign: 'center', fontWeight: '700' }}>{it.label}</Text>
               </View>
             ))}
@@ -172,7 +172,7 @@ function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { va
               return (
                 <Tap key={k} onPress={() => setKinds(on ? kinds.filter((x2) => x2 !== k) : [...kinds, k])} accessibilityRole="button" accessibilityState={{ selected: on }}
                   style={{ minHeight: hit.min, alignItems: 'center', justifyContent: 'center', gap: 4, borderBottomWidth: 2, borderBottomColor: on ? c.accentInk : 'transparent' }}>
-                  <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={24} color={on ? c.accentInk : c.textMuted} />
+                  <Icon name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={24} color={on ? c.accentInk : c.textMuted} />
                   <Text variant="tiny" color={on ? c.accentInk : c.textMuted} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
                 </Tap>
               );
@@ -180,15 +180,15 @@ function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { va
           </ScrollView>
 
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 48, borderBottomWidth: 1.5, borderBottomColor: c.text }}>
-            <Ionicons name="search" size={20} color={c.textMuted} />
+            <Icon name="search" size={20} color={c.textMuted} />
             <TextInput
               value={query} onChangeText={setQuery} placeholder="Search a dream place" placeholderTextColor={c.textFaint}
               autoCorrect={false} returnKeyType="search" accessibilityLabel="Search a dream place"
-              style={[{ flex: 1, height: 48, color: c.text, fontSize: 16, fontFamily: 'Figtree_400Regular' }, ({ outlineStyle: 'none' } as any)]}
+              style={[{ flex: 1, height: 48, color: c.text, fontSize: 16, fontFamily: 'PatrickHand_400Regular' }, ({ outlineStyle: 'none' } as any)]}
             />
             {query ? (
               <Tap onPress={() => setQuery('')} accessibilityLabel="Clear search" style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-                <Ionicons name="close" size={20} color={c.textMuted} />
+                <Icon name="close" size={20} color={c.textMuted} />
               </Tap>
             ) : null}
           </View>

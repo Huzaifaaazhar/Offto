@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
@@ -80,7 +80,7 @@ export default function You() {
                 <Card key={r.id} style={{ padding: space.md, gap: space.sm }}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
                     <View style={{ width: 44, height: 44, borderRadius: innerRadius(radius.lg, space.md), backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                      <Ionicons name={PLATFORM[r.platform]} size={22} color={c.text} />
+                      <Icon name={PLATFORM[r.platform]} size={22} color={c.text} />
                     </View>
                     <View style={{ flex: 1 }}>
                       <Text variant="bodyStrong" numberOfLines={1}>{p ? p.name : 'No place linked'}</Text>

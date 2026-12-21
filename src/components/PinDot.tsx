@@ -1,6 +1,6 @@
 import React from 'react';
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useTheme } from '@/theme';
 
 export type PinState = 'wishlist' | 'visited' | 'none';
@@ -22,7 +22,7 @@ export function PinDot({ state, selected }: { state: PinState; selected?: boolea
         shadowColor: c.shadow, shadowOpacity: 0.3, shadowRadius: 4, shadowOffset: { width: 0, height: 2 }, elevation: 3,
       }}
     >
-      {state === 'visited' && <Ionicons name="checkmark" size={d - 10} color={c.onAccent} />}
+      {state === 'visited' && <Icon name="checkmark" size={d - 10} color={c.onAccent} />}
     </View>
   );
 }

@@ -5,7 +5,7 @@ import { carouselLock } from '@/lib/chrome';
 import { SwipeBack } from '@/components/SwipeBack';
 import { ArcRoute } from '@/components/graphics';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { Image } from 'expo-image';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { innerRadius, radius, space, useTheme } from '@/theme';
@@ -31,7 +31,7 @@ import { quickStop } from '@/lib/quickStop';
 import { TickButton, TripStatusCard } from '@/components/TripProgress';
 import { dayProgress, liveCost, stopState } from '@/lib/tripStatus';
 
-const CAT: Record<StopCategory, { label: string; icon: React.ComponentProps<typeof Ionicons>['name'] }> = {
+const CAT: Record<StopCategory, { label: string; icon: IconName }> = {
   sight: { label: 'Sights', icon: 'camera-outline' },
   food: { label: 'Food', icon: 'restaurant-outline' },
   stay: { label: 'Stay', icon: 'bed-outline' },
@@ -201,7 +201,7 @@ function TripBody() {
                               </Text>
                             )}
                             <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: trip.days[l.dayIndex].id, stopId: l.stop.id })} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 36 }} accessibilityRole="button" accessibilityLabel={`Edit ${j.mode} ${l.stop.title}`}>
-                              <Ionicons name={j.mode === 'train' ? 'train-outline' : 'airplane-outline'} size={18} color={c.accentInk} />
+                              <Icon name={j.mode === 'train' ? 'train-outline' : 'airplane-outline'} size={18} color={c.accentInk} />
                               <Text variant="body" style={{ flex: 1 }} numberOfLines={1}>{l.stop.title}  <Text variant="small" muted>{stopDetail(l.stop)}</Text></Text>
                               {!round && l.stop.cost ? <Text variant="small" muted>{priceText(l.stop, trip)}</Text> : null}
                             </Tap>
@@ -245,7 +245,7 @@ function TripBody() {
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
               {(Object.keys(spent.byCategory) as StopCategory[]).filter((k) => spent.byCategory[k] > 0).map((k) => (
                 <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surfaceAlt, paddingHorizontal: 10, height: 32, borderRadius: radius.pill }}>
-                  <Ionicons name={CAT[k].icon} size={14} color={c.textMuted} />
+                  <Icon name={CAT[k].icon} size={14} color={c.textMuted} />
                   <Text variant="small">{money(spent.byCategory[k], trip.currency)}</Text>
                 </View>
               ))}
@@ -304,7 +304,7 @@ function TripBody() {
 
           <Tap onPress={() => setJournalOpen(true)} scaleTo={0.99} accessibilityRole="button" accessibilityLabel={day.journal ? 'Edit this day\'s journal' : 'Write this day\'s journal'}>
             <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', paddingVertical: 4 }}>
-              <Ionicons name="book-outline" size={16} color={day.journal ? c.accentInk : c.textFaint} style={{ marginTop: 3 }} />
+              <Icon name="book-outline" size={16} color={day.journal ? c.accentInk : c.textFaint} style={{ marginTop: 3 }} />
               {day.journal ? (
                 <Text variant="body" style={{ flex: 1, fontStyle: 'italic' }} numberOfLines={6}>{day.journal}</Text>
               ) : (
@@ -315,7 +315,7 @@ function TripBody() {
 
           {stayNotes.map((n) => (
             <View key={n} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="bed-outline" size={14} color={c.textFaint} />
+              <Icon name="bed-outline" size={14} color={c.textFaint} />
               <Text variant="small" faint>{n}</Text>
             </View>
           ))}
@@ -350,7 +350,7 @@ function TripBody() {
                     style={{ marginLeft: indent, minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6 }}
                     accessibilityRole="button" accessibilityLabel={`Add how you got from ${hopFrom} to ${hopTo}`}
                   >
-                    <Ionicons name="add-circle-outline" size={16} color={c.accentInk} />
+                    <Icon name="add-circle-outline" size={16} color={c.accentInk} />
                     <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{toAirport ? `How did you get to the ${hub(s)}?` : toStay ? `How did you get from the ${hub(prev!)}?` : 'How did you get here?'}</Text>
                   </Tap>
                 )}
@@ -370,7 +370,7 @@ function TripBody() {
                         ) : s.durationMin > 0 ? <Text variant="tiny" faint>{fmtTime(s.start + s.durationMin)}</Text> : null}
                       </>
                     ) : (
-                      <Ionicons name="time-outline" size={16} color={c.textFaint} />
+                      <Icon name="time-outline" size={16} color={c.textFaint} />
                     )}
                   </View>}
                   <Tap onPress={() => openStopEditor({ tripId: trip.id, dayId: day.id, stopId: s.id })} scaleTo={0.985} style={{ flex: 1 }} accessibilityRole="button" accessibilityLabel={`Edit ${s.title}`}>
@@ -379,7 +379,7 @@ function TripBody() {
                         <PlaceArt place={p} style={{ width: 52, height: 52, borderRadius: innerRadius(radius.lg, space.md) }} iconSize={20} />
                       ) : (
                         <View style={{ width: k === 'move' ? 40 : 52, height: k === 'move' ? 40 : 52, borderRadius: innerRadius(radius.lg, k === 'move' ? space.sm + 2 : space.md), backgroundColor: isRide(s) || k === 'drive' ? c.accentSoft : c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                          <Ionicons name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accentInk : c.textMuted} />
+                          <Icon name={stopIcon(s)} size={k === 'move' ? 20 : 22} color={isRide(s) || k === 'drive' ? c.accentInk : c.textMuted} />
                         </View>
                       )}
                       <View style={{ flex: 1, gap: 2 }}>
@@ -402,7 +402,7 @@ function TripBody() {
                         {s.split ? <Text variant="tiny" faint>{`Split ${s.split.among.length} ways, paid by ${s.split.paidBy}`}</Text> : null}
                         {(visited || ownStars) ? (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                            {visited && <Ionicons name="checkmark-circle" size={13} color={c.visited} />}
+                            {visited && <Icon name="checkmark-circle" size={13} color={c.visited} />}
                             <Text variant="tiny" color={c.visited}>
                               {visited ? `Visited${s.actualMin ? `, ${fmtDuration(s.actualMin)}` : ''}` : ''}{ownStars ? `${visited ? ', ' : ''}${'★'.repeat(ownStars)}` : ''}
                             </Text>
@@ -426,7 +426,7 @@ function TripBody() {
                         {s.suggestion ? <Text variant="small" color={c.warning} numberOfLines={1}>Change: {s.suggestion}</Text> : null}
                         {clash.has(s.id) && (
                           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-                            <Ionicons name="warning" size={12} color={c.warning} />
+                            <Icon name="warning" size={12} color={c.warning} />
                             <Text variant="tiny" color={c.warning}>Overlaps the stop before</Text>
                           </View>
                         )}
@@ -472,7 +472,7 @@ function TripBody() {
             <Text variant="heading">Other expenses</Text>
             {trip.expenses.map((e) => (
               <Card key={e.id} style={{ padding: space.md, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-                <Ionicons name={CAT[e.category].icon} size={20} color={c.textMuted} />
+                <Icon name={CAT[e.category].icon} size={20} color={c.textMuted} />
                 <View style={{ flex: 1 }}>
                   <Text variant="bodyStrong" numberOfLines={1}>{e.title}</Text>
                   {e.split ? <Text variant="tiny" faint>{`Split ${e.split.among.length} ways, paid by ${e.split.paidBy}`}</Text> : null}
@@ -533,7 +533,7 @@ function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => v
   const close = () => { onClose(); setTimeout(() => setStep('root'), 300); };
   const pick = (k: AddKind) => { onPick(k); setTimeout(() => setStep('root'), 300); };
   const kind = (v: string) => KINDS.find((k) => k.value === v)!;
-  const rows: { key: string; label: string; hint: string; icon: React.ComponentProps<typeof Ionicons>['name']; onPress: () => void }[] = step === 'root'
+  const rows: { key: string; label: string; hint: string; icon: IconName; onPress: () => void }[] = step === 'root'
     ? [
         { key: 'place', label: kind('place').label, hint: kind('place').hint, icon: kind('place').icon, onPress: () => pick('place') },
         { key: 'stay', label: kind('stay').label, hint: kind('stay').hint, icon: kind('stay').icon, onPress: () => pick('stay') },
@@ -545,7 +545,7 @@ function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => v
       <View style={{ gap: space.sm }}>
         {step === 'travel' && (
           <Tap onPress={() => setStep('root')} accessibilityRole="button" accessibilityLabel="Back" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44 }}>
-            <Ionicons name="chevron-back" size={18} color={c.accentInk} />
+            <Icon name="chevron-back" size={18} color={c.accentInk} />
             <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>Back</Text>
           </Tap>
         )}
@@ -553,13 +553,13 @@ function AddChooser({ open, onClose, onPick }: { open: boolean; onClose: () => v
           <Tap key={k.key} onPress={k.onPress} scaleTo={0.985} accessibilityRole="button" accessibilityLabel={k.label}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, backgroundColor: c.surfaceAlt, minHeight: 72 }}>
             <View style={{ width: 44, height: 44, borderRadius: innerRadius(radius.md, space.lg), backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={k.icon} size={22} color={c.accentInk} />
+              <Icon name={k.icon} size={22} color={c.accentInk} />
             </View>
             <View style={{ flex: 1 }}>
               <Text variant="bodyStrong">{k.label}</Text>
               <Text variant="small" muted>{k.hint}</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={c.textFaint} />
+            <Icon name="chevron-forward" size={18} color={c.textFaint} />
           </Tap>
         ))}
       </View>
@@ -715,7 +715,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
     return (
       <Tap onPress={onManage} scaleTo={0.99} accessibilityRole="button" accessibilityLabel="Split costs with friends">
         <Card style={{ padding: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-          <Ionicons name="people-outline" size={22} color={c.accentInk} />
+          <Icon name="people-outline" size={22} color={c.accentInk} />
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">Split costs with friends</Text>
             <Text variant="small" muted>Add who you travelled with, then mark what each person paid.</Text>
@@ -743,7 +743,7 @@ function SplitCard({ trip, onManage }: { trip: Trip; onManage: () => void }) {
           ) : (
             s.transfers.map((x, i) => (
               <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-                <Ionicons name="swap-horizontal" size={18} color={c.accentInk} />
+                <Icon name="swap-horizontal" size={18} color={c.accentInk} />
                 <Text variant="bodyStrong" style={{ flex: 1 }}>
                   {x.from === ME ? 'You pay' : `${x.from} pays`} {x.to === ME ? 'you' : x.to}
                 </Text>
@@ -791,12 +791,12 @@ function PeopleSheet({ open, onClose, trip }: { open: boolean; onClose: () => vo
       </Field>
       <View style={{ gap: space.sm }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
-          <Ionicons name="person-circle-outline" size={22} color={c.textMuted} />
+          <Icon name="person-circle-outline" size={22} color={c.textMuted} />
           <Text variant="bodyStrong" style={{ flex: 1 }}>{ME}</Text>
         </View>
         {(trip.people ?? []).map((p) => (
           <View key={p} style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
-            <Ionicons name="person-outline" size={20} color={c.textMuted} />
+            <Icon name="person-outline" size={20} color={c.textMuted} />
             <Text variant="bodyStrong" style={{ flex: 1 }}>{p}</Text>
             <IconButton name="close" label={`Remove ${p}`} onPress={() => removePerson(trip.id, p)} />
           </View>

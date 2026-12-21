@@ -2,7 +2,7 @@ import { whereLine } from '@/lib/flags';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import * as Clipboard from 'expo-clipboard';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { hit, innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -122,7 +122,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
               />
               {platform && (
                 <View style={{ position: 'absolute', right: 14 }}>
-                  <Ionicons name={PLATFORM_ICON[platform]} size={20} color={c.accentInk} />
+                  <Icon name={PLATFORM_ICON[platform]} size={20} color={c.accentInk} />
                 </View>
               )}
             </View>
@@ -162,7 +162,7 @@ function SaveForm({ width, height }: { width: number; height: number }) {
                   <Text variant="bodyStrong" numberOfLines={1}>{p.name}</Text>
                   <Text variant="small" muted numberOfLines={1}>{whereLine(p)}</Text>
                 </View>
-                {picked?.id === p.id && <Ionicons name="checkmark-circle" size={22} color={c.accentInk} />}
+                {picked?.id === p.id && <Icon name="checkmark-circle" size={22} color={c.accentInk} />}
               </Tap>
             ))}
             {loading && results.length < 3 && <Skeleton style={{ height: 64 }} />}

@@ -6,7 +6,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { radius, useTheme } from '@/theme';
 import { useUI, type Rect } from '@/store/ui';
 import { bumpTab } from '@/lib/chrome';
@@ -72,7 +72,7 @@ export function FlightHost() {
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none">
       <Animated.View style={[{ position: 'absolute', left: 0, top: 0, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: cur.color, alignItems: 'center', justifyContent: 'center' }, style]}>
-        <Ionicons name={cur.icon} size={16} color={contrast('#FBFAF7', cur.color) >= 4.5 ? '#FBFAF7' : '#141414'} />
+        <Icon name={cur.icon} size={16} color={contrast('#FBFAF7', cur.color) >= 4.5 ? '#FBFAF7' : '#141414'} />
       </Animated.View>
     </View>
   );
@@ -142,7 +142,7 @@ export function StampHost() {
         ]}
       >
         <View style={{ position: 'absolute', inset: 8, borderRadius: 90, borderWidth: 1.5, borderStyle: 'dashed', borderColor: ink }} />
-        <Ionicons name="checkmark-circle" size={34} color={ink} />
+        <Icon name="checkmark-circle" size={34} color={ink} />
         <Text variant="tiny" color={ink} style={{ letterSpacing: 3, fontSize: 15 }}>VISITED</Text>
         <Text variant="small" color={ink} numberOfLines={2} style={{ textAlign: 'center', fontWeight: '700', paddingHorizontal: 18 }}>
           {cur.iso ? `${flagEmoji(cur.iso)} ` : ''}{cur.name}

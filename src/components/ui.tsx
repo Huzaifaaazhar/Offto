@@ -6,7 +6,7 @@ import {
 import Animated, {
   Easing, useAnimatedStyle, useSharedValue, withSpring, withTiming,
 } from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { elevation, hit, radius, resolveFontFamily, space, type, useTheme } from '@/theme';
 import { tick } from '@/lib/haptics';
 import { CrossfadeIcon } from './motion';
@@ -14,7 +14,7 @@ import { DotLoader } from './DotLoader';
 import { MotionScene, type SceneKind } from './graphics';
 import { useUI } from '@/store/ui';
 
-export type IconName = React.ComponentProps<typeof Ionicons>['name'];
+export type { IconName };
 
 /* ---------------------------------- Text ---------------------------------- */
 
@@ -24,11 +24,11 @@ export function Text({
 }: TextProps & { variant?: Variant; muted?: boolean; faint?: boolean; color?: string; style?: StyleProp<TextStyle> }) {
   const { c } = useTheme();
   const flat = (StyleSheet.flatten([type[variant], style]) ?? {}) as TextStyle;
-  const { fontWeight, ...clean } = flat;
+  const { fontWeight, fontStyle, ...clean } = flat;
   return (
     <RNText
       {...rest}
-      style={[clean, { fontFamily: resolveFontFamily(flat.fontFamily, fontWeight), color: color ?? (faint ? c.textFaint : muted ? c.textMuted : c.text) }]}
+      style={[clean, { fontFamily: resolveFontFamily(flat.fontFamily, fontWeight, fontStyle), color: color ?? (faint ? c.textFaint : muted ? c.textMuted : c.text) }]}
     />
   );
 }
@@ -124,7 +124,7 @@ export function Button({
         style,
       ]}
     >
-      {loading ? <DotLoader size={22} color={fg} /> : icon && <Ionicons name={icon} size={20} color={fg} />}
+      {loading ? <DotLoader size={22} color={fg} /> : icon && <Icon name={icon} size={20} color={fg} />}
       <Text variant="bodyStrong" color={fg}>{label}</Text>
     </Tap>
   );
@@ -170,7 +170,7 @@ export function Chip({
         ...elevation(1, mode === 'dark'),
       }}
     >
-      {icon && <Ionicons name={icon} size={16} color={active ? fg : c.textMuted} />}
+      {icon && <Icon name={icon} size={16} color={active ? fg : c.textMuted} />}
       <Text variant="small" color={fg} style={{ fontWeight: '600' }}>{label}</Text>
     </Tap>
   );
@@ -238,7 +238,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
       {action && (
         <Tap onPress={onAction} accessibilityRole="button" accessibilityLabel={action} style={{ width: hit.min, height: hit.min, alignItems: 'flex-end', justifyContent: 'center' }}>
           <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="arrow-forward" size={18} color={c.text} />
+            <Icon name="arrow-forward" size={18} color={c.text} />
           </View>
         </Tap>
       )}

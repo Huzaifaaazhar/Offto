@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { Linking, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { inTripCurrency } from '@/store/selectors';
@@ -86,7 +86,7 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
                   <Text variant="body" numberOfLines={1}>{pinName(w, i)}</Text>
                   <Text variant="tiny" faint>{`${w.lat.toFixed(4)}, ${w.lng.toFixed(4)}${w.at !== undefined ? `, ${fmtTime(w.at)}` : ''}`}</Text>
                 </View>
-                <Ionicons name="open-outline" size={16} color={c.textFaint} />
+                <Icon name="open-outline" size={16} color={c.textFaint} />
               </Tap>
             ))}
           </View>
@@ -98,7 +98,7 @@ export function RouteSheet({ open, onClose, trip, dayId, stopId }: { open: boole
             {st.fuelStops.map((s) => (
               <Tap key={s.id} onPress={() => { onClose(); setTimeout(() => openStopEditor({ tripId: trip.id, dayId: trip.days.find((d) => d.stops.some((x) => x.id === s.id))!.id, stopId: s.id }), 260); }} accessibilityRole="button" accessibilityLabel={`Edit ${s.title}`} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 52 }}>
                 <View style={{ width: 36, height: 36, borderRadius: radius.md, backgroundColor: c.surfaceAlt, alignItems: 'center', justifyContent: 'center' }}>
-                  <Ionicons name={fuelOf(s.fuel?.fuel).icon} size={18} color={c.textMuted} />
+                  <Icon name={fuelOf(s.fuel?.fuel).icon} size={18} color={c.textMuted} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text variant="body" numberOfLines={1}>{s.title}</Text>

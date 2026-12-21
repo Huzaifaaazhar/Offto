@@ -4,7 +4,7 @@ import Animated, {
   Easing, Extrapolation, interpolate, useAnimatedStyle, useDerivedValue, useSharedValue, withSequence, withSpring, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { elevation, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
 import { tabBump, tabPos, pillHidden, pillShrink, setPillShrunk } from '@/lib/chrome';
@@ -224,7 +224,7 @@ export function PillBar() {
   );
 }
 
-function MenuRow({ i, progress, icon, label, onPress }: { i: number; progress: any; icon: React.ComponentProps<typeof Ionicons>['name']; label: string; onPress: () => void }) {
+function MenuRow({ i, progress, icon, label, onPress }: { i: number; progress: any; icon: IconName; label: string; onPress: () => void }) {
   const { c } = useTheme();
   const st = useAnimatedStyle(() => ({
     opacity: interpolate(progress.value, [0.3 + (2 - i) * 0.08, 0.75 + (2 - i) * 0.06], [0, 1], Extrapolation.CLAMP),
@@ -243,7 +243,7 @@ function MenuRow({ i, progress, icon, label, onPress }: { i: number; progress: a
         accessibilityLabel={label}
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xl }}
       >
-        <Ionicons name={icon} size={22} color={c.onAccent} />
+        <Icon name={icon} size={22} color={c.onAccent} />
         <Text variant="heading" color={c.onAccent} numberOfLines={1}>{label}</Text>
       </Pressable>
     </Animated.View>

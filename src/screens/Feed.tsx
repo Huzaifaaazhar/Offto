@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { elevation, hit, innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
@@ -73,7 +73,7 @@ export default function Feed() {
               borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, ...elevation(2, mode === 'dark'),
             }}
           >
-            <Ionicons name="search" size={20} color={c.text} />
+            <Icon name="search" size={20} color={c.text} />
             <Text variant="bodyStrong">Search places and things to do</Text>
           </Tap>
         </View>
@@ -203,7 +203,7 @@ export default function Feed() {
                   key={k.key} onPress={() => goExplore({ kinds: [k.key] })} accessibilityLabel={`${KIND_BY_KEY[k.key]?.label}, ${k.count} places`}
                   style={{ height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: c.text }}
                 >
-                  <Ionicons name={KIND_BY_KEY[k.key]?.icon ?? 'location-outline'} size={16} color={c.text} />
+                  <Icon name={KIND_BY_KEY[k.key]?.icon ?? 'location-outline'} size={16} color={c.text} />
                   <Text variant="small" style={{ fontWeight: '600' }}>{KIND_BY_KEY[k.key]?.label ?? k.key}</Text>
                 </Tap>
               ))}

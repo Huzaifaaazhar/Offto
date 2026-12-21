@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 import { radius, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -20,7 +20,7 @@ function Count({ value, color }: { value: number; color: string }) {
   return <Animated.View style={st}><Text variant="small" color={color}>{compactCount(value)}</Text></Animated.View>;
 }
 
-function Signal({ icon, label, value, tint }: { icon: React.ComponentProps<typeof Ionicons>['name']; label: string; value: number; tint: string }) {
+function Signal({ icon, label, value, tint }: { icon: IconName; label: string; value: number; tint: string }) {
   const { c } = useTheme();
   return (
     <View
@@ -28,7 +28,7 @@ function Signal({ icon, label, value, tint }: { icon: React.ComponentProps<typeo
       accessibilityLabel={`${value} ${value === 1 ? 'traveller has' : 'travellers have'} ${label}`}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 5, height: 34, minWidth: 34, paddingHorizontal: 10, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: c.surfaceAlt }}
     >
-      <Ionicons name={icon} size={14} color={tint} />
+      <Icon name={icon} size={14} color={tint} />
       <Count value={value} color={c.text} />
     </View>
   );
@@ -58,13 +58,13 @@ export function CountsLine({ placeId, light }: { placeId: string; light?: boolea
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       {n.visited > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-          <Ionicons name="checkmark-circle" size={12} color={light ? '#F2F0EC' : c.visited} />
+          <Icon name="checkmark-circle" size={12} color={light ? '#F2F0EC' : c.visited} />
           <Text variant="tiny" color={col}>{compactCount(n.visited)}</Text>
         </View>
       )}
       {n.wishlisted > 0 && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-          <Ionicons name="heart" size={11} color={light ? '#F2F0EC' : c.accentInk} />
+          <Icon name="heart" size={11} color={light ? '#F2F0EC' : c.accentInk} />
           <Text variant="tiny" color={col}>{compactCount(n.wishlisted)}</Text>
         </View>
       )}

@@ -6,7 +6,7 @@ import type { MapCanvasProps } from './mapTypes';
 import { PinDot } from './PinDot';
 import { boundsOf, clusterByGrid, mergeClose } from '@/lib/cluster';
 import { boundsAround } from '@/lib/nearby';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 
 function scaleBounds(b: ReturnType<typeof boundsOf>, f: number) {
   const cLat = (b.minLat + b.maxLat) / 2, cLng = (b.minLng + b.maxLng) / 2;
@@ -101,7 +101,7 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
       <View style={{ position: 'absolute', right: 16, top: 178, gap: 8 }}>
         {([['add', 'Zoom in', 0.5], ['remove', 'Zoom out', 2]] as const).map(([icon, label, f]) => (
           <Tap key={label} onPress={() => setZoom(scaleBounds(fit, f))} accessibilityLabel={label} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: c.border }}>
-            <Ionicons name={icon} size={22} color={c.text} />
+            <Icon name={icon} size={22} color={c.text} />
           </Tap>
         ))}
         {zoom && (

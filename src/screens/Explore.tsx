@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
@@ -186,20 +186,20 @@ function ExploreMap() {
                   ) : null}
                   {interpreted.kinds.map((k) => (
                     <View key={`q-${k}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.accentSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
-                      <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={14} color={c.accentInk} />
+                      <Icon name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={14} color={c.accentInk} />
                       <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }}>{KIND_BY_KEY[k]?.label ?? k}</Text>
                     </View>
                   ))}
                   {interpreted.where.map((w) => (
                     <View key={`w-${w}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.visitedSoft, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
-                      <Ionicons name="location" size={14} color={c.visited} />
+                      <Icon name="location" size={14} color={c.visited} />
                       <Text variant="small" color={c.visited} style={{ fontWeight: '700' }}>{w}</Text>
                     </View>
                   ))}
                   {chips.map((x) => (
                     <Tap key={x.key} onPress={x.onRemove} accessibilityLabel={`Remove filter ${x.label}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: c.surfaceAlt, paddingHorizontal: 12, height: 32, borderRadius: 16 }}>
                       <Text variant="small" style={{ fontWeight: '600' }}>{x.label}</Text>
-                      <Ionicons name="close" size={14} color={c.textMuted} />
+                      <Icon name="close" size={14} color={c.textMuted} />
                     </Tap>
                   ))}
                 </ScrollView>
@@ -262,12 +262,12 @@ function ExploreMap() {
             placeholderTextColor={c.textFaint}
             autoCorrect={false}
             returnKeyType="search"
-            style={[{ flex: 1, height: 52, color: c.text, fontSize: 15, fontFamily: 'Figtree_400Regular' }, ({ outlineStyle: 'none' } as any)]}
+            style={[{ flex: 1, height: 52, color: c.text, fontSize: 15, fontFamily: 'PatrickHand_400Regular' }, ({ outlineStyle: 'none' } as any)]}
             accessibilityLabel="Search places"
           />
           {query ? (
             <Tap onPress={() => setQuery('')} accessibilityLabel="Clear search" style={{ width: 40, height: 40, alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name="close-circle" size={20} color={c.textFaint} />
+              <Icon name="close-circle" size={20} color={c.textFaint} />
             </Tap>
           ) : null}
         </View>
@@ -275,7 +275,7 @@ function ExploreMap() {
           onPress={() => setFilterOpen(true)} accessibilityLabel={nFilters ? `Filters, ${nFilters} on` : 'Filters'}
           style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: nFilters ? c.accent : c.surface, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}
         >
-          <Ionicons name="options-outline" size={22} color={nFilters ? c.onAccent : c.text} />
+          <Icon name="options-outline" size={22} color={nFilters ? c.onAccent : c.text} />
           {nFilters > 0 && (
             <View style={{ position: 'absolute', top: 6, right: 6, minWidth: 16, height: 16, borderRadius: 8, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 }}>
               <Text variant="tiny" color={c.bg} style={{ fontSize: 9, lineHeight: 12 }}>{nFilters}</Text>
@@ -287,7 +287,7 @@ function ExploreMap() {
       {located && (
         <Tap onPress={() => { setRecenter((n) => n + 1); setSelected(null); }} accessibilityLabel="Back to my location"
           style={{ position: 'absolute', right: space.lg, top: insets.top + space.sm + 58, width: 46, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
-          <Ionicons name="locate" size={22} color={c.visited} />
+          <Icon name="locate" size={22} color={c.visited} />
         </Tap>
       )}
 

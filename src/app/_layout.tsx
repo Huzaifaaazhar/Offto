@@ -7,12 +7,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { Figtree_400Regular } from '@expo-google-fonts/figtree/400Regular';
-import { Figtree_500Medium } from '@expo-google-fonts/figtree/500Medium';
-import { Figtree_600SemiBold } from '@expo-google-fonts/figtree/600SemiBold';
-import { Figtree_700Bold } from '@expo-google-fonts/figtree/700Bold';
-import { Figtree_800ExtraBold } from '@expo-google-fonts/figtree/800ExtraBold';
-import { DMMono_500Medium } from '@expo-google-fonts/dm-mono/500Medium';
+import { Fraunces_600SemiBold } from '@expo-google-fonts/fraunces/600SemiBold';
+import { Fraunces_600SemiBold_Italic } from '@expo-google-fonts/fraunces/600SemiBold_Italic';
+import { Fraunces_700Bold } from '@expo-google-fonts/fraunces/700Bold';
+import { Fraunces_800ExtraBold } from '@expo-google-fonts/fraunces/800ExtraBold';
+import { PatrickHand_400Regular } from '@expo-google-fonts/patrick-hand/400Regular';
+import { Caveat_500Medium } from '@expo-google-fonts/caveat/500Medium';
+import { Caveat_700Bold } from '@expo-google-fonts/caveat/700Bold';
 import { ThemeProvider, useTheme } from '@/theme';
 import { Overlays } from '@/components/Overlays';
 import { LaunchMark } from '@/components/LaunchMark';
@@ -48,12 +49,13 @@ function Shell() {
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
-    Figtree_400Regular,
-    Figtree_500Medium,
-    Figtree_600SemiBold,
-    Figtree_700Bold,
-    Figtree_800ExtraBold,
-    DMMono_500Medium,
+    Fraunces_600SemiBold,
+    Fraunces_600SemiBold_Italic,
+    Fraunces_700Bold,
+    Fraunces_800ExtraBold,
+    PatrickHand_400Regular,
+    Caveat_500Medium,
+    Caveat_700Bold,
   });
   useEffect(() => {
     if (loaded || error) SplashScreen.hideAsync().catch(() => {});

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import type { Post } from '@/data/types';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -35,13 +35,13 @@ export function PostCard({ post, showPlace = true }: { post: Post; showPlace?: b
     <Card style={{ padding: space.lg, gap: space.sm }}>
       {showPlace && place && (
         <Tap onPress={() => { warmPalette(place.photoUrl); router.push({ pathname: '/place/[id]', params: { id: place.id } }); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-          <Ionicons name="location" size={14} color={c.accentInk} />
+          <Icon name="location" size={14} color={c.accentInk} />
           <Text variant="small" color={c.accentInk} style={{ fontWeight: '700' }} numberOfLines={1}>{place.name}, {whereLine(place)}</Text>
         </Tap>
       )}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: c.surfaceAlt, paddingHorizontal: 8, paddingVertical: 3, borderRadius: radius.pill }}>
-          <Ionicons name={meta.icon as any} size={11} color={c.textMuted} />
+          <Icon name={meta.icon as any} size={11} color={c.textMuted} />
           <Text variant="tiny" muted>{meta.label}</Text>
         </View>
         {post.type === 'review' && post.rating ? <Stars value={post.rating} size={14} /> : null}

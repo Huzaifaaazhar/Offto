@@ -16,7 +16,7 @@ import { success } from '@/lib/haptics';
 import { whereLine } from '@/lib/flags';
 import { forgetPhotos, pickPhotos } from '@/lib/photos';
 import { Image } from 'expo-image';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { RubberSheet, SheetFooter } from './RubberSheet';
 import { Button, Chip, Input, Tap, Text } from './ui';
 import { CurrencyField, Field, MonthGrid, OptionalDate, OptionalTime, PinField, PinsField, PriceField, SplitField, Stars, Stepper } from './forms';
@@ -217,13 +217,13 @@ function PhotoStrip({ photos, onAdd, onRemove, onOpen }: { photos: string[]; onA
             <Image source={{ uri: u }} style={{ width: 84, height: 84 }} contentFit="cover" />
           </Tap>
           <Tap onPress={() => onRemove(u)} accessibilityRole="button" accessibilityLabel={`Remove photo ${i + 1}`} style={{ position: 'absolute', top: -6, right: -6, width: 28, height: 28, borderRadius: 14, backgroundColor: c.text, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name="close" size={16} color={c.bg} />
+            <Icon name="close" size={16} color={c.bg} />
           </Tap>
         </View>
       ))}
       {photos.length < 12 && (
         <Tap onPress={onAdd} accessibilityRole="button" accessibilityLabel="Add photos" style={{ width: 84, height: 84, borderRadius: radius.md, borderWidth: 1, borderStyle: 'dashed', borderColor: c.border, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-          <Ionicons name="image-outline" size={22} color={c.textMuted} />
+          <Icon name="image-outline" size={22} color={c.textMuted} />
           <Text variant="tiny" muted>Add</Text>
         </Tap>
       )}

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { hit, radius, space, useTheme } from '@/theme';
 import type { Place } from '@/data/types';
 import { KIND_BY_KEY } from '@/lib/kinds';
@@ -77,7 +77,7 @@ export function FilterSheet({
                   <Text variant="title">{flagEmoji(x.iso)}</Text>
                   <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>{x.name}</Text>
                   <Text variant="small" faint>{x.count}</Text>
-                  <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? c.accentInk : c.textFaint} />
+                  <Icon name={on ? 'checkmark-circle' : 'ellipse-outline'} size={22} color={on ? c.accentInk : c.textFaint} />
                 </Tap>
               );
             })}

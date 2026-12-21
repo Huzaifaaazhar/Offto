@@ -3,7 +3,7 @@ import { warmPalette } from '@/lib/palettes';
 import React, { useEffect, useState } from 'react';
 import { ScrollView, View, useWindowDimensions } from 'react-native';
 import { router } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
@@ -94,7 +94,7 @@ function PreviewContent({ placeId, width, height }: { placeId: string; width: nu
           {place.blurb ? <Text variant="body" muted>{place.blurb}</Text> : null}
           <View style={{ gap: space.sm, backgroundColor: c.surface, padding: space.lg, borderRadius: radius.lg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <Ionicons name="calendar-outline" size={16} color={c.textMuted} />
+              <Icon name="calendar-outline" size={16} color={c.textMuted} />
               <Text variant="small" muted>Best time to visit</Text>
             </View>
             <Text variant="heading">{monthRanges(best)}</Text>

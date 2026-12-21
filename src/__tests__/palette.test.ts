@@ -26,12 +26,12 @@ describe('palette', () => {
     expect(parseInt(dark.text.slice(1, 3), 16)).toBeGreaterThan(230);
   });
 
-  test('the app is white and black: every base colour is a neutral, only slightly warm, and never pure white or pure black', () => {
+  test('the app is warm paper and ink: every base colour is only gently tinted, and never pure white or pure black', () => {
     const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
     for (const p of [light, dark]) {
       for (const hex of [p.bg, p.surface, p.surfaceAlt, p.border, p.accent, p.pill]) {
         const v = rgb(hex);
-        expect(Math.max(...v) - Math.min(...v)).toBeLessThanOrEqual(14); // no hue to speak of
+        expect(Math.max(...v) - Math.min(...v)).toBeLessThanOrEqual(32); // paper and ink have a warmth, not a hue
         expect(['#FFFFFF', '#000000']).not.toContain(hex.toUpperCase());
       }
       for (const hex of [p.text, p.onPill]) expect(['#FFFFFF', '#000000']).not.toContain(hex.toUpperCase());
@@ -40,7 +40,7 @@ describe('palette', () => {
     for (const hex of [light.bg, light.surface, dark.bg, dark.surface]) { const [r, , b] = rgb(hex); expect(r).toBeGreaterThanOrEqual(b); }
     // Light mode is light and dark mode is dark, and the page is never the brightest thing on it.
     expect(rgb(light.bg)[0]).toBeGreaterThan(230);
-    expect(rgb(dark.bg)[0]).toBeLessThan(30);
+    expect(rgb(dark.bg)[0]).toBeLessThan(34);
     expect(rgb(light.surface)[0]).toBeGreaterThanOrEqual(rgb(light.bg)[0]);
     expect(rgb(dark.surface)[0]).toBeGreaterThanOrEqual(rgb(dark.bg)[0]);
   });

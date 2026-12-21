@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
@@ -189,7 +189,7 @@ export function StatusTag({ trip }: { trip: Trip }) {
   const icon = status === 'done' ? 'checkmark-circle' : ended ? 'flag-outline' : status === 'active' ? 'navigate' : 'create-outline';
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-      <Ionicons name={icon} size={12} color={color} />
+      <Icon name={icon} size={12} color={color} />
       <Text variant="tiny" color={color}>{(ended ? 'Ended, not finished' : STATUS_LABEL[status])}</Text>
     </View>
   );

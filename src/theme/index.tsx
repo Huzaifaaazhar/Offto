@@ -40,64 +40,64 @@ export type Palette = {
 };
 
 /**
- * The palette is white and black, nothing else. Light mode is warm paper: the page is an off-white that is easy on the eye, the
- * cards sit on it a shade lighter, and nothing is ever pure #FFFFFF or pure black. Dark mode is the mirror: a soft black page with
- * charcoal cards and an off-white for text. The only colour in the app comes from the place itself: a place page takes its tint
+ * Warm paper and ink, like a traveller's notebook. The light page is a cream (#F3EEE3), the cards sit on it a shade lighter
+ * (#FBF8F0), and the text is a near-black brown ink, never pure black. Dark mode is the same notebook by lamplight: a deep warm
+ * charcoal page, lifted cards, and cream ink. The only colour in the app comes from the place itself: a place page takes its tint
  * and its accent from the colours of its own photo (see lib/placeTheme.ts).
- * `accent` is the strong fill (ink in light, off-white in dark); `onAccent` is the text on it.
+ * `accent` is the strong fill (ink in light, cream in dark); `onAccent` is the text on it.
  */
 export const light: Palette = {
-  bg: '#F4F2EE',
-  surface: '#FBFAF7',
-  surfaceAlt: '#EAE7E1',
-  border: '#DDD9D1',
-  text: '#141414',
-  textMuted: '#4F4D49',
-  textFaint: '#6B6862',
-  accent: '#171614',
-  accentInk: '#171614',
-  accentSoft: '#E6E3DC',
-  onAccent: '#FBFAF7',
-  visited: '#171614',
-  visitedSoft: '#E6E3DC',
-  favorite: '#171614',
-  favoriteSoft: '#E6E3DC',
+  bg: '#F3EEE3',
+  surface: '#FBF8F0',
+  surfaceAlt: '#ECE6D8',
+  border: '#DDD5C4',
+  text: '#1B1916',
+  textMuted: '#4E483F',
+  textFaint: '#6D665B',
+  accent: '#1B1916',
+  accentInk: '#1B1916',
+  accentSoft: '#E6DFCF',
+  onAccent: '#FBF8F0',
+  visited: '#1B1916',
+  visitedSoft: '#E6DFCF',
+  favorite: '#1B1916',
+  favoriteSoft: '#E6DFCF',
   warning: '#8A4B00',
-  scrim: 'rgba(20,19,17,0.5)',
-  shadow: '#2A2620',
-  tabBar: 'rgba(244,242,238,0.94)',
-  pill: '#FCFBF8',
-  onPill: '#141414',
-  onPillMuted: 'rgba(20,20,20,0.5)',
-  pillActive: 'rgba(20,20,20,0.08)',
-  pillEdge: 'rgba(20,20,20,0.08)',
+  scrim: 'rgba(27,25,22,0.5)',
+  shadow: '#2A2318',
+  tabBar: 'rgba(243,238,227,0.94)',
+  pill: '#FBF8F0',
+  onPill: '#1B1916',
+  onPillMuted: 'rgba(27,25,22,0.52)',
+  pillActive: '#ECE6D8',
+  pillEdge: 'rgba(27,25,22,0.08)',
 };
 
 export const dark: Palette = {
-  bg: '#121110',
-  surface: '#1B1A18',
-  surfaceAlt: '#262421',
-  border: '#34312D',
-  text: '#F2F0EC',
-  textMuted: '#B8B5AE',
-  textFaint: '#8C8982',
-  accent: '#F2F0EC',
-  accentInk: '#F2F0EC',
-  accentSoft: '#2C2A26',
-  onAccent: '#141414',
-  visited: '#F2F0EC',
-  visitedSoft: '#2C2A26',
-  favorite: '#F2F0EC',
-  favoriteSoft: '#2C2A26',
+  bg: '#171512',
+  surface: '#211E1A',
+  surfaceAlt: '#2D2924',
+  border: '#3A352E',
+  text: '#EFE8DA',
+  textMuted: '#BDB5A6',
+  textFaint: '#A39B8D',
+  accent: '#EFE8DA',
+  accentInk: '#EFE8DA',
+  accentSoft: '#2F2B25',
+  onAccent: '#171512',
+  visited: '#EFE8DA',
+  visitedSoft: '#2F2B25',
+  favorite: '#EFE8DA',
+  favoriteSoft: '#2F2B25',
   warning: '#E3A650',
   scrim: 'rgba(0,0,0,0.62)',
   shadow: '#000000',
-  tabBar: 'rgba(18,17,16,0.94)',
-  pill: '#2A2825',
-  onPill: '#F2F0EC',
-  onPillMuted: 'rgba(242,240,236,0.55)',
-  pillActive: 'rgba(242,240,236,0.14)',
-  pillEdge: 'rgba(242,240,236,0.1)',
+  tabBar: 'rgba(23,21,18,0.94)',
+  pill: '#2A2622',
+  onPill: '#EFE8DA',
+  onPillMuted: 'rgba(239,232,218,0.58)',
+  pillActive: 'rgba(239,232,218,0.14)',
+  pillEdge: 'rgba(239,232,218,0.1)',
 };
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32 } as const;
@@ -145,41 +145,56 @@ export const elevation = (level: 1 | 2 | 3 | 4, dark = false) => ({
 });
 
 /**
- * Type. One family, Figtree: a friendly humanist-geometric sans with open letters, built to read quickly at a glance,
- * which is what a person needs standing in a street or an airport. Hierarchy comes from weight and size, the way wayfinding
- * signs do it, not from a second decorative face. DM Mono is kept for one job only: times, airport codes and coordinates,
- * the small print of a boarding pass.
+ * Type, as a traveller's notebook. Three hands:
+ * - Fraunces, a soft serif with some ink in it, for titles and the names of places and trips.
+ * - Patrick Hand, a neat handwriting, for everything you read and every label.
+ * - Caveat, a quick pen, for the margin notes ("next up", "best time to go", the time beside a stop).
+ * Patrick Hand has one weight and a small x-height, so its sizes run about a fifth larger than a sans would, and emphasis comes
+ * from colour and from the serif, not from bolding.
  */
 export const fonts = {
-  extra: 'Figtree_800ExtraBold',
-  bold: 'Figtree_700Bold',
-  semi: 'Figtree_600SemiBold',
-  medium: 'Figtree_500Medium',
-  regular: 'Figtree_400Regular',
-  mono: 'DMMono_500Medium',
+  extra: 'Fraunces_800ExtraBold',
+  bold: 'Fraunces_700Bold',
+  semi: 'PatrickHand_400Regular',
+  medium: 'PatrickHand_400Regular',
+  regular: 'PatrickHand_400Regular',
+  mono: 'PatrickHand_400Regular',
+  italic: 'Fraunces_600SemiBold_Italic',
+  note: 'Caveat_500Medium',
+  noteBold: 'Caveat_700Bold',
 } as const;
 
-const BY_WEIGHT: Record<number, string> = { 400: fonts.regular, 500: fonts.medium, 600: fonts.semi, 700: fonts.bold, 800: fonts.extra, 900: fonts.extra };
+const SERIF_BY_WEIGHT: Record<number, string> = { 600: 'Fraunces_600SemiBold', 700: fonts.bold, 800: fonts.extra, 900: fonts.extra };
 
-/** Custom fonts ship one file per weight, so a fontWeight in a style is turned into the right family. */
-export function resolveFontFamily(family: string | undefined, weight: string | number | undefined) {
-  if (!family || !family.startsWith('Figtree') || weight === undefined) return family;
-  const w = weight === 'bold' ? 700 : weight === 'normal' ? 400 : Number(weight) || 400;
-  return BY_WEIGHT[Math.min(900, Math.max(400, Math.round(w / 100) * 100))] ?? family;
+/**
+ * Custom fonts ship one file per weight and style, so a fontWeight or fontStyle in a style is turned into the right family.
+ * The serif has a file per weight; the two hands have one weight each, so a weight on them changes nothing.
+ */
+export function resolveFontFamily(family: string | undefined, weight: string | number | undefined, fontStyle?: string) {
+  if (!family) return family;
+  if (family.startsWith('Fraunces')) {
+    if (fontStyle === 'italic') return fonts.italic;
+    if (weight === undefined) return family;
+    const w = weight === 'bold' ? 700 : weight === 'normal' ? 400 : Number(weight) || 400;
+    return SERIF_BY_WEIGHT[Math.min(900, Math.max(600, Math.round(w / 100) * 100))] ?? family;
+  }
+  return family;
 }
 
-/** Display and titles are heavy and tightly set, like a sign. Reading text is regular. Small labels are plain sentence case. */
 export const type = {
-  display: { fontFamily: fonts.extra, fontSize: 38, lineHeight: 41, letterSpacing: -1.1 },
-  title: { fontFamily: fonts.extra, fontSize: 24, lineHeight: 28, letterSpacing: -0.5 },
-  serifSm: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 23, letterSpacing: -0.2 },
-  heading: { fontFamily: fonts.bold, fontSize: 16, lineHeight: 21, letterSpacing: -0.1 },
-  body: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 22 },
-  bodyStrong: { fontFamily: fonts.semi, fontSize: 15, lineHeight: 22 },
-  small: { fontFamily: fonts.medium, fontSize: 13, lineHeight: 18 },
-  tiny: { fontFamily: fonts.semi, fontSize: 12, lineHeight: 16, letterSpacing: 0.1 },
+  display: { fontFamily: fonts.extra, fontSize: 40, lineHeight: 43, letterSpacing: -0.9 },
+  title: { fontFamily: fonts.extra, fontSize: 26, lineHeight: 30, letterSpacing: -0.4 },
+  serifSm: { fontFamily: fonts.bold, fontSize: 19, lineHeight: 24, letterSpacing: -0.1 },
+  heading: { fontFamily: fonts.bold, fontSize: 18, lineHeight: 23, letterSpacing: -0.1 },
+  body: { fontFamily: fonts.regular, fontSize: 18, lineHeight: 25 },
+  bodyStrong: { fontFamily: fonts.regular, fontSize: 18, lineHeight: 25 },
+  small: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 21 },
+  tiny: { fontFamily: fonts.regular, fontSize: 14, lineHeight: 18 },
   /** Times, airport codes, coordinates. */
-  code: { fontFamily: fonts.mono, fontSize: 12, lineHeight: 16 },
+  code: { fontFamily: fonts.regular, fontSize: 15, lineHeight: 19, letterSpacing: 0.3 },
+  /** A margin note in a quick pen. */
+  note: { fontFamily: fonts.note, fontSize: 24, lineHeight: 27 },
+  noteLg: { fontFamily: fonts.noteBold, fontSize: 28, lineHeight: 31 },
 };
 
 type Theme = { mode: 'light' | 'dark'; c: Palette };

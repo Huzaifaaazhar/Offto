@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { Image } from 'expo-image';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { Ionicons } from '@expo/vector-icons';
+import type { IconName } from '@/components/Icon';
 import { useTheme } from '@/theme';
 import type { Category, Place } from '@/data/types';
 import { photoSource } from '@/data/localPhotos';
@@ -10,7 +10,7 @@ import { DotLoader } from './DotLoader';
 
 type Tone = { bg: string; line: string; dBg: string; dLine: string };
 
-export const CATEGORY: Record<Category, { label: string; icon: React.ComponentProps<typeof Ionicons>['name']; tone: Tone }> = {
+export const CATEGORY: Record<Category, { label: string; icon: IconName; tone: Tone }> = {
   landmark: { label: 'Landmark', icon: 'business-outline', tone: { bg: '#E8E4DC', line: '#6F6A60', dBg: '#2A2825', dLine: '#A19C91' } },
   nature: { label: 'Nature', icon: 'leaf-outline', tone: { bg: '#E4E5DD', line: '#666B5E', dBg: '#272926', dLine: '#9DA294' } },
   food: { label: 'Food', icon: 'restaurant-outline', tone: { bg: '#EBE4DA', line: '#76695A', dBg: '#2C2723', dLine: '#A99B88' } },

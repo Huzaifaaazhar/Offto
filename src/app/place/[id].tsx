@@ -4,7 +4,7 @@ import Animated, { Extrapolation, interpolate, useAnimatedScrollHandler, useAnim
 import { router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon, type IconName } from '@/components/Icon';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ThemeOverride, innerRadius, radius, space, useTheme } from '@/theme';
 import { usePlaceTheme, withAlpha } from '@/lib/placeTheme';
@@ -175,13 +175,13 @@ function PlaceBody({ shade }: { shade: string }) {
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                 {place.unesco && (
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: c.accent, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
-                    <Ionicons name="ribbon-outline" size={13} color={c.onAccent} />
+                    <Icon name="ribbon-outline" size={13} color={c.onAccent} />
                     <Text variant="tiny" color={c.onAccent}>UNESCO world heritage</Text>
                   </View>
                 )}
                 {(place.kinds ?? []).map((k) => (
                   <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 5, borderWidth: 1, borderColor: c.accentInk, paddingHorizontal: 10, height: 28, borderRadius: radius.pill }}>
-                    <Ionicons name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accentInk} />
+                    <Icon name={KIND_BY_KEY[k]?.icon ?? 'location-outline'} size={13} color={c.accentInk} />
                     <Text variant="tiny" color={c.accentInk}>{(KIND_BY_KEY[k]?.label ?? k)}</Text>
                   </View>
                 ))}
@@ -189,7 +189,7 @@ function PlaceBody({ shade }: { shade: string }) {
             )}
             {place.note ? (
               <View style={{ flexDirection: 'row', gap: space.sm, backgroundColor: c.surfaceAlt, padding: space.md, borderRadius: radius.md }}>
-                <Ionicons name="information-circle-outline" size={18} color={c.textMuted} />
+                <Icon name="information-circle-outline" size={18} color={c.textMuted} />
                 <Text variant="small" muted style={{ flex: 1 }}>{place.note}</Text>
               </View>
             ) : null}
@@ -244,7 +244,7 @@ function PlaceBody({ shade }: { shade: string }) {
               <Text variant="heading">Your reels here</Text>
               {reels.map((r) => (
                 <Card key={r.id} style={{ flexDirection: 'row', alignItems: 'center', padding: space.md, gap: space.md }}>
-                  <Ionicons name={r.platform === 'instagram' ? 'logo-instagram' : r.platform === 'tiktok' ? 'logo-tiktok' : r.platform === 'youtube' ? 'logo-youtube' : 'link'} size={22} color={c.accentInk} />
+                  <Icon name={r.platform === 'instagram' ? 'logo-instagram' : r.platform === 'tiktok' ? 'logo-tiktok' : r.platform === 'youtube' ? 'logo-youtube' : 'link'} size={22} color={c.accentInk} />
                   <Text variant="small" muted numberOfLines={1} style={{ flex: 1 }}>{r.url.replace(/^https?:\/\/(www\.)?/, '')}</Text>
                   <IconButton name="open-outline" label="Open reel" onPress={() => Linking.openURL(r.url)} />
                 </Card>
@@ -255,9 +255,9 @@ function PlaceBody({ shade }: { shade: string }) {
           {(place.sourceUrl || place.photoCredit) && (
             <View style={{ gap: space.sm }}>
               <Tap onPress={() => setCreditsOpen((v) => !v)} accessibilityRole="button" accessibilityLabel="Credits" style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36 }}>
-                <Ionicons name="information-circle-outline" size={15} color={c.textFaint} />
+                <Icon name="information-circle-outline" size={15} color={c.textFaint} />
                 <Text variant="tiny" faint>Credits</Text>
-                <Ionicons name={creditsOpen ? 'chevron-up' : 'chevron-down'} size={12} color={c.textFaint} />
+                <Icon name={creditsOpen ? 'chevron-up' : 'chevron-down'} size={12} color={c.textFaint} />
               </Tap>
               {creditsOpen && (
                 <View style={{ gap: 6 }}>
@@ -321,11 +321,11 @@ function PlaceBody({ shade }: { shade: string }) {
         <View style={{ flexDirection: 'row', gap: 6, padding: 6, borderRadius: ACTION_BAR_R, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.14)', shadowColor: '#000', shadowOpacity: 0.3, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } }}>
           <Glass tone="dark" intensity={55} />
           <Tap onPress={() => openAddToTrip(id)} accessibilityRole="button" accessibilityLabel="Add to trip" style={{ flex: 1, height: 52, borderRadius: innerRadius(ACTION_BAR_R, 6), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <Ionicons name="map-outline" size={20} color={c.onPill} />
+            <Icon name="map-outline" size={20} color={c.onPill} />
             <Text variant="bodyStrong" color={c.onPill}>Add to trip</Text>
           </Tap>
           <Tap onPress={() => openCompose(id)} accessibilityRole="button" accessibilityLabel="Write a post" style={{ flex: 1.2, height: 52, borderRadius: innerRadius(ACTION_BAR_R, 6), flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: c.accent }}>
-            <Ionicons name="create-outline" size={20} color={c.onAccent} />
+            <Icon name="create-outline" size={20} color={c.onAccent} />
             <Text variant="bodyStrong" color={c.onAccent}>Write a post</Text>
           </Tap>
         </View>
@@ -336,22 +336,22 @@ function PlaceBody({ shade }: { shade: string }) {
   );
 }
 
-function Detail({ icon, text, onPress }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string; onPress?: () => void }) {
+function Detail({ icon, text, onPress }: { icon: IconName; text: string; onPress?: () => void }) {
   const { c } = useTheme();
   const row = (
     <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
-      <Ionicons name={icon} size={16} color={onPress ? c.accentInk : c.textMuted} style={{ marginTop: 2 }} />
+      <Icon name={icon} size={16} color={onPress ? c.accentInk : c.textMuted} style={{ marginTop: 2 }} />
       <Text variant="body" color={onPress ? c.accentInk : undefined} style={{ flex: 1 }}>{text}</Text>
     </View>
   );
   return onPress ? <Tap onPress={onPress} minSize={false} accessibilityRole="link">{row}</Tap> : row;
 }
 
-function Fact({ icon, text }: { icon: React.ComponentProps<typeof Ionicons>['name']; text: string }) {
+function Fact({ icon, text }: { icon: IconName; text: string }) {
   const { c } = useTheme();
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: StyleSheet.hairlineWidth, borderColor: c.border, paddingHorizontal: 12, height: 34, borderRadius: radius.pill }}>
-      <Ionicons name={icon} size={14} color={c.textMuted} />
+      <Icon name={icon} size={14} color={c.textMuted} />
       <Text variant="small">{text}</Text>
     </View>
   );

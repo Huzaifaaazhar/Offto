@@ -1,6 +1,6 @@
 import React, { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
-import { Ionicons } from '@expo/vector-icons';
+import { Icon } from '@/components/Icon';
 import type { Place } from '@/data/types';
 import { elevation, innerRadius, radius, space, useTheme } from '@/theme';
 import { useUI } from '@/store/ui';
@@ -51,7 +51,7 @@ export function PlaceRow({ place, distanceKm, beforeOpen }: { place: Place; dist
           <Text variant="small" muted numberOfLines={1}>{`${primaryKind(place)}, ${whereLine(place)}${distanceKm !== undefined ? `, ${fmtDistance(distanceKm)} away` : ''}`}</Text>
           {isBestNow(place) && (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Ionicons name="sunny-outline" size={13} color={c.visited} />
+              <Icon name="sunny-outline" size={13} color={c.visited} />
               <Text variant="small" color={c.visited}>Good time to go</Text>
             </View>
           )}
