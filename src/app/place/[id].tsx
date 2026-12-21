@@ -27,6 +27,7 @@ import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
 import { monthRanges } from '@/components/PlacePreview';
 import { MaskReveal } from '@/components/motion';
+import { PlaceStamp } from '@/components/CountryStamp';
 import { SwipeBack, useTurnHold } from '@/components/SwipeBack';
 import { carouselLock } from '@/lib/chrome';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
@@ -118,6 +119,7 @@ function PlaceBody({ shade }: { shade: string }) {
     opacity: interpolate(y.value, [heroH - barH - 50, heroH - barH - 6], [0, 1], Extrapolation.CLAMP),
     transform: [{ translateY: interpolate(y.value, [heroH - barH - 50, heroH - barH - 6], [10, 0], Extrapolation.CLAMP) }],
   }));
+  const stampFade = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [0, (heroH - barH) * 0.4], [1, 0], Extrapolation.CLAMP) }));
   const veil = useAnimatedStyle(() => ({ opacity: interpolate(y.value, [heroH * 0.35, heroH - barH], [0, 0.55], Extrapolation.CLAMP) }));
 
 
@@ -305,6 +307,11 @@ function PlaceBody({ shade }: { shade: string }) {
           </MaskReveal>
           <Text variant="body" color="rgba(255,255,255,0.9)">{whereLine(place)}</Text>
         </Animated.View>
+        {place.iso ? (
+          <Animated.View pointerEvents="none" style={[{ position: 'absolute', right: space.md, top: insets.top + 54 }, stampFade]}>
+            <PlaceStamp iso={place.iso} country={place.country} visited={mark.visited} visitedAt={mark.visitedAt} color="#FBF8F0" />
+          </Animated.View>
+        ) : null}
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, bottom: 0, height: 56, alignItems: 'center', justifyContent: 'center' }, barTitle]}>
           <Text variant="serifSm" color="#fff" numberOfLines={1}>{place.name}</Text>
         </Animated.View>

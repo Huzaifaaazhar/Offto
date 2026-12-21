@@ -48,8 +48,8 @@ interface UIState {
   flight: { id: number; from: Rect; color: string; icon: 'bookmark' | 'heart' | 'checkmark-circle'; toTab: number } | null;
   flyFrom: (from: Rect, color: string, icon?: 'bookmark' | 'heart' | 'checkmark-circle', toTab?: number) => void;
   /** The "Visited" stamp that slams onto the screen, the peak of marking a place visited. */
-  stamp: { id: number; name: string; iso?: string; date: string } | null;
-  showStamp: (v: { name: string; iso?: string; date: string }) => void;
+  stamp: { id: number; name: string; iso?: string; country?: string; date: string } | null;
+  showStamp: (v: { name: string; iso?: string; country?: string; date: string }) => void;
   /** Set by feed chips; the Explore tab applies it once and clears it. */
   exploreIntent: { iso?: string[]; region?: string; kinds?: string[]; query?: string } | null;
   setExploreIntent: (v: UIState['exploreIntent']) => void;

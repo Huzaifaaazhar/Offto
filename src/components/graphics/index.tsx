@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import Animated, {
-  Easing, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
+  Easing, useAnimatedProps, useAnimatedStyle, useDerivedValue, useReducedMotion, useSharedValue, withDelay, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
 import { useTheme } from '@/theme';
 import {
-  ellipseLength, inOutCubic, outBack, outCubic, pinDrop, quadAngle, quadLength, quadPoint, seg,
+  STOP_FPS, ellipseLength, inOutCubic, outBack, outCubic, pinDrop, quadAngle, quadLength, quadPoint, seg,
 } from '@/lib/graphicsMath';
 
 /**
@@ -28,15 +28,37 @@ const STROKE = 2.5;
 
 export type SceneKind = 'pin' | 'reel' | 'nearby' | 'route';
 
-/** Plays 0 to 1 when `active`, and back to 0 quickly when not. With reduce motion on it simply shows the finished drawing. */
+/**
+ * Plays 0 to 1 when `active`, and back to 0 quickly when not. With reduce motion on it simply shows the finished drawing.
+ * The value it returns moves in steps, one per frame at STOP_FPS, so everything drawn from it holds still between frames and jumps on the
+ * next, like cels under a camera. The clock underneath stays smooth, so a scene that is interrupted still carries on from where it is.
+ */
 export function useScenePlay(active: boolean, ms = 1400, delay = 0): SharedValue<number> {
-  const p = useSharedValue(0);
+  const raw = useSharedValue(0);
   const reduce = useReducedMotion();
   useEffect(() => {
-    if (reduce) { p.value = active ? 1 : 0; return; }
-    p.value = active ? withDelay(delay, withTiming(1, { duration: ms, easing: Easing.linear })) : withTiming(0, { duration: 180, easing: Easing.linear });
-  }, [active, reduce, ms, delay, p]);
-  return p;
+    if (reduce) { raw.value = active ? 1 : 0; return; }
+    raw.value = active ? withDelay(delay, withTiming(1, { duration: ms, easing: Easing.linear })) : withTiming(0, { duration: 180, easing: Easing.linear });
+  }, [active, reduce, ms, delay, raw]);
+  const steps = Math.max(4, Math.round((ms / 1000) * STOP_FPS));
+  return useDerivedValue(() => {
+    const v = raw.value;
+    return v <= 0 || v >= 1 ? v : Math.round(v * steps) / steps;
+  });
+}
+
+/**
+ * The small tremble of redrawn ink: each frame the whole drawing sits a hair off from the one before, as if every cel were traced again by
+ * hand. It is still at the start and at the end, so a finished drawing never shimmers.
+ */
+function useBoil(p: SharedValue<number>, steps: number) {
+  return useAnimatedStyle(() => {
+    const v = p.value;
+    if (v <= 0 || v >= 1) return { transform: [{ translateX: 0 }, { translateY: 0 }, { rotate: '0deg' }] };
+    const f = Math.round(v * steps);
+    const h = (n: number) => { const s = Math.sin(f * 12.9898 + n * 78.233) * 43758.5453; return s - Math.floor(s) - 0.5; };
+    return { transform: [{ translateX: h(1) * 1.6 }, { translateY: h(2) * 1.6 }, { rotate: `${h(3) * 0.9}deg` }] };
+  });
 }
 
 /** A line that draws itself between two points of progress. `len` is its true length, so the pen moves at an even speed. */
@@ -277,10 +299,11 @@ export function RouteScene({ progress: p, size }: SceneProps) {
 export function MotionScene({ kind, active = true, size = 240, delay = 0, ms }: { kind: SceneKind; active?: boolean; size?: number; delay?: number; ms?: number }) {
   const progress = useScenePlay(active, ms ?? (kind === 'route' ? 2200 : kind === 'reel' ? 1700 : 1500), delay);
   const Scene = kind === 'pin' ? PinScene : kind === 'reel' ? ReelScene : kind === 'nearby' ? NearbyScene : RouteScene;
+  const boil = useBoil(progress, Math.max(4, Math.round(((ms ?? (kind === 'route' ? 2200 : kind === 'reel' ? 1700 : 1500)) / 1000) * STOP_FPS)));
   return (
-    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+    <Animated.View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={boil}>
       <Scene progress={progress} size={size} />
-    </View>
+    </Animated.View>
   );
 }
 

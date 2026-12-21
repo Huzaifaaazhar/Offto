@@ -18,11 +18,11 @@ type Kind = 'wishlist' | 'visited' | 'favorite';
  */
 function celebrate(
   kind: Kind, ref: React.RefObject<any>,
-  ui: { flyFrom: (r: { x: number; y: number; width: number; height: number }, color: string, icon?: 'bookmark' | 'heart' | 'checkmark-circle', toTab?: number) => void; showStamp: (v: { name: string; iso?: string; date: string }) => void },
-  c: ReturnType<typeof useTheme>['c'], place: { name: string; iso?: string },
+  ui: { flyFrom: (r: { x: number; y: number; width: number; height: number }, color: string, icon?: 'bookmark' | 'heart' | 'checkmark-circle', toTab?: number) => void; showStamp: (v: { name: string; iso?: string; country?: string; date: string }) => void },
+  c: ReturnType<typeof useTheme>['c'], place: { name: string; iso?: string; country?: string },
 ) {
   if (kind === 'visited') {
-    ui.showStamp({ name: place.name, iso: place.iso, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() });
+    ui.showStamp({ name: place.name, iso: place.iso, country: place.country, date: new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase() });
     return;
   }
   ref.current?.measureInWindow((x: number, y: number, width: number, height: number) => {
@@ -59,7 +59,7 @@ export function MarkButton({
     const next = toggle(placeId);
     if (next) {
       fire(); bump(kind === 'favorite' ? 1.5 : 1, kind === 'favorite' ? 10 : 0); success();
-      celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso });
+      celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso, country: place?.country });
     }
     toast(`${next ? cfg.msg[0] : cfg.msg[1]}${name ? `: ${name}` : ''}`);
   };
@@ -111,7 +111,7 @@ function useToggleKind(placeId: string, kind: Kind, ref: React.RefObject<any>, n
     if (next) {
       // Exaggeration: the heart is the smallest target, so it gets the biggest, tilted bump.
       fire(); bump(kind === 'favorite' ? 1.6 : kind === 'visited' ? 1.2 : 1, kind === 'favorite' ? 12 : 0); success();
-      celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso });
+      celebrate(kind, ref, { flyFrom, showStamp }, c, { name: place?.name ?? name ?? '', iso: place?.iso, country: place?.country });
     }
     toast(`${next ? msg[0] : msg[1]}${name ? `: ${name}` : ''}`);
   };

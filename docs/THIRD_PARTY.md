@@ -13,3 +13,9 @@
 - **What that means for Offto:** the loader is used inside the app as its loading animation, which the licence allows. Do not publish
   `DotLoader` or `dotLoader.ts` as a package, a template or a component library, and do not offer it as a standalone component. If that is ever wanted,
   ask the copyright holder for written permission first.
+
+## Fonts and sound
+
+- **Fraunces, Patrick Hand and Caveat** (`@expo-google-fonts/*`): SIL Open Font License 1.1. Free to use and bundle in an app.
+- **Hand-drawn icon paths** (`src/data/iconGlyphs.json`): traced from the Ionicons outlines (MIT) and redrawn with a wobble in code.
+- **Page-turn sound** (`assets/sounds/page-turn.wav`): synthesised by `scripts/make-page-sound.mjs` from filtered noise. No samples from anyone else.

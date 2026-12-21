@@ -87,3 +87,6 @@ export function pinDrop(t: number, height: number): { y: number; sx: number; sy:
   const sy = 1 - 0.3 * w;
   return { y: 0, sx: 1 / Math.sqrt(sy), sy };
 }
+
+/** Frames per second of the hand-drawn look. Stop motion is shot on twos, so it holds each drawing for a tenth of a second. */
+export const STOP_FPS = 10;

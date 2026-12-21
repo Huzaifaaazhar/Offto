@@ -6,11 +6,11 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { CountryStamp } from './CountryStamp';
 import { Icon } from '@/components/Icon';
 import { radius, useTheme } from '@/theme';
 import { useUI, type Rect } from '@/store/ui';
 import { bumpTab } from '@/lib/chrome';
-import { flagEmoji } from '@/lib/flags';
 import { thud } from '@/lib/haptics';
 import { Text } from './ui';
 import { easeExit, easeMove, springs } from './motion';
@@ -132,22 +132,17 @@ export function StampHost() {
   return (
     <View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center', paddingBottom: 80 }]} pointerEvents="none">
       <Animated.View style={[{ position: 'absolute', width: 196, height: 196, borderRadius: 98, borderWidth: 3, borderColor: ink }, shock]} />
-      <Animated.View
-        style={[
-          {
-            width: 196, height: 196, borderRadius: 98, borderWidth: 4, borderColor: ink, alignItems: 'center', justifyContent: 'center',
-            backgroundColor: c.surface, gap: 2, padding: 10,
-          },
-          box,
-        ]}
-      >
-        <View style={{ position: 'absolute', inset: 8, borderRadius: 90, borderWidth: 1.5, borderStyle: 'dashed', borderColor: ink }} />
-        <Icon name="checkmark-circle" size={34} color={ink} />
-        <Text variant="tiny" color={ink} style={{ letterSpacing: 3, fontSize: 15 }}>VISITED</Text>
-        <Text variant="small" color={ink} numberOfLines={2} style={{ textAlign: 'center', fontWeight: '700', paddingHorizontal: 18 }}>
-          {cur.iso ? `${flagEmoji(cur.iso)} ` : ''}{cur.name}
-        </Text>
-        <Text variant="tiny" color={ink}>{cur.date}</Text>
+      <Animated.View style={[{ width: 220, height: 220, alignItems: 'center', justifyContent: 'center' }, box]}>
+        {cur.iso ? (
+          <CountryStamp iso={cur.iso} country={cur.country ?? cur.name} date={cur.date} inked color={ink} size={220} />
+        ) : (
+          <View style={{ width: 196, height: 196, borderRadius: 98, borderWidth: 4, borderColor: ink, alignItems: 'center', justifyContent: 'center', backgroundColor: c.surface, gap: 2, padding: 10 }}>
+            <Icon name="checkmark-circle" size={34} color={ink} />
+            <Text variant="tiny" color={ink} style={{ letterSpacing: 3, fontSize: 15 }}>VISITED</Text>
+            <Text variant="small" color={ink} numberOfLines={2} style={{ textAlign: 'center', fontWeight: '700', paddingHorizontal: 18 }}>{cur.name}</Text>
+            <Text variant="tiny" color={ink}>{cur.date}</Text>
+          </View>
+        )}
       </Animated.View>
     </View>
   );

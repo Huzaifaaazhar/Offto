@@ -50,7 +50,7 @@ Mid-flight reversal of the `+` menu is built to work, but I have not scripted a 
 The first version used a cream background, a coral accent, system type, white cards with soft shadows and an icon
 in a coloured circle for every empty state. That is the default look of a generated app. The redesign replaces each of those:
 
-- **Type has a voice.** Instrument Serif for titles and place names, DM Sans for reading, DM Mono for the small print
+- **Type has a voice.** (Superseded: see "A travelling journal" at the end.) Instrument Serif for titles and place names, DM Sans for reading, DM Mono for the small print
   (kickers, counts, labels) that reads like a ticket stub. `type` and `fonts` in `theme/index.tsx`; the `Text` component maps a
   `fontWeight` to the right font file, because custom fonts ship one file per weight.
 - **No boxes by default.** Lists are rows with a hairline under them; sections are separated by whitespace and a serif heading.
@@ -242,3 +242,38 @@ How they follow the principles:
 - **Peak-end:** the first screen and the empty states are what people remember, so that is where the motion goes. Nothing loops.
 - **Reduce motion:** every scene shows its finished drawing and the launch is skipped.
 - **Maths:** `src/lib/graphicsMath.ts` holds the pure functions (windows, easings, curve length and heading, the pin drop). They are tested in `graphicsMath.test.ts`.
+
+## A travelling journal
+
+The app is a traveller's notebook, not a dashboard. The structure is the clean one (photo cards, a real map, itinerary cards with a
+time column, solid buttons with soft shadows) and the journal lives in the type, the lines and the motion. This section replaces the
+earlier type and palette notes where they disagree.
+
+**Type.** Three faces, all open-licence and loaded in `app/_layout.tsx`: Fraunces for titles and place names (`fonts.extra`,
+`fonts.bold`, italic), Patrick Hand for everything you read (`fonts.regular`), and Caveat for small handwritten notes (`variant="note"`,
+the `Note` component). Patrick Hand runs small, so the type scale is about 20% larger than it was.
+
+**Paper.** Warm paper (`#F3EEE3`), ink (`#1B1916`) and a quiet dot grid (`PaperGrid`, drawn by `Screen`). Dark mode is "night paper":
+the same ink turned cream on a deep warm brown. Per-place colour from the photo is unchanged.
+
+**Hand-drawn lines.** Icons come from `src/data/iconGlyphs.json` and are drawn twice with a repeatable wobble (`wobblePath`), one bold
+pass and one faint pass a hair off, so they look pen-drawn. Rules, connectors and doodles (`DashedRule`, `DottedLine`, `DoodleArrow`)
+are dashed or dotted. Nothing is outlined or hatched, and buttons stay solid.
+
+**Page turns.** Pushed screens (a place, a trip, a legal page) arrive as a leaf hinged on its left edge (`SwipeBack`, `lib/pageTurn.ts`):
+it stands up, turns flat and carries a shade and a paper edge. Going back, by button, edge swipe or hardware key, turns it back.
+Tab swipes are not page turns, because they happen far too often (frequency of use). A turn is about 380 ms, can be grabbed and
+released mid-way (interruptible), and holds back until the next page's colours are ready so the old page never flashes blank.
+Reduce motion cuts instead. A short paper sound (`assets/sounds/page-turn.wav`, synthesised by `scripts/make-page-sound.mjs`, no
+third-party samples) plays with each turn. **Settings, in the drawer, has a "Page-turn sound" switch**, on by default, and it follows
+the phone's silent switch.
+
+**Stop motion.** Motion graphics change at 10 frames a second (`STOP_FPS`, shot on twos) and the whole drawing trembles a hair between
+frames, like redrawn ink. The clock underneath stays smooth, so interrupted scenes continue from where they are. Stills and finished
+drawings do not shimmer. Reduce motion shows the finished drawing.
+
+**Stamps.** Every country has a stamp (`CountryStamp`, `lib/stampStyle.ts`): its code, name and, once visited, the date. The shape (round,
+oval, squared, hexagonal) and tilt depend only on the country, so a country always stamps the same way. On a place page it sits at the top
+of the photo: a faint dashed outline marked "not yet" until you have been there, then inked. Marking a place visited slams the large
+stamp onto the screen, and the small one follows it onto the page, squashing wide on impact and springing back. There is no passport screen for now.
+
