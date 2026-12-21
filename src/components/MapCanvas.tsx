@@ -7,12 +7,14 @@ import { PinDot } from './PinDot';
 import { boundsOf, clusterByGrid, mergeClose } from '@/lib/cluster';
 import { boundsAround } from '@/lib/nearby';
 import type { MapCanvasProps } from './mapTypes';
+import { HAS_NATIVE_MAP } from '@/lib/nativeMaps';
+import { MapCanvas as FallbackMapCanvas } from './MapCanvas.web';
 
 /**
  * Native map. Pin colour = your relationship to the place: wishlist, visited, or not saved.
  * Pins that would overlap at the current zoom are grouped into a numbered bubble; tap one to zoom in.
  */
-export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomInset, focus, home, fitHome, recenterKey = 0 }: MapCanvasProps) {
+function NativeMapCanvas({ places, stateOf, selectedId, onPressPlace, bottomInset, focus, home, fitHome, recenterKey = 0 }: MapCanvasProps) {
   const { c, mode } = useTheme();
   const ref = useRef<MapView>(null);
   const [region, setRegion] = useState<Region | null>(null);
@@ -95,4 +97,9 @@ export function MapCanvas({ places, stateOf, selectedId, onPressPlace, bottomIns
       })}
     </MapView>
   );
+}
+
+/** The real map where it can be drawn; otherwise the pin canvas, so a build without a Maps key still opens Explore. */
+export function MapCanvas(props: MapCanvasProps) {
+  return HAS_NATIVE_MAP ? <NativeMapCanvas {...props} /> : <FallbackMapCanvas {...props} />;
 }

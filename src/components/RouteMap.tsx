@@ -5,9 +5,11 @@ import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useTheme } from '@/theme';
 import { Text } from './ui';
 import type { RouteMapProps } from './routeTypes';
+import { HAS_NATIVE_MAP } from '@/lib/nativeMaps';
+import { RouteMap as FallbackRouteMap } from './RouteMap.web';
 
 /** Native route map: the pins in order joined by a line, fuel stops marked apart from the path. */
-export function RouteMap({ path, fuel, height }: RouteMapProps) {
+function NativeRouteMap({ path, fuel, height }: RouteMapProps) {
   const { c, mode } = useTheme();
   const ref = useRef<MapView>(null);
   const all = [...path, ...fuel];
@@ -39,4 +41,9 @@ export function RouteMap({ path, fuel, height }: RouteMapProps) {
       </MapView>
     </View>
   );
+}
+
+/** The real map where it can be drawn; otherwise the plain route canvas (see nativeMaps.ts). */
+export function RouteMap(props: RouteMapProps) {
+  return HAS_NATIVE_MAP ? <NativeRouteMap {...props} /> : <FallbackRouteMap {...props} />;
 }

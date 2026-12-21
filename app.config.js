@@ -7,6 +7,8 @@ module.exports = ({ config }) => {
   const mapsKey = process.env.GOOGLE_MAPS_API_KEY;
   return {
     ...config,
+    // The app reads this to know whether Android's Google map can be drawn (see src/lib/nativeMaps.ts).
+    extra: { ...(config.extra ?? {}), hasMapsKey: Boolean(mapsKey) },
     plugins: [
       ...(config.plugins ?? []),
       ...(mapsKey ? [['react-native-maps', { androidGoogleMapsApiKey: mapsKey }]] : []),
