@@ -11,6 +11,8 @@ module.exports = ({ config }) => {
     extra: { ...(config.extra ?? {}), hasMapsKey: Boolean(mapsKey) },
     plugins: [
       ...(config.plugins ?? []),
+      // Test builds only (OFFTO_CRASH_SCREEN=1): shows a crash on screen with its details. See plugins/withCrashScreen.js.
+      './plugins/withCrashScreen',
       ...(mapsKey ? [['react-native-maps', { androidGoogleMapsApiKey: mapsKey }]] : []),
     ],
   };
