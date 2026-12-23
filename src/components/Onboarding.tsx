@@ -87,7 +87,7 @@ export function Onboarding() {
         style={{ flex: 1 }}
       >
         {intro.map((s, i) => <IntroPage key={s.title} i={i} W={W} H={H} x={x} step={s} active={page === i} />)}
-        <TastePage W={W} x={x} i={intro.length} kinds={kinds} setKinds={setKinds} />
+        <TastePage W={W} H={H} x={x} i={intro.length} kinds={kinds} setKinds={setKinds} />
       </Animated.ScrollView>
 
       <View style={{ height: hit.primary, marginBottom: insets.bottom + space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md }}>
@@ -154,7 +154,7 @@ function IntroPage({ i, W, H, x, step, active }: { i: number; W: number; H: numb
   );
 }
 
-function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { value: number }; kinds: string[]; setKinds: (k: string[]) => void }) {
+function TastePage({ i, W, H, x, kinds, setKinds }: { i: number; W: number; H: number; x: { value: number }; kinds: string[]; setKinds: (k: string[]) => void }) {
   const { c } = useTheme();
   const st = useLayerStyle(i, W, x, 40);
   const places = useApp((s) => s.places);
@@ -166,8 +166,10 @@ function TastePage({ i, W, x, kinds, setKinds }: { i: number; W: number; x: { va
   const added = Object.values(marks).filter((m) => m.wishlist).length;
   const tileW = (W - space.xl * 2 - space.sm) / 2;
 
+  // As tall as the space between Skip and the arrow. Without a height of its own the page grows to its content, the pager clips it,
+  // and the list inside never has anything to scroll.
   return (
-    <View style={{ width: W }}>
+    <View style={{ width: W, height: H || undefined }}>
       <Animated.View style={[{ flex: 1 }, st]}>
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: space.xl, gap: space.lg }} showsVerticalScrollIndicator={false} nestedScrollEnabled>
           <View style={{ gap: 4 }}>
