@@ -12,7 +12,7 @@ import { usePlaceTheme } from '@/lib/placeTheme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { EMPTY_MARK, bestMonthLabelIndexes, monthVotes } from '@/store/selectors';
-import { fmtDuration } from '@/lib/format';
+import { fmtDuration, monthRanges } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
 import { KIND_BY_KEY } from '@/lib/kinds';
 import { enrich } from '@/lib/discover';
@@ -26,12 +26,12 @@ import { tiltX, tiltY, useTiltSource } from '@/lib/tilt';
 import { FixPinSheet } from '@/components/FixPinSheet';
 import { BestTimeChart } from '@/components/BestTimeChart';
 import { PostCard } from '@/components/PostCard';
-import { monthRanges } from '@/components/PlacePreview';
 import { MaskReveal } from '@/components/motion';
 import { PlaceStamp } from '@/components/CountryStamp';
 import { SwipeBack, useTurnHold } from '@/components/SwipeBack';
 import { carouselLock } from '@/lib/chrome';
 import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
+import { RubberSheet } from '@/components/RubberSheet';
 import { photoSource } from '@/data/localPhotos';
 
 /** The floating action bar is 52pt buttons with 6pt of padding, so it is 64pt tall and its corner is half of that. */
@@ -85,6 +85,7 @@ function PlaceBody({ shade }: { shade: string }) {
   const win = useWindowDimensions();
   const place = useApp((s) => s.places[id]);
   const [pinOpen, setPinOpen] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
   const [creditsOpen, setCreditsOpen] = useState(false);
   const posts = useApp((s) => s.posts);
   const saves = useApp((s) => s.saves);
@@ -227,20 +228,27 @@ function PlaceBody({ shade }: { shade: string }) {
               <Button label="Open map" icon="location" kind="soft" size="md" onPress={() => Linking.openURL(googleMapsUrl(place))} style={{ flex: 1 }} />
               <Button label="Directions" icon="navigate" kind="soft" size="md" onPress={() => Linking.openURL(googleDirectionsUrl(place))} style={{ flex: 1 }} />
             </View>
-            <Button label={place.pinSource === 'you' || !place.approx ? 'Fix this pin' : 'Set the exact pin'} icon="pin-outline" kind="ghost" size="md" onPress={() => setPinOpen(true)} full />
           </Card>
 
-          <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-              <View>
-                <Text variant="note" faint>best time to go</Text>
-                <Text variant="title">{monthRanges(best)}</Text>
+          {best.length > 0 ? (
+            <Card flat style={{ paddingVertical: space.lg, gap: space.md }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <View>
+                  <Text variant="note" faint>best time to go</Text>
+                  <Text variant="title">{monthRanges(best)}</Text>
+                </View>
+                <Button label="Add yours" size="md" kind="soft" icon="add" onPress={() => openCompose(id)} />
               </View>
-              <Button label="Add yours" size="md" kind="soft" icon="add" onPress={() => openCompose(id)} />
-            </View>
-            <BestTimeChart votes={votes} />
-            <Text variant="tiny" faint>Based on {votes.reduce((a, b) => a + (b > 0 ? 1 : 0), 0) ? `${place.bestMonths.length ? 'Guide + ' : ''}${mine.filter((p) => p.type === 'best_time').length} traveller votes` : 'No votes yet'}</Text>
-          </Card>
+              <BestTimeChart votes={votes} />
+              <Text variant="tiny" faint>{`Based on ${place.bestMonths.length ? 'guide + ' : ''}${mine.filter((p) => p.type === 'best_time').length} traveller votes`}</Text>
+            </Card>
+          ) : (
+            <Tap onPress={() => openCompose(id)} accessibilityRole="button" accessibilityLabel="Add the best time to go" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
+              <Icon name="calendar-outline" size={18} color={c.textMuted} />
+              <Text variant="body" muted style={{ flex: 1 }}>Know the best time to go? Add it</Text>
+              <Icon name="add" size={18} color={c.textMuted} />
+            </Tap>
+          )}
 
           {reels.length > 0 && (
             <View style={{ gap: space.sm }}>
@@ -253,6 +261,24 @@ function PlaceBody({ shade }: { shade: string }) {
                 </Card>
               ))}
             </View>
+          )}
+
+          {mine.length > 0 ? (
+            <View style={{ gap: space.md }}>
+              <Text variant="title">From travellers</Text>
+              <Segmented
+                value={filter} onChange={setFilter}
+                options={[{ value: 'all', label: 'All' }, { value: 'tip', label: 'Tips' }, { value: 'timing', label: 'Timing' }, { value: 'review', label: 'Reviews' }]}
+              />
+              {shown.map((p) => <PostCard key={p.id} post={p} showPlace={false} />)}
+              {shown.length === 0 && <Text variant="body" muted>Nothing under this filter yet.</Text>}
+            </View>
+          ) : (
+            <Tap onPress={() => openCompose(id)} accessibilityRole="button" accessibilityLabel="Be the first to share something about this place" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 44 }}>
+              <Icon name="chatbubble-ellipses-outline" size={18} color={c.textMuted} />
+              <Text variant="body" muted style={{ flex: 1 }}>Be the first to share a tip or a review</Text>
+              <Icon name="add" size={18} color={c.textMuted} />
+            </Tap>
           )}
 
           {(place.sourceUrl || place.photoCredit) && (
@@ -279,17 +305,6 @@ function PlaceBody({ shade }: { shade: string }) {
             </View>
           )}
 
-          <View style={{ gap: space.md }}>
-            <Text variant="title">From travellers</Text>
-            <Segmented
-              value={filter} onChange={setFilter}
-              options={[{ value: 'all', label: 'All' }, { value: 'tip', label: 'Tips' }, { value: 'timing', label: 'Timing' }, { value: 'review', label: 'Reviews' }]}
-            />
-            {shown.map((p) => <PostCard key={p.id} post={p} showPlace={false} />)}
-            {shown.length === 0 && (
-              <View><EmptyState icon="chatbubble-ellipses-outline" title="Nobody has posted about this place" body="Share a tip, the best time or a review." action="Write a post" onAction={() => openCompose(id)} /></View>
-            )}
-          </View>
         </View>
         </View>
       </Animated.ScrollView>
@@ -324,6 +339,12 @@ function PlaceBody({ shade }: { shade: string }) {
           <IconButton name="chevron-back" label="Back" color="#111114" onPress={() => router.back()} />
         </View>
       </View>
+      <View style={{ position: 'absolute', top: insets.top + space.sm, right: space.sm }}>
+        <View style={{ borderRadius: 24, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(255,255,255,0.5)' }}>
+          <Glass tone="light" />
+          <IconButton name="ellipsis-horizontal" label="More" color="#111114" onPress={() => setMoreOpen(true)} />
+        </View>
+      </View>
 
       {/* Primary actions float at the bottom edge, in the thumb zone, in the same ink pill as the tab bar. */}
       <View pointerEvents="box-none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + 12 }}>
@@ -341,6 +362,16 @@ function PlaceBody({ shade }: { shade: string }) {
       </View>
       {/* The hero is a dark-scrimmed photo, so the clock and battery are white while this page is open. */}
       <StatusBar style="light" />
+      <RubberSheet open={moreOpen} onClose={() => setMoreOpen(false)} title="More" maxFraction={0.5}>
+        <Tap
+          onPress={() => { setMoreOpen(false); setTimeout(() => setPinOpen(true), 260); }}
+          accessibilityRole="button" accessibilityLabel={place.pinSource === 'you' || !place.approx ? 'Fix this pin' : 'Set the exact pin'}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 56 }}
+        >
+          <Icon name="pin-outline" size={22} color={c.text} />
+          <Text variant="body" style={{ flex: 1 }}>{place.pinSource === 'you' || !place.approx ? 'Fix this pin' : 'Set the exact pin'}</Text>
+        </Tap>
+      </RubberSheet>
       <FixPinSheet placeId={id} open={pinOpen} onClose={() => setPinOpen(false)} />
       {void mark}
     </View>

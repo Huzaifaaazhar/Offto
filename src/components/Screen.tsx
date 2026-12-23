@@ -4,7 +4,6 @@ import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-na
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { space, useTheme } from '@/theme';
 import { carouselLock, usePageScroll } from '@/lib/chrome';
-import { MenuButton } from '@/shell/MenuButton';
 import { MaskReveal } from './motion';
 import { Text } from './ui';
 import { PaperGrid } from './Doodle';
@@ -57,7 +56,7 @@ export function Screen({
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, top: 0, height: top + BAR }}>
       <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: c.tabBar, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.border }, blur, barBg]} />
       <View style={{ position: 'absolute', left: space.sm, right: space.sm, top, height: BAR, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <MenuButton />
+        <View style={{ minWidth: 48 }} />
         <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 64, right: 64, alignItems: 'center' }, barTitle]}>
           <Text variant="serifSm" numberOfLines={1}>{titleItalic ? `${title} ${titleItalic}` : title}</Text>
         </Animated.View>

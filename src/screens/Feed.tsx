@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { displayName } from '@/lib/names';
 import { StyleSheet, View, useWindowDimensions } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -17,7 +17,8 @@ import { buildFacets } from '@/lib/search';
 import { HScroll, Screen } from '@/components/Screen';
 import { PlaceRow, PlaceTile } from '@/components/PlaceCard';
 import { PostCard } from '@/components/PostCard';
-import { Button, EmptyState, SectionHeader, Tap, Text } from '@/components/ui';
+import { Button, Chip, IconButton, SectionHeader, Tap, Text } from '@/components/ui';
+import { YourPlaces, type YourTab } from '@/components/YourPlaces';
 import { DoodleArrow } from '@/components/Doodle';
 import { Note } from '@/components/Note';
 import { useStagger } from '@/components/motion';
@@ -37,7 +38,6 @@ export default function Feed() {
   const saves = useApp((s) => s.saves);
   const trips = useApp((s) => s.trips);
   const posts = useApp((s) => s.posts);
-  const openSave = useUI((s) => s.openSave);
   const setIntent = useUI((s) => s.setExploreIntent);
   const setTab = useUI((s) => s.setTab);
   const focusSearch = useUI((s) => s.focusSearch);
@@ -64,9 +64,25 @@ export default function Feed() {
 
   const upNext = useMemo(() => nextUp(trips, todayISO()), [trips]);
   const hero = goodNow[Math.floor((new Date().getDate() * 7) % Math.max(1, goodNow.length))];
+  const monthName = MONTH[month - 1].charAt(0) + MONTH[month - 1].slice(1).toLowerCase();
+
+  // Ideas for you: one place for everything to browse, a chip each. A chip with nothing behind it is not shown.
+  const ideaChips = [
+    goodNow.length > 0 && { key: 'now' as const, label: `Best in ${monthName}`, icon: 'sunny-outline' as const },
+    { key: 'near' as const, label: 'Near you', icon: 'navigate-outline' as const },
+    facets.countries.length > 0 && { key: 'countries' as const, label: 'Countries', icon: 'flag-outline' as const },
+    facets.kinds.length > 0 && { key: 'love' as const, label: 'What you love', icon: 'heart-outline' as const },
+    posts.length > 0 && { key: 'posts' as const, label: 'From travellers', icon: 'chatbubble-outline' as const },
+  ].filter(Boolean) as { key: 'now' | 'near' | 'countries' | 'love' | 'posts'; label: string; icon: any }[];
+  const [idea, setIdea] = useState<'now' | 'near' | 'countries' | 'love' | 'posts'>(ideaChips[0].key);
+  const [yourTab, setYourTab] = useState<YourTab>('wishlist');
+  const ideaNow = ideaChips.some((x) => x.key === idea) ? idea : ideaChips[0].key;
   let i = 0;
   return (
-    <Screen title="Where to" titleItalic="next?" doodle={<DoodleArrow style={{ position: 'absolute', right: 14, top: -22 }} />}>
+    <Screen
+      title="Where to" titleItalic="next?" doodle={<DoodleArrow style={{ position: 'absolute', right: 14, top: -22 }} />}
+      right={<IconButton name="settings" label="Settings" onPress={() => router.push('/settings')} />}
+    >
       <Reveal i={i++}>
         <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>
           <Tap
@@ -119,23 +135,18 @@ export default function Feed() {
           </View>
         </Reveal>
       )}
-      {wishlist.length === 0 && (
-        <Reveal i={i++}>
-          <View style={{ marginHorizontal: space.lg, marginBottom: space.xl }}>
-            <EmptyState
-              scene="reel" tab={0}
-              title="Your saved reels have nowhere to go yet" body="Paste a reel link and pick its place. It lands on your map."
-              action="Save your first place" onAction={() => openSave()}
-            />
-          </View>
-        </Reveal>
-      )}
+      <Reveal i={i++}>
+        <View style={{ marginBottom: space.xl }}>
+          <YourPlaces tab={yourTab} onTab={setYourTab} />
+        </View>
+      </Reveal>
 
-      {waitingReels > 0 && (
+      {waitingReels > 0 && yourTab !== 'reels' && (
         <Reveal i={i++}>
           <View style={{ paddingHorizontal: space.lg, marginBottom: space.xl }}>
             <Tap
-              onPress={() => setTab(3)}
+              onPress={() => setYourTab('reels')}
+              accessibilityRole="button" accessibilityLabel={`${waitingReels} reels waiting for a place`}
               style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, borderRadius: radius.lg, padding: space.lg, minHeight: 72, backgroundColor: c.accent }}
             >
               <Text variant="display" color={c.onAccent} style={{ fontSize: 44, lineHeight: 46 }}>{waitingReels}</Text>
@@ -148,98 +159,65 @@ export default function Feed() {
         </Reveal>
       )}
 
-      {wishlist.length > 0 && (
-        <Reveal i={i++}>
-          <View style={{ marginBottom: space.xl }}>
-            <SectionHeader title="Waiting for you" action="See all" onAction={() => setTab(3)} />
-            <HScroll>{wishlist.slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} />)}</HScroll>
-          </View>
-        </Reveal>
-      )}
-
-      {hero && (
-        <Reveal i={i++}>
-          <View style={{ marginBottom: space.xl }}>
-            <SectionHeader title={`Best in ${MONTH[month - 1].charAt(0) + MONTH[month - 1].slice(1).toLowerCase()}`} />
-            <View style={{ paddingHorizontal: space.lg }}>
-              <PlaceTile place={hero} width={win.width - space.lg * 2} />
-            </View>
-          </View>
-        </Reveal>
-      )}
-
       <Reveal i={i++}>
         <View style={{ marginBottom: space.xl }}>
-          <SectionHeader title="Near you" />
-          <View style={{ paddingHorizontal: space.lg }}>
-            {near.length > 0 ? (
-              near.map(({ p, d }) => <PlaceRow key={p.id} place={p} distanceKm={d} />)
-            ) : (
-              <Button
-                label={geo.status === 'asking' ? 'Finding you…' : geo.status === 'denied' ? 'Location is off. Allow it in Settings' : 'Show saved places near me'}
-                icon="navigate" kind="soft" onPress={() => geo.request()} full
-              />
+          <SectionHeader title="Ideas for you" />
+          <HScroll gap={space.sm}>
+            {ideaChips.map((x) => <Chip key={x.key} label={x.label} icon={x.icon} active={ideaNow === x.key} onPress={() => setIdea(x.key)} />)}
+          </HScroll>
+          <View style={{ marginTop: space.lg }}>
+            {ideaNow === 'now' && (
+              <View style={{ gap: space.lg }}>
+                {hero && <View style={{ paddingHorizontal: space.lg }}><PlaceTile place={hero} width={win.width - space.lg * 2} /></View>}
+                {goodNow.length > 1 && <HScroll>{goodNow.filter((p) => p.id !== hero?.id).slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} width={176} />)}</HScroll>}
+              </View>
             )}
-          </View>
-        </View>
-      </Reveal>
-
-      {facets.countries.length > 0 && (
-        <Reveal i={i++}>
-          <View style={{ marginBottom: space.xl }}>
-            <SectionHeader title="By country" action="Map" onAction={() => goExplore({})} />
-            <HScroll gap={0}>
-              {topCountries.map((x) => (
-                <Tap
-                  key={x.iso} onPress={() => goExplore({ iso: [x.iso] })} accessibilityLabel={`${x.name}, ${x.count} places`}
-                  style={{ paddingRight: space.lg, marginRight: space.lg, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.border, flexDirection: 'row', alignItems: 'center', gap: 8, height: 56 }}
-                >
-                  <Text variant="title" style={{ fontSize: 30, lineHeight: 34 }}>{flagEmoji(x.iso)}</Text>
-                  <View>
-                    <Text variant="serifSm" numberOfLines={2}>{displayName(x)}</Text>
-                    <Text variant="tiny" faint>{`${x.count} places`}</Text>
-                  </View>
-                </Tap>
-              ))}
-            </HScroll>
-          </View>
-        </Reveal>
-      )}
-
-      {facets.kinds.length > 0 && (
-        <Reveal i={i++}>
-          <View style={{ marginBottom: space.xl }}>
-            <SectionHeader title="Find by what you love" />
-            <View style={{ paddingHorizontal: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
-              {facets.kinds.slice(0, 8).map((k) => (
-                <Tap
-                  key={k.key} onPress={() => goExplore({ kinds: [k.key] })} accessibilityLabel={`${KIND_BY_KEY[k.key]?.label}, ${k.count} places`}
-                  style={{ height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: c.text }}
-                >
-                  <Icon name={KIND_BY_KEY[k.key]?.icon ?? 'location-outline'} size={16} color={c.text} />
-                  <Text variant="small" style={{ fontWeight: '600' }}>{KIND_BY_KEY[k.key]?.label ?? k.key}</Text>
-                </Tap>
-              ))}
-            </View>
-          </View>
-        </Reveal>
-      )}
-
-      {goodNow.length > 1 && (
-        <Reveal i={i++}>
-          <View style={{ marginBottom: space.xl }}>
-            <SectionHeader title="Also good right now" />
-            <HScroll>{goodNow.filter((p) => p.id !== hero?.id).slice(0, 8).map((p) => <PlaceTile key={p.id} place={p} width={176} />)}</HScroll>
-          </View>
-        </Reveal>
-      )}
-
-      <Reveal i={i++}>
-        <View>
-          <SectionHeader title="From travellers" />
-          <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
-            {posts.slice(0, 12).map((p) => <PostCard key={p.id} post={p} />)}
-            {posts.length === 0 && <Text variant="body" muted>No posts yet. Open a place and share what you know.</Text>}
+            {ideaNow === 'near' && (
+              <View style={{ paddingHorizontal: space.lg }}>
+                {near.length > 0 ? (
+                  near.map(({ p, d }) => <PlaceRow key={p.id} place={p} distanceKm={d} />)
+                ) : (
+                  <Button
+                    label={geo.status === 'asking' ? 'Finding you…' : geo.status === 'denied' ? 'Location is off. Allow it in Settings' : 'Show saved places near me'}
+                    icon="navigate" kind="soft" onPress={() => geo.request()} full
+                  />
+                )}
+              </View>
+            )}
+            {ideaNow === 'countries' && (
+              <HScroll gap={0}>
+                {topCountries.map((x) => (
+                  <Tap
+                    key={x.iso} onPress={() => goExplore({ iso: [x.iso] })} accessibilityLabel={`${x.name}, ${x.count} places`}
+                    style={{ paddingRight: space.lg, marginRight: space.lg, borderRightWidth: StyleSheet.hairlineWidth, borderRightColor: c.border, flexDirection: 'row', alignItems: 'center', gap: 8, height: 56 }}
+                  >
+                    <Text variant="title" style={{ fontSize: 30, lineHeight: 34 }}>{flagEmoji(x.iso)}</Text>
+                    <View>
+                      <Text variant="serifSm" numberOfLines={2}>{displayName(x)}</Text>
+                      <Text variant="tiny" faint>{`${x.count} places`}</Text>
+                    </View>
+                  </Tap>
+                ))}
+              </HScroll>
+            )}
+            {ideaNow === 'love' && (
+              <View style={{ paddingHorizontal: space.lg, flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                {facets.kinds.slice(0, 8).map((k) => (
+                  <Tap
+                    key={k.key} onPress={() => goExplore({ kinds: [k.key] })} accessibilityLabel={`${KIND_BY_KEY[k.key]?.label}, ${k.count} places`}
+                    style={{ height: 44, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: 8, borderWidth: 1, borderColor: c.text }}
+                  >
+                    <Icon name={KIND_BY_KEY[k.key]?.icon ?? 'location-outline'} size={16} color={c.text} />
+                    <Text variant="small" style={{ fontWeight: '600' }}>{KIND_BY_KEY[k.key]?.label ?? k.key}</Text>
+                  </Tap>
+                ))}
+              </View>
+            )}
+            {ideaNow === 'posts' && (
+              <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
+                {posts.slice(0, 12).map((p) => <PostCard key={p.id} post={p} />)}
+              </View>
+            )}
           </View>
         </View>
       </Reveal>

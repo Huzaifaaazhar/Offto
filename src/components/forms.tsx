@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Linking, View } from 'react-native';
 import { hit, radius, space, useTheme } from '@/theme';
-import { COMMON_CURRENCIES, MONTHS, addDaysISO, fmtDay, fmtTime, mapsPinUrl, normCurrency, parseLatLng, todayISO } from '@/lib/format';
+import { COMMON_CURRENCIES, MONTHS, addDaysISO, fmtDay, fmtTime, isoToDmy, mapsPinUrl, normCurrency, parseDmy, parseLatLng, todayISO } from '@/lib/format';
 import type { Pin, Place, Split } from '@/data/types';
 import { newRow, minutesNow, type PinRow } from '@/lib/ride';
 import { norm } from '@/lib/search';
@@ -126,9 +126,33 @@ export function OptionalTime({ label, value, onChange, fallback = 9 * 60 }: { la
 }
 
 /** A date that can be left out, moved a day at a time. The quick chip jumps to `anchor` plus `chipOffset` days. */
+/**
+ * A date typed as day/month/year, for dates far from today (a trip last year). It adds the slashes as you type, shows the day it
+ * means ("Thu 14 Mar 2024") once it is a real date, and says so when it is not. Numbers only, so the phone shows its number pad.
+ */
+export function DateTyped({ value, onChange }: { value: string | undefined; onChange: (v: string | undefined) => void }) {
+  const { c } = useTheme();
+  const [text, setText] = useState(value ? isoToDmy(value) : '');
+  const set = (raw: string) => {
+    const d = raw.replace(/\D/g, '').slice(0, 8);
+    const t = d.length > 4 ? `${d.slice(0, 2)}/${d.slice(2, 4)}/${d.slice(4)}` : d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d;
+    setText(t);
+    onChange(parseDmy(t));
+  };
+  const iso = parseDmy(text);
+  return (
+    <View style={{ gap: 4 }}>
+      <Input value={text} onChangeText={set} placeholder="DD/MM/YYYY" keyboardType="number-pad" maxLength={10} accessibilityLabel="Date as day, month, year" />
+      {text.length === 10 && !iso
+        ? <Text variant="small" color={c.warning}>That is not a real date.</Text>
+        : iso ? <Text variant="small" muted>{fmtDay(iso)}</Text> : null}
+    </View>
+  );
+}
+
 export function OptionalDate({
-  label, value, onChange, anchor, anchorLabel = 'Today', chipOffset = 0,
-}: { label: string; value: string | undefined; onChange: (v: string | undefined) => void; anchor?: string; anchorLabel?: string; chipOffset?: number }) {
+  label, value, onChange, anchor, anchorLabel = 'Today', chipOffset = 0, typed,
+}: { label: string; value: string | undefined; onChange: (v: string | undefined) => void; anchor?: string; anchorLabel?: string; chipOffset?: number; /** Type the date instead of stepping days, for dates far from today. */ typed?: boolean }) {
   const base = anchor ?? todayISO();
   const quick = addDaysISO(base, chipOffset);
   const offset = value ? Math.round((new Date(value + 'T00:00:00').getTime() - new Date(quick + 'T00:00:00').getTime()) / 86400000) : 0;
@@ -138,7 +162,8 @@ export function OptionalDate({
         <Chip label="Not set" active={!value} onPress={() => onChange(undefined)} />
         <Chip label={anchorLabel} active={value === quick} onPress={() => onChange(quick)} />
       </View>
-      {value && <Stepper value={offset} onChange={(n) => onChange(addDaysISO(quick, n))} step={1} format={() => fmtDay(value)} min={-3650} max={3650} />}
+      {value && !typed && <Stepper value={offset} onChange={(n) => onChange(addDaysISO(quick, n))} step={1} format={() => fmtDay(value)} min={-3650} max={3650} />}
+      {typed && <DateTyped value={value} onChange={(v) => v && onChange(v)} />}
     </Field>
   );
 }

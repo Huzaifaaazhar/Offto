@@ -15,7 +15,6 @@ import { SnapSheet } from '@/components/SnapSheet';
 import { PlaceRow } from '@/components/PlaceCard';
 import { FilterSheet, NO_FILTERS, filterCount, type Filters } from '@/components/FilterSheet';
 import { Chip, EmptyState, Skeleton, Tap, Text } from '@/components/ui';
-import { MenuButton } from '@/shell/MenuButton';
 import { LocationGate } from '@/components/LocationGate';
 import { useGeo } from '@/hooks/useGeo';
 import { aroundRadiusKm, fmtRadius, nearestPlaces } from '@/lib/nearby';
@@ -32,7 +31,9 @@ type Mode = 'all' | 'wishlist' | 'visited';
  */
 export default function Explore() {
   const status = useGeo((s) => s.status);
-  return status === 'granted' ? <ExploreMap /> : <LocationGate />;
+  const manual = useGeo((s) => s.manual);
+  // The map opens when location is allowed, or when a city or place was searched for instead.
+  return status === 'granted' || manual ? <ExploreMap /> : <LocationGate />;
 }
 
 function ExploreMap() {
@@ -55,9 +56,15 @@ function ExploreMap() {
   const [live, setLive] = useState<Place[]>([]);
   const [liveBusy, setLiveBusy] = useState(false);
   const [recenter, setRecenter] = useState(0);
-  const geoPos = useGeo((s) => s.pos);
+  const phonePos = useGeo((s) => s.pos);
+  const manual = useGeo((s) => s.manual);
+  const setManual = useGeo((s) => s.setManual);
   const geoStatus = useGeo((s) => s.status);
-  const located = geoStatus === 'granted' && !!geoPos;
+  // A searched city wins over where the phone is: the traveller asked to look there.
+  const geoPos = manual ?? phonePos;
+  const located = !!geoPos && (!!manual || geoStatus === 'granted');
+  const setCitySearch = useUI((s) => s.setCitySearch);
+  const here = manual ? manual.name : 'you';
 
   // Feed chips ("Scotland", "Castles") land here with an intent; apply it once.
   useEffect(() => {
@@ -161,9 +168,10 @@ function ExploreMap() {
       />
       {/* Few controls on the map (Hick's law): the menu and the three lists. Search and Filters live at the bottom, in thumb reach. */}
       <View style={{ position: 'absolute', top: insets.top + space.sm, left: space.md, right: space.lg, flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
-        <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
-          <MenuButton center />
-        </View>
+        <Tap onPress={() => setCitySearch(true)} accessibilityRole="button" accessibilityLabel="Search a city or place"
+          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
+          <Icon name="search" size={22} color={c.text} />
+        </Tap>
         <Chip label="All" active={mode === 'all'} onPress={() => setMode('all')} />
         <Chip label="Wishlist" icon="bookmark" active={mode === 'wishlist'} onPress={() => setMode('wishlist')} />
         <Chip label="Visited" icon="checkmark-circle" active={mode === 'visited'} onPress={() => setMode('visited')} tint={c.visited} />
@@ -176,7 +184,7 @@ function ExploreMap() {
             <View style={{ gap: space.sm }}>
               <Text variant="note" faint style={{ fontSize: 22, lineHeight: 25 }}>
                 {nearList
-                  ? `around you, about ${fmtRadius(aroundKm)}. zoom out for more`
+                  ? `around ${here}, about ${fmtRadius(aroundKm)}. zoom out for more`
                   : `${shownLocal.length} ${shownLocal.length === 1 ? 'place' : 'places'}${mode !== 'all' ? `, ${mode}` : ''}`}
               </Text>
               {(chips.length > 0 || understood) && (
@@ -285,7 +293,7 @@ function ExploreMap() {
       </Animated.View>
 
       {located && (
-        <Tap onPress={() => { setRecenter((n) => n + 1); setSelected(null); }} accessibilityLabel="Back to my location"
+        <Tap onPress={() => { setManual(null); setRecenter((n) => n + 1); setSelected(null); }} accessibilityLabel={manual ? 'Back to my location' : 'Centre on my location'}
           style={{ position: 'absolute', right: space.lg, top: insets.top + space.sm + 58, width: 46, height: 46, borderRadius: 23, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', borderWidth: StyleSheet.hairlineWidth, borderColor: c.border }}>
           <Icon name="locate" size={22} color={c.visited} />
         </Tap>

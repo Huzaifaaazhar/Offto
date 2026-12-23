@@ -25,7 +25,7 @@ const FLIGHT_MS = 440; // under the 400ms response budget plus the tab's own pop
 /**
  * Origin awareness + arcs + follow through + secondary action, in one move. When you save a place, a dot leaves the
  * exact button you pressed, travels along an arc (it rises first, then drops in, so it never moves in a straight line),
- * shrinks as it goes, and lands in the "You" tab, which pops. Nothing waits for it: the wishlist state was already saved.
+ * shrinks as it goes, and lands in the Home tab, which pops. Nothing waits for it: the wishlist state was already saved.
  */
 export function FlightHost() {
   const flight = useUI((s) => s.flight);
@@ -43,10 +43,10 @@ export function FlightHost() {
     });
   }, [flight?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Where the destination tab is: the pill is centred, 4 equal slots, "+" to its right.
+  // Where the destination tab is: the pill is centred, 3 equal slots, "+" to its right.
   const PLUS = 62, GAP = 10, SIDE = 16;
   const pillW = win.width - SIDE * 2 - GAP - PLUS;
-  const slot = pillW / 4;
+  const slot = pillW / 3;
   const to = (tab: number) => ({ x: SIDE + slot * (tab + 0.5), y: win.height - insets.bottom - 12 - 32 });
 
   const style = useAnimatedStyle(() => {

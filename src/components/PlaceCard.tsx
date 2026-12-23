@@ -6,7 +6,7 @@ import { View } from 'react-native';
 import { Icon } from '@/components/Icon';
 import type { Place } from '@/data/types';
 import { elevation, innerRadius, radius, space, useTheme } from '@/theme';
-import { useUI } from '@/store/ui';
+import { router } from 'expo-router';
 import { fmtDistance } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
 import { KIND_BY_KEY } from '@/lib/kinds';
@@ -17,15 +17,12 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { tiltX, tiltY, useTiltSource } from '@/lib/tilt';
 import { Tap, Text } from './ui';
 
-/** Measures the card on press so the preview can grow out of exactly this element. */
+/** A card goes straight to its place page: one tap, no panel in between. */
 export function useExpandFrom(placeId: string, borderRadius: number, beforeOpen?: () => void) {
   const ref = useRef<any>(null);
-  const open = useUI((s) => s.openPreview);
   const press = () => {
     beforeOpen?.();
-    ref.current?.measureInWindow((x: number, y: number, width: number, height: number) => {
-      open(placeId, { x, y, width, height });
-    });
+    router.push({ pathname: '/place/[id]', params: { id: placeId } });
   };
   void borderRadius;
   return { ref, press };

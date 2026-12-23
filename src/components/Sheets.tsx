@@ -19,7 +19,8 @@ import { Image } from 'expo-image';
 import { Icon } from '@/components/Icon';
 import { RubberSheet, SheetFooter } from './RubberSheet';
 import { Button, Chip, Input, Tap, Text } from './ui';
-import { CurrencyField, Field, MonthGrid, OptionalDate, OptionalTime, PinField, PinsField, PriceField, SplitField, Stars, Stepper } from './forms';
+import { CurrencyField, DateTyped, Field, MonthGrid, OptionalDate, OptionalTime, PinField, PinsField, PriceField, SplitField, Stars, Stepper } from './forms';
+import { effectiveStatus } from '@/lib/tripStatus';
 import { PulseRing, usePulse } from './motion';
 
 /* ------------------------------ Write a post ------------------------------ */
@@ -298,7 +299,8 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
     nextDay: rideInfo?.nextDay ?? existing?.drive?.nextDay ?? false, connection: rideInfo?.connection ?? false, ref: rideInfo?.ref ?? existing?.drive?.ref ?? existing?.stay?.ref ?? '',
     checkIn: existing?.stay?.checkIn ?? (kind === 'stay' ? day?.date : undefined), checkOut: existing?.stay?.checkOut,
     mode: existing?.move?.mode ?? 'cab', mFrom: existing?.move?.from ?? ed.from ?? '', mTo: existing?.move?.to ?? ed.to ?? '',
-    visited: existing?.visited ?? false, skipped: existing?.skipped ?? false, actualStart: existing?.actualStart,
+    // A stop added to a trip that is already over starts as done: the traveller is writing down what happened.
+    visited: existing?.visited ?? (!existing && !!trip && effectiveStatus(trip, todayISO()) === 'done'), skipped: existing?.skipped ?? false, actualStart: existing?.actualStart,
     actualMin: existing?.actualMin ?? existing?.durationMin ?? seed?.typicalMinutes ?? 60,
     rating: mine?.rating ?? existing?.rating ?? 0, review: mine?.body ?? existing?.review ?? '',
     photos: existing?.photos ?? [],
@@ -748,12 +750,13 @@ function StopForm({ ed }: { ed: NonNullable<ReturnType<typeof useUI.getState>['s
 
 export function NewTripHost() {
   const open = useUI((s) => s.newTrip);
+  const startPast = useUI((s) => s.newTripPast);
   const setOpen = useUI((s) => s.setNewTrip);
   const [mounted, setMounted] = useState(false);
   useEffect(() => { if (open) setMounted(true); }, [open]);
   return (
     <RubberSheet open={open} onClose={() => setOpen(false)} onClosed={() => setMounted(false)} title="New trip">
-      {mounted && <NewTripForm />}
+      {mounted && <NewTripForm key={String(startPast)} />}
     </RubberSheet>
   );
 }
@@ -762,58 +765,83 @@ function NewTripForm() {
   const { c } = useTheme();
   const createTrip = useApp((s) => s.createTrip);
   const saveStop = useApp((s) => s.saveStop);
+  const setTripStatus = useApp((s) => s.setTripStatus);
   const withPlace = useUI((s) => s.newTripPlace);
+  const startPast = useUI((s) => s.newTripPast);
   const placeToAdd = useApp((s) => (withPlace ? s.places[withPlace] : undefined));
   const defCurrency = useSettings((s) => s.currency);
   const setOpen = useUI((s) => s.setNewTrip);
   const toast = useUI((s) => s.showToast);
-  const [destination, setDestination] = useState('');
+  // Two ways in: planning one that is coming, or writing down one that already happened. Both end on the same trip page.
+  const [been, setBeen] = useState(startPast);
+  // Opened from a place, the trip is already about it: "Where to?" starts as that place's town and country, and can be changed.
+  const [destination, setDestination] = useState(() => (placeToAdd ? whereLine(placeToAdd, false) : ''));
   const [title, setTitle] = useState('');
-  const [offset, setOffset] = useState(0);
-  const [dated, setDated] = useState(true);
+  // A new trip has no dates until you give it some: planning comes first, and dates can be added whenever they are known.
+  const [when, setWhen] = useState<'later' | 'today' | 'week' | 'month' | 'pick'>('later');
+  const [picked, setPicked] = useState<string | undefined>(undefined);
   const [days, setDays] = useState(3);
   const [budget, setBudget] = useState('');
   const [currency, setCurrency] = useState(defCurrency);
   const { tick, fire } = usePulse();
-  const startDate = addDaysISO(todayISO(), offset);
+  const today = todayISO();
+  const startDate = been ? picked : when === 'later' ? undefined : when === 'pick' ? picked : addDaysISO(today, when === 'today' ? 0 : when === 'week' ? 7 : 30);
+  // A trip already over is saved as done, and what you add to it starts as done. A trip you say already happened is, whatever the dates.
+  const past = been || (!!startDate && addDaysISO(startDate, days - 1) < today);
+  const future = been && !!picked && picked > today;
+  const needDate = (been || when === 'pick') && !picked;
 
   const create = () => {
-    const id = createTrip({ title, destination, startDate: dated ? startDate : undefined, dayCount: days, currency, budget: parseAmount(budget) });
+    const id = createTrip({ title, destination, startDate, dayCount: days, currency, budget: parseAmount(budget) });
+    if (past) setTripStatus(id, 'done');
     if (placeToAdd) {
       const first = useApp.getState().trips.find((t) => t.id === id)?.days[0];
-      if (first) saveStop(id, first.id, quickStop(placeToAdd));
+      if (first) saveStop(id, first.id, past ? { ...quickStop(placeToAdd), visited: true } : quickStop(placeToAdd));
     }
-    fire(); success(); toast(placeToAdd ? `Trip created with ${placeToAdd.name}` : 'Trip created');
+    fire(); success(); toast(placeToAdd ? `Trip created with ${placeToAdd.name}` : been ? 'Past trip saved. Add what you did' : 'Trip created');
     setTimeout(() => { setOpen(false); router.push({ pathname: '/trip/[id]', params: { id } }); }, 220);
   };
 
   return (
     <>
+      <View style={{ flexDirection: 'row', gap: space.sm }}>
+        <Chip label="Planning a trip" icon="create-outline" active={!been} onPress={() => setBeen(false)} />
+        <Chip label="Already happened" icon="checkmark-done" active={been} onPress={() => setBeen(true)} />
+      </View>
       <Field label="Where to?">
-        <Input value={destination} onChangeText={setDestination} placeholder="Kyoto, Hunza, Lisbon…" autoFocus />
+        <Input value={destination} onChangeText={setDestination} placeholder="Kyoto, Hunza, Lisbon…" />
       </Field>
       <Field label="Trip name (optional)">
         <Input value={title} onChangeText={setTitle} placeholder={destination ? `Trip to ${destination}` : 'Trip name'} />
       </Field>
-      <Field label={dated ? `Starts ${fmtDay(startDate)}` : 'Dates (not set yet)'}>
-        <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
-          <Chip label="Dates later" icon="calendar-clear-outline" active={!dated} onPress={() => setDated(false)} />
-          {[{ l: 'Today', o: 0 }, { l: 'Next week', o: 7 }, { l: 'In a month', o: 30 }].map((o) => (
-            <Chip key={o.l} label={o.l} active={dated && offset === o.o} onPress={() => { setDated(true); setOffset(o.o); }} />
-          ))}
-        </View>
-        {dated && <Stepper value={offset} onChange={setOffset} step={1} format={() => fmtDay(startDate)} min={0} />}
-      </Field>
+      {been ? (
+        <Field label="First day of the trip">
+          <DateTyped value={picked} onChange={setPicked} />
+          {future && <Text variant="small" color={c.warning}>That day has not come yet. Choose Planning a trip instead, or fix the date.</Text>}
+        </Field>
+      ) : (
+        <Field label={startDate ? `Starts ${fmtDay(startDate)}` : when === 'pick' ? 'Type the first day' : 'Dates (not set yet)'}>
+          <View style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+            <Chip label="Dates later" icon="calendar-clear-outline" active={when === 'later'} onPress={() => setWhen('later')} />
+            <Chip label="Today" active={when === 'today'} onPress={() => setWhen('today')} />
+            <Chip label="Next week" active={when === 'week'} onPress={() => setWhen('week')} />
+            <Chip label="In a month" active={when === 'month'} onPress={() => setWhen('month')} />
+            <Chip label="Pick a date" icon="create-outline" active={when === 'pick'} onPress={() => setWhen('pick')} />
+          </View>
+          {when === 'pick' && <DateTyped value={picked} onChange={setPicked} />}
+        </Field>
+      )}
+      {past && !future && <Text variant="small" muted>It is saved as done. Everything you add to it starts as done, with its real price.</Text>}
       <Field label="How many days">
-        <Stepper value={days} onChange={setDays} step={1} format={(v) => `${v} ${v === 1 ? 'day' : 'days'}`} min={1} max={30} />
+        <Stepper value={days} onChange={setDays} step={1} format={(v) => `${v} ${v === 1 ? 'day' : 'days'}`} min={1} max={60} />
       </Field>
-      <Field label="Budget (optional)">
+      <Field label={been ? 'What it cost in all (optional)' : 'Budget (optional)'}>
         <Input value={budget} onChangeText={setBudget} placeholder="0" keyboardType="decimal-pad" />
         <CurrencyField value={currency} onChange={setCurrency} />
       </Field>
       <SheetFooter>
         <View>
-          <Button label="Create trip" icon="airplane" onPress={create} disabled={!destination.trim() && !title.trim()} full />
+          <Button label={been ? 'Save past trip' : 'Create trip'} icon="airplane" onPress={create} disabled={(!destination.trim() && !title.trim()) || needDate || future} full />
           <PulseRing trigger={tick} color={c.accent} radius={radius.pill} />
         </View>
       </SheetFooter>

@@ -62,7 +62,7 @@ export function ProgressBar({ done, skipped, total, height = 6 }: { done: number
 const STATUSES: TripStatus[] = ['planning', 'active', 'done'];
 
 /** Planning, on the trip, done: where the trip is, how far along it is, and the one way forward. */
-export function TripStatusCard({ trip }: { trip: Trip }) {
+export function TripStatusCard({ trip, onFinish }: { trip: Trip; /** Opens the finish sheet. The sheet itself lives on the trip page, so the trip menu can open it too. */ onFinish: () => void }) {
   const { c } = useTheme();
   const setStatus = useApp((s) => s.setTripStatus);
   const toast = useUI((s) => s.showToast);
@@ -70,11 +70,10 @@ export function TripStatusCard({ trip }: { trip: Trip }) {
   const status = effectiveStatus(trip, today);
   const ended = tripEnded(trip, today) && status !== 'done';
   const p = tripProgress(trip);
-  const [finish, setFinish] = useState(false);
 
   const pick = (s: TripStatus) => {
     if (s === status) return;
-    if (s === 'done') { setFinish(true); return; }
+    if (s === 'done') { onFinish(); return; }
     setStatus(trip.id, s);
     success();
     toast(s === 'active' ? 'On the trip. Tick things off as you go' : 'Back to planning');
@@ -97,14 +96,7 @@ export function TripStatusCard({ trip }: { trip: Trip }) {
           <Text variant="small" color={c.warning}>Your last day has passed. When you are back, finish the trip to see how it went.</Text>
         )}
         {status === 'done' && <TripSummaryBlock trip={trip} />}
-        {status === 'done' && (
-          <Button label="Reopen this trip" kind="soft" size="md" onPress={() => { setStatus(trip.id, 'active'); toast('Trip reopened'); }} full />
-        )}
-        {status === 'active' && p.total > 0 && (
-          <Button label="Finish the trip" icon="checkmark-done" kind="soft" size="md" onPress={() => setFinish(true)} full />
-        )}
       </Card>
-      <FinishSheet open={finish} onClose={() => setFinish(false)} trip={trip} />
     </>
   );
 }
@@ -158,7 +150,7 @@ export function TripSummaryBlock({ trip }: { trip: Trip }) {
 }
 
 /** Wraps the trip up. Anything not ticked can be marked skipped in the same step, so the record is honest. */
-function FinishSheet({ open, onClose, trip }: { open: boolean; onClose: () => void; trip: Trip }) {
+export function FinishSheet({ open, onClose, trip, onDone }: { open: boolean; onClose: () => void; trip: Trip; /** Called after the trip is marked done, so the page can show the recap. */ onDone?: () => void }) {
   const { c } = useTheme();
   const setStatus = useApp((s) => s.setTripStatus);
   const toast = useUI((s) => s.showToast);
@@ -168,7 +160,7 @@ function FinishSheet({ open, onClose, trip }: { open: boolean; onClose: () => vo
   const go = () => {
     setStatus(trip.id, 'done', { skipLeft: left > 0 && skipLeft });
     fire(); success(); toast('Trip finished');
-    setTimeout(onClose, 220);
+    setTimeout(() => { onClose(); onDone?.(); }, 220);
   };
   return (
     <RubberSheet open={open} onClose={onClose} title="Finish the trip" maxFraction={0.8}>

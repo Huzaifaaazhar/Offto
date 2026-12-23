@@ -5,13 +5,12 @@ import { Icon } from '@/components/Icon';
 import type { Post } from '@/data/types';
 import { radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
-import { monthRanges } from './PlacePreview';
+import { monthRanges, timeAgo } from '@/lib/format';
 import { Card, Tap, Text } from './ui';
 import { CrossfadeIcon, PulseRing, useBump, usePulse } from './motion';
 import Animated from 'react-native-reanimated';
 import { success } from '@/lib/haptics';
 import { warmPalette } from '@/lib/palettes';
-import { timeAgo } from '@/lib/format';
 import { whereLine } from '@/lib/flags';
 import { Stars } from './forms';
 

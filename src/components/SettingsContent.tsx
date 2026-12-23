@@ -1,52 +1,24 @@
 import React, { useState } from 'react';
-import { RollNumber } from '@/components/micro';
-import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native';
-import Animated, { cancelAnimation, interpolate, useAnimatedStyle, withSpring } from 'react-native-reanimated';
-import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
+import { Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { ThemeOverride, dark, radius, space, useTheme } from '@/theme';
+import { router } from 'expo-router';
+import { space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
 import { useSettings } from '@/store/settings';
 import { CurrencyField } from '@/components/forms';
 import { hasGoogle } from '@/lib/places';
-import { router } from 'expo-router';
 import { Icon } from '@/components/Icon';
 import { APP_VERSION, LEGAL } from '@/config/legal';
-import { drawerP, setDrawer } from '@/lib/chrome';
 import { exportBackup, importBackup } from '@/lib/backup';
 import { Button, Input, Segmented, Tap, Text, Toggle } from '@/components/ui';
 import { Note } from '@/components/Note';
-import { DRAWER_FRACTION } from './Pager';
 
-/**
- * The push-over drawer. The whole app slides aside and shrinks back like a card on a table,
- * and the drawer is revealed underneath it instead of floating on top. It is always ink-dark,
- * which makes the pushed app read clearly as the thing in front.
- */
-export function DrawerContent() {
-  const win = useWindowDimensions();
-  const insets = useSafeAreaInsets();
-  const style = useAnimatedStyle(() => ({
-    opacity: interpolate(drawerP.value, [0, 0.6, 1], [0, 0.5, 1]),
-    transform: [{ translateX: interpolate(drawerP.value, [0, 1], [-48, 0]) }],
-  }));
-  return (
-    <ThemeOverride palette={dark} mode="dark">
-      <View style={[StyleSheet.absoluteFill, { backgroundColor: dark.bg }]}>
-        <Animated.View style={[{ width: win.width * DRAWER_FRACTION, flex: 1, paddingTop: insets.top + space.lg }, style]}>
-          <Inner />
-        </Animated.View>
-      </View>
-    </ThemeOverride>
-  );
-}
-
-function Inner() {
+/** Everything you can set: how the app looks, your data (backup, restore, import), the tour, the legal pages and a reset. */
+export function SettingsContent() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const places = useApp((s) => s.places);
-  const marks = useApp((s) => s.marks);
   const importPlaces = useApp((s) => s.importPlaces);
   const resetAll = useApp((s) => s.resetAll);
   const theme = useSettings((s) => s.theme);
@@ -63,9 +35,6 @@ function Inner() {
   const lastBackupAt = useSettings((s) => s.lastBackupAt);
 
   const all = Object.values(places);
-  const visited = all.filter((p) => marks[p.id]?.visited);
-  const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
-  const wishlist = all.filter((p) => marks[p.id]?.wishlist).length;
 
   const doBackup = async () => {
     setBusy('save');
@@ -103,19 +72,10 @@ function Inner() {
   };
 
   return (
-    <ScrollView contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + 60, gap: space.xl }} showsVerticalScrollIndicator={false} bounces>
-      <View style={{ gap: 4 }}>
-        <Text variant="display" style={{ fontSize: 44, lineHeight: 46 }}>Offto</Text>
+    <ScrollView contentContainerStyle={{ paddingTop: insets.top + 64, paddingHorizontal: space.xl, paddingBottom: insets.bottom + 60, gap: space.xl }} showsVerticalScrollIndicator={false} bounces>
+      <View style={{ gap: 2 }}>
+        <Text variant="display">Settings</Text>
         <Note size={24}>your travel journal</Note>
-      </View>
-
-      <View style={{ flexDirection: 'row', gap: space.lg }}>
-        {[{ n: visited.length, l: 'Visited' }, { n: countries, l: 'Countries' }, { n: wishlist, l: 'Wishlist' }].map((s) => (
-          <View key={s.l} style={{ gap: 4 }}>
-            <RollNumber text={String(s.n)} variant="title" style={{ fontSize: 34, lineHeight: 36 }} lineHeight={36} />
-            <Text variant="tiny" faint>{s.l}</Text>
-          </View>
-        ))}
       </View>
 
       {/* Three groups, so settings are found by what they are for (Hick's law): how it looks and feels, what it holds, and the rest. */}
@@ -154,7 +114,7 @@ function Inner() {
 
       <View style={{ gap: space.sm }}>
         <Text variant="serifSm">Help and about</Text>
-        <Tap onPress={() => { setDrawer(false); useSettings.getState().setOnboarded(false); }}
+        <Tap onPress={() => { router.back(); setTimeout(() => { useUI.getState().setFullTour(true); useSettings.getState().setOnboarded(false); }, 320); }}
           accessibilityRole="button" accessibilityLabel="Take the tour again"
           style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
           <Icon name="happy-outline" size={20} color={c.textMuted} />
@@ -162,7 +122,7 @@ function Inner() {
           <Icon name="chevron-forward" size={16} color={c.textFaint} />
         </Tap>
         {([['privacy', 'Privacy policy', 'shield-checkmark-outline'], ['terms', 'Terms', 'document-text-outline']] as const).map(([doc, label, icon]) => (
-          <Tap key={doc} onPress={() => { setDrawer(false); setTimeout(() => router.push({ pathname: '/legal/[doc]', params: { doc } }), 260); }}
+          <Tap key={doc} onPress={() => router.push({ pathname: '/legal/[doc]', params: { doc } })}
             accessibilityRole="button" accessibilityLabel={label}
             style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, minHeight: 48 }}>
             <Icon name={icon} size={20} color={c.textMuted} />
@@ -175,7 +135,7 @@ function Inner() {
 
       <View style={{ gap: space.sm }}>
         {confirmReset ? (
-          <Button label="Tap again to erase" kind="danger" size="md" onPress={() => { resetAll(); setConfirmReset(false); setDrawer(false); toast('All data reset'); }} full />
+          <Button label="Tap again to erase" kind="danger" size="md" onPress={() => { resetAll(); setConfirmReset(false); router.back(); toast('All data reset'); }} full />
         ) : (
           <Button label="Reset app data" kind="ghost" size="md" onPress={() => setConfirmReset(true)} full />
         )}
@@ -183,60 +143,3 @@ function Inner() {
     </ScrollView>
   );
 }
-
-/**
- * Wraps the live app. It slides right and shrinks as the drawer opens, and while it is pushed aside
- * a tap or a left drag anywhere on it brings it back.
- */
-export function PushedApp({ children }: { children: React.ReactNode }) {
-  const win = useWindowDimensions();
-  const { c } = useTheme();
-  const W = win.width * DRAWER_FRACTION;
-  const [open, setOpen] = useState(false);
-
-  const style = useAnimatedStyle(() => {
-    const p = drawerP.value;
-    return {
-      borderRadius: interpolate(p, [0, 1], [0, 34]),
-      // Solid drawing: a little perspective and a turn away from the viewer, so the app reads as a card with
-      // thickness sitting on a table, lit from one side (its shadow always falls to the left, like every other surface).
-      transform: [{ perspective: 1200 }, { translateX: p * W }, { rotateY: `${interpolate(p, [0, 1], [0, -7])}deg` }, { scale: interpolate(p, [0, 1], [1, 0.9]) }],
-    };
-  });
-  const dim = useAnimatedStyle(() => ({ opacity: interpolate(drawerP.value, [0, 1], [0, 0.35]) }));
-  const hitStyle = useAnimatedStyle(() => ({ display: drawerP.value > 0.02 ? 'flex' : 'none' }));
-
-  const pan = usePanGesture({
-    activeOffsetX: [-10, 10],
-    failOffsetY: [-20, 20],
-    onBegin: () => { 'worklet'; cancelAnimation(drawerP); },
-    onUpdate: (e) => {
-      'worklet';
-      drawerP.value = Math.max(0, Math.min(1, 1 + e.translationX / W));
-    },
-    onDeactivate: (e) => {
-      'worklet';
-      setDrawerSettle(e.velocityX);
-    },
-  });
-  void open; void setOpen;
-
-  return (
-    <Animated.View style={[{ flex: 1, overflow: 'hidden', backgroundColor: c.bg, shadowColor: '#000', shadowOpacity: 0.4, shadowRadius: 30, shadowOffset: { width: -10, height: 0 } }, style]}>
-      {children}
-      <GestureDetector gesture={pan} touchAction="pan-y">
-        <Animated.View style={[StyleSheet.absoluteFill, hitStyle]}>
-          <Pressable style={StyleSheet.absoluteFill} onPress={() => setDrawer(false)} accessibilityLabel="Close menu" />
-          <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: '#000' }, dim]} />
-        </Animated.View>
-      </GestureDetector>
-    </Animated.View>
-  );
-}
-
-function setDrawerSettle(vx: number) {
-  'worklet';
-  const open = drawerP.value > 0.6 && vx > -600;
-  drawerP.value = withSpring(open ? 1 : 0, { damping: 26, stiffness: 240, mass: 0.9, velocity: vx / (1000) });
-}
-void radius;

@@ -8,7 +8,8 @@ import { Icon } from '@/components/Icon';
 import { hit, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useSettings } from '@/store/settings';
-import { INTRO, ONBOARDING_PAGES, TASTE_KINDS, tasteSuggestions } from '@/lib/onboarding';
+import { useUI } from '@/store/ui';
+import { INTRO, TASTE_KINDS, tasteSuggestions } from '@/lib/onboarding';
 import { KIND_BY_KEY } from '@/lib/kinds';
 import { whereLine } from '@/lib/flags';
 import { tick as haptic } from '@/lib/haptics';
@@ -42,7 +43,12 @@ export function Onboarding() {
   const [H, setH] = useState(0);
   const [kinds, setKinds] = useState<string[]>([]);
   const W = win.width;
-  const last = page === ONBOARDING_PAGES - 1;
+  // First launch is one screen, the one that asks what you love. The whole tour (four short screens, then this one) is a choice under Settings.
+  const fullTour = useUI((s) => s.fullTour);
+  const setFullTour = useUI((s) => s.setFullTour);
+  const intro = fullTour ? INTRO : [];
+  const pages = intro.length + 1;
+  const last = page === pages - 1;
 
   const onScroll = useAnimatedScrollHandler((e) => { x.value = e.contentOffset.x; });
   useAnimatedReaction(() => Math.round(x.value / Math.max(W, 1)), (p, prev) => { if (p !== prev) runOnJS(setPage)(p); }, [W]);
@@ -50,6 +56,7 @@ export function Onboarding() {
   const goTo = (i: number) => scroller.current?.scrollTo({ x: i * W, animated: true });
   const finish = () => {
     setInterests(kinds);
+    setFullTour(false);
     out.value = withTiming(0, { duration: 220, easing: ease });
     setTimeout(() => setOnboarded(true), 230);
   };
@@ -79,17 +86,19 @@ export function Onboarding() {
         keyboardShouldPersistTaps="handled"
         style={{ flex: 1 }}
       >
-        {INTRO.map((s, i) => <IntroPage key={s.title} i={i} W={W} H={H} x={x} step={s} active={page === i} />)}
-        <TastePage W={W} x={x} i={INTRO.length} kinds={kinds} setKinds={setKinds} />
+        {intro.map((s, i) => <IntroPage key={s.title} i={i} W={W} H={H} x={x} step={s} active={page === i} />)}
+        <TastePage W={W} x={x} i={intro.length} kinds={kinds} setKinds={setKinds} />
       </Animated.ScrollView>
 
       <View style={{ height: hit.primary, marginBottom: insets.bottom + space.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: space.md }}>
-        <Tap onPress={() => goTo(page - 1)} accessibilityLabel="Back" disabled={page === 0} style={{ width: hit.primary, height: hit.primary, alignItems: 'center', justifyContent: 'center', opacity: page === 0 ? 0 : 1 }}>
+        <Tap onPress={() => goTo(page - 1)} accessibilityLabel="Back" disabled={page === 0} style={{ width: hit.primary, height: hit.primary, alignItems: 'center', justifyContent: 'center', opacity: page === 0 ? 0 : 1 }} importantForAccessibility={page === 0 ? 'no-hide-descendants' : 'auto'}>
           <Icon name="chevron-back" size={28} color={c.text} />
         </Tap>
-        <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessibilityLabel={`Screen ${page + 1} of ${ONBOARDING_PAGES}`}>
-          {Array.from({ length: ONBOARDING_PAGES }).map((_, i) => <Dot key={i} i={i} W={W} x={x} />)}
-        </View>
+        {pages > 1 ? (
+          <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }} accessibilityLabel={`Screen ${page + 1} of ${pages}`}>
+            {Array.from({ length: pages }).map((_, i) => <Dot key={i} i={i} W={W} x={x} />)}
+          </View>
+        ) : <View />}
         <Tap onPress={next} accessibilityRole="button" accessibilityLabel={last ? 'Done' : 'Next'} style={{ width: hit.primary, height: hit.primary, alignItems: 'center', justifyContent: 'center' }}>
           <CrossfadeIcon name={last ? 'checkmark' : 'chevron-forward'} size={30} color={c.accentInk} />
           <PulseRing trigger={pulse.tick} color={c.accentInk} radius={hit.primary / 2} />

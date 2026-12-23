@@ -4,19 +4,16 @@ import Animated, { cancelAnimation, useAnimatedStyle, useSharedValue, withSpring
 import { scheduleOnRN } from 'react-native-worklets';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useUI } from '@/store/ui';
-import { drawerP, hLock, tabPos, setPillShrunk } from '@/lib/chrome';
+import { hLock, tabPos, setPillShrunk } from '@/lib/chrome';
 import { rubberBand } from '@/components/motion';
 
-/** Width of the drawer when it is pushed open, as a share of the screen. */
-export const DRAWER_FRACTION = 0.78;
 const EDGE = 30;
 
 type Page = { key: string; node: React.ReactNode; /** Pages that own sideways drags (the map) only swipe from the screen edge. */ edgeOnly?: boolean };
 
 /**
  * Swipe between tabs. The pages sit side by side and follow your finger one-to-one.
- * - Past the last tab it rubber-bands, so the end of the row is felt.
- * - Past the first tab it pulls the push-over drawer out instead.
+ * - Past either end it rubber-bands, so the end of the row is felt.
  * - Pages mount the first time you reach them and then stay alive, so scroll position and state survive.
  */
 export function Pager({ pages }: { pages: Page[] }) {
@@ -61,7 +58,6 @@ export function Pager({ pages }: { pages: Page[] }) {
       'worklet';
       if (ignore.value) return;
       cancelAnimation(pos);
-      cancelAnimation(drawerP);
       start.value = pos.value;
       dragging.value = 1;
       setPillShrunk(false);
@@ -71,26 +67,19 @@ export function Pager({ pages }: { pages: Page[] }) {
       if (ignore.value) return;
       const raw = start.value - e.translationX / W;
       if (raw < 0) {
-        // Pulling right past the first tab drags the drawer out, 1:1 with the finger.
-        pos.value = 0;
-        drawerP.value = start.value <= 0.001 ? Math.max(0, Math.min(1, e.translationX / (W * DRAWER_FRACTION))) : 0;
+        // Past the first tab the row resists the same way.
+        pos.value = -rubberBand(-raw * W, W, 0.5) / W;
       } else if (raw > last) {
         // Past the last tab the row resists like a rubber band.
         pos.value = last + rubberBand((raw - last) * W, W, 0.5) / W;
       } else {
         pos.value = raw;
-        drawerP.value = 0;
       }
     },
     onDeactivate: (e) => {
       'worklet';
       if (ignore.value) return;
       dragging.value = 0;
-      if (drawerP.value > 0) {
-        const open = drawerP.value > 0.4 || e.velocityX > 600;
-        drawerP.value = withSpring(open ? 1 : 0, { damping: 26, stiffness: 240, mass: 0.9, velocity: e.velocityX / (W * DRAWER_FRACTION) });
-        return;
-      }
       const projected = pos.value - (e.velocityX / W) * 0.22;
       const target = Math.max(0, Math.min(last, Math.round(projected)));
       pos.value = withSpring(target, { damping: 28, stiffness: 300, mass: 0.85, velocity: -e.velocityX / W });
@@ -106,7 +95,7 @@ export function Pager({ pages }: { pages: Page[] }) {
     <GestureDetector gesture={pan} touchAction="pan-y">
       <View style={StyleSheet.absoluteFill}>
         {pages.map((p, i) => (
-          <PageFrame key={p.key} index={i} W={W} pos={pos}>
+          <PageFrame key={p.key} index={i} W={W} pos={pos} active={i === tab}>
             {mounted[i] ? p.node : null}
           </PageFrame>
         ))}
@@ -115,7 +104,7 @@ export function Pager({ pages }: { pages: Page[] }) {
   );
 }
 
-function PageFrame({ index, W, pos, children }: { index: number; W: number; pos: typeof tabPos; children: React.ReactNode }) {
+function PageFrame({ index, W, pos, active, children }: { index: number; W: number; pos: typeof tabPos; active: boolean; children: React.ReactNode }) {
   const style = useAnimatedStyle(() => {
     const d = index - pos.value;
     const away = Math.min(1, Math.abs(d));
@@ -125,5 +114,14 @@ function PageFrame({ index, W, pos, children }: { index: number; W: number; pos:
     };
   });
   const hidden = useAnimatedStyle(() => ({ display: Math.abs(index - pos.value) >= 1.01 ? 'none' : 'flex' }));
-  return <Animated.View style={[StyleSheet.absoluteFill, style, hidden]}>{children}</Animated.View>;
+  // A screen reader reaches only the tab you are on, not the ones waiting beside it.
+  return (
+    <Animated.View
+      style={[StyleSheet.absoluteFill, style, hidden]}
+      accessibilityElementsHidden={!active}
+      importantForAccessibility={active ? 'auto' : 'no-hide-descendants'}
+    >
+      {children}
+    </Animated.View>
+  );
 }

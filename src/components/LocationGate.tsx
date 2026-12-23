@@ -41,7 +41,7 @@ export function LocationGate() {
     ? web
       ? 'Allow location for this site with the lock icon in your browser’s address bar, then tap Try again.'
       : 'Turn location on for Offto in Settings, then come back to the map.'
-    : 'Offto shows the places and things to do around you. Pinch to zoom out and it shows more. Your location stays on this phone.';
+    : 'Offto shows the places and things to do around you. Pinch to zoom out and it shows more. Your location stays on this phone. Or search a city and look there instead.';
   const label = gate === 'asking' ? 'Waiting for your answer…' : settings ? (web ? 'Try again' : 'Open settings') : 'Allow location';
   const act = () => {
     if (gate === 'asking') return;
@@ -59,6 +59,7 @@ export function LocationGate() {
           <Text variant="body" muted>{body}</Text>
         </View>
         <Button label={label} onPress={act} loading={gate === 'asking'} full style={{ minHeight: hit.primary }} />
+        <Button label="Search a city or place" icon="search" kind="soft" onPress={() => useUI.getState().setCitySearch(true)} full style={{ minHeight: hit.primary }} />
       </View>
     </View>
   );

@@ -15,10 +15,9 @@ import { Glass } from '@/components/Glass';
 import { TabIcon, type TabKind } from './TabIcon';
 
 const TABS: { key: TabKind; label: string }[] = [
-  { key: 'feed', label: 'Feed' },
-  { key: 'explore', label: 'Explore' },
+  { key: 'feed', label: 'Home' },
+  { key: 'explore', label: 'Map' },
   { key: 'trips', label: 'Trips' },
-  { key: 'you', label: 'You' },
 ];
 
 const GAP = 10;
@@ -42,7 +41,7 @@ function Slot({ index, label, kind, pillW, onPress }: { index: number; label: st
     marginTop: interpolate(pillShrink.value, [0, 1], [3, 0], Extrapolation.CLAMP),
   }));
   const labelColor = useAnimatedStyle(() => ({ opacity: 0.55 + 0.45 * a.value }));
-  const width = useAnimatedStyle(() => ({ width: pillW.value / 4 }));
+  const width = useAnimatedStyle(() => ({ width: pillW.value / TABS.length }));
   // Secondary action: when a saved place lands in this tab, its icon pops (squash and stretch) and hops.
   const pop = useAnimatedStyle(() => {
     const b = tabBump[index].value;
@@ -130,7 +129,7 @@ export function PillBar() {
   const clusterLeft = useDerivedValue(() => (win.width - (pillW.value + GAP + plusSize.value)) / 2);
   const pillPos = useAnimatedStyle(() => ({ left: clusterLeft.value }));
   const capsule = useAnimatedStyle(() => {
-    const slot = pillW.value / 4;
+    const slot = pillW.value / TABS.length;
     const h = interpolate(pillShrink.value, [0, 1], [PILL_H, PILL_H_SMALL]) - 12;
     // Squash and stretch: the further the capsule is from a resting tab (0 at rest, 0.5 half-way), the longer and
     // thinner it gets, so it reads as a soft blob travelling between tabs, not a box sliding.

@@ -184,3 +184,32 @@ export async function enrich(p: Place, signal?: AbortSignal): Promise<Partial<Pl
     return null;
   }
 }
+
+/** A town, city or area found by name, to look at on the map. */
+export interface Spot { name: string; detail: string; lat: number; lng: number }
+
+/**
+ * Finds where a typed city or place is, so the map can open there without the phone's location. It asks OpenStreetMap's
+ * Nominatim and keeps what it needs: a short name, a line saying where it is, and the point. Returns [] when offline.
+ */
+export async function findSpot(query: string, signal?: AbortSignal): Promise<Spot[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  try {
+    const hits: NomHit[] = await getJSON(`${NOMINATIM}/search?q=${encodeURIComponent(q)}&format=jsonv2&limit=6&addressdetails=1&accept-language=en`, signal);
+    const seen = new Set<string>();
+    return hits.flatMap((h) => {
+      const a = h.address ?? {};
+      const name = h.name || h.display_name.split(',')[0];
+      const detail = [a.city || a.town || a.village || a.county, a.state, a.country].filter((x) => x && x !== name).join(', ');
+      const key = `${name}|${detail}`;
+      const lat = Number(h.lat), lng = Number(h.lon);
+      if (!name || !Number.isFinite(lat) || !Number.isFinite(lng) || seen.has(key)) return [];
+      seen.add(key);
+      return [{ name, detail, lat, lng }];
+    });
+  } catch (e: any) {
+    if (e?.name === 'AbortError') throw e;
+    return [];
+  }
+}

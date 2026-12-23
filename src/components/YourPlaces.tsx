@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo } from 'react';
 import { RollNumber } from '@/components/micro';
 import { displayName } from '@/lib/names';
 import { Linking, View } from 'react-native';
@@ -6,23 +6,23 @@ import { Icon } from '@/components/Icon';
 import { innerRadius, radius, space, useTheme } from '@/theme';
 import { useApp } from '@/store';
 import { useUI } from '@/store/ui';
-import { Screen } from '@/components/Screen';
 import { PlaceRow } from '@/components/PlaceCard';
-import { Button, Card, EmptyState, IconButton, Segmented, Tap, Text } from '@/components/ui';
+import { Button, Card, EmptyState, IconButton, Segmented, Text } from '@/components/ui';
 import { PopNumber, Stagger } from '@/components/motion';
 import { timeAgo } from '@/lib/format';
 
-type Tab = 'wishlist' | 'visited' | 'reels';
+export type YourTab = 'wishlist' | 'visited' | 'reels';
+export type Tab = YourTab;
 const PLATFORM = { instagram: 'logo-instagram', tiktok: 'logo-tiktok', youtube: 'logo-youtube', other: 'link' } as const;
 
-export default function You() {
+/** What you keep: the three numbers, then your wishlist, your visited places and your saved reels. Lives on Home. */
+export function YourPlaces({ tab, onTab }: { tab: Tab; onTab: (t: Tab) => void }) {
   const { c } = useTheme();
   const places = useApp((s) => s.places);
   const marks = useApp((s) => s.marks);
   const saves = useApp((s) => s.saves);
   const removeSave = useApp((s) => s.removeSave);
   const openSave = useUI((s) => s.openSave);
-  const [tab, setTab] = useState<Tab>('wishlist');
 
   const byRecent = (k: 'wishlist' | 'visited') =>
     Object.values(places).filter((p) => marks[p.id]?.[k]).sort((a, b) => (marks[b.id]?.updatedAt ?? 0) - (marks[a.id]?.updatedAt ?? 0));
@@ -31,7 +31,7 @@ export default function You() {
   const countries = new Set(visited.map((p) => p.iso ?? p.country).filter(Boolean)).size;
 
   return (
-    <Screen title="You">
+    <>
       <View style={{ paddingHorizontal: space.lg, gap: space.lg }}>
         <View style={{ flexDirection: 'row' }}>
           {[
@@ -49,7 +49,7 @@ export default function You() {
         </View>
 
         <Segmented
-          value={tab} onChange={setTab}
+          value={tab} onChange={onTab}
           options={[
             { value: 'wishlist', label: 'Wishlist', count: wishlist.length },
             { value: 'visited', label: 'Visited', count: visited.length },
@@ -63,7 +63,7 @@ export default function You() {
             {(tab === 'wishlist' ? wishlist : visited).length === 0 && (
               <Card>
                 <EmptyState
-                  scene="pin" tab={3}
+                  scene="pin" tab={0}
                   icon={tab === 'wishlist' ? 'bookmark-outline' : 'checkmark-circle-outline'}
                   title={tab === 'wishlist' ? 'Nothing on your wishlist yet' : 'You have not marked a visit yet'}
                   body={tab === 'wishlist' ? 'Tap the bookmark on any place, or hit + to save one from a reel.' : 'Mark places as visited and they show up here, with your country count.'}
@@ -100,13 +100,12 @@ export default function You() {
             })}
             {saves.length === 0 && (
               <Card>
-                <EmptyState scene="reel" tab={3} icon="film-outline" title="No reels saved" body="Reels you save are kept here, tied to their place." action="Save a reel" onAction={() => openSave()} />
+                <EmptyState scene="reel" tab={0} icon="film-outline" title="No reels saved" body="Reels you save are kept here, tied to their place." action="Save a reel" onAction={() => openSave()} />
               </Card>
             )}
           </View>
         )}
       </View>
-    </Screen>
+    </>
   );
 }
-void Tap;

@@ -26,7 +26,7 @@ function celebrate(
     return;
   }
   ref.current?.measureInWindow((x: number, y: number, width: number, height: number) => {
-    if (width) ui.flyFrom({ x, y, width, height }, kind === 'favorite' ? c.favorite : c.accent, kind === 'favorite' ? 'heart' : 'bookmark', 3);
+    if (width) ui.flyFrom({ x, y, width, height }, kind === 'favorite' ? c.favorite : c.accent, kind === 'favorite' ? 'heart' : 'bookmark', 0);
   });
 }
 
@@ -184,17 +184,18 @@ export function PlaceActions({ placeId, name }: { placeId: string; name?: string
           onPress={fav.press} a11y={fav.on ? 'Favorite, tap to remove' : 'Add to favorites'}
         />
       </View>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : 'No ratings yet'}>
-        {avg ? (
-          <>
-            <Text variant="heading">{`★ ${avg.avg.toFixed(1)}`}</Text>
-            <Text variant="small" muted>{`${avg.count} ${avg.count === 1 ? 'rating' : 'ratings'}`}</Text>
-          </>
-        ) : (
-          <Text variant="small" muted>No ratings yet</Text>
-        )}
-        {visitedOn ? <Text variant="small" muted>{`, you went on ${visitedOn}`}</Text> : null}
-      </View>
+      {/* Nothing to say, nothing shown: the rating line only appears once there is a rating or a visit. */}
+      {(avg || visitedOn) && (
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8, flexWrap: 'wrap' }} accessible accessibilityLabel={avg ? `Traveller rating ${avg.avg.toFixed(1)} out of 5` : `You went on ${visitedOn}`}>
+          {avg ? (
+            <>
+              <Text variant="heading">{`★ ${avg.avg.toFixed(1)}`}</Text>
+              <Text variant="small" muted>{`${avg.count} ${avg.count === 1 ? 'rating' : 'ratings'}`}</Text>
+            </>
+          ) : null}
+          {visitedOn ? <Text variant="small" muted>{avg ? `, you went on ${visitedOn}` : `You went on ${visitedOn}`}</Text> : null}
+        </View>
+      )}
     </View>
   );
 }

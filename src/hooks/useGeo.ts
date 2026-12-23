@@ -6,6 +6,9 @@ interface GeoState {
   status: 'idle' | 'asking' | 'granted' | 'denied';
   /** False once the system will no longer show its permission prompt, so only Settings can change the answer. */
   canAskAgain: boolean;
+  /** A city or place the traveller searched for. While it is set the map opens there, with or without the phone's location. */
+  manual: { lat: number; lng: number; name: string } | null;
+  setManual: (m: { lat: number; lng: number; name: string } | null) => void;
   /** Looks at the current permission without asking. If it is already granted, finds the position too. */
   check: () => Promise<void>;
   request: () => Promise<void>;
@@ -23,6 +26,8 @@ export const useGeo = create<GeoState>((set, get) => ({
   pos: null,
   status: 'idle',
   canAskAgain: true,
+  manual: null,
+  setManual: (manual) => set({ manual }),
   check: async () => {
     try {
       const perm = await Location.getForegroundPermissionsAsync();

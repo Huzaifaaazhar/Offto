@@ -310,3 +310,18 @@ Small interactions, all in `components/micro.tsx` unless noted:
 
 Left out on purpose: cursor tricks that only make sense with a mouse (drag cursor, cursor ring), one card style across the app, and the keyboard check on a real phone.
 
+
+## Simpler structure (three tabs)
+
+The app was cluttered: four tabs, a push-over drawer, a preview panel in front of every place, and long pages of cards that were empty for most people. What changed, with nothing deleted:
+
+- **Three tabs, Home, Map, Trips.** "You" is part of Home (the three numbers and the Wishlist / Visited / Reels list). Settings is a page of its own behind the gear on Home, so the push-over drawer and its pull gesture are gone.
+- **Home** is: search, the next trip, your places, reels waiting for a place, then one "Ideas for you" section with a chip each (best this month, near you, countries, what you love, from travellers). A chip with nothing behind it is not shown.
+- **A card opens its place page directly.** The preview panel in between is removed.
+- **Empty blocks are hidden.** "No ratings yet", "No votes yet" and "No posts yet" are gone; where the traveller can add something there is one quiet line ("Know the best time to go? Add it").
+- **Place page:** "Set the exact pin" lives in the ... menu, and credits are at the very bottom.
+- **Trip page:** the days and stops come first. Status, flights, budget, split and notes follow them. Share, rename, finish or reopen, recap and delete live in one menu; delete asks twice.
+- **First launch** is one screen (what you love, with Skip). The four-page tour is under Settings, "Take the tour again".
+- **Trips are easy to start and to write down afterwards.** A new trip starts with dates later and planning. "Log a trip you already took" takes a typed date (day/month/year) and saves the trip as done, so what you add to it starts as done with its real price.
+- **The map works without location.** "Search a city or place" opens the map there; "Back to my location" returns.
+- **Recap card** after finishing a trip: name, dates, flags, photos, the route you did, days, things done, and what it cost. Skipped stops never appear on it.

@@ -103,6 +103,20 @@ export const addDaysISO = (iso: string, n: number) => {
   return `${dt.getFullYear()}-${pad(dt.getMonth() + 1)}-${pad(dt.getDate())}`;
 };
 
+/** "14/03/2024" typed as day, month, year. Returns the ISO date when it is a real one, otherwise undefined. */
+export function parseDmy(text: string): string | undefined {
+  const m = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text.trim());
+  if (!m) return undefined;
+  const d = +m[1], mo = +m[2], y = +m[3];
+  if (y < 1900 || y > 2200) return undefined;
+  const dt = new Date(y, mo - 1, d);
+  if (dt.getFullYear() !== y || dt.getMonth() !== mo - 1 || dt.getDate() !== d) return undefined;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+
+/** The ISO date as it is typed: day/month/year. */
+export const isoToDmy = (iso: string) => { const [y, m, d] = iso.split('-'); return `${d}/${m}/${y}`; };
+
 const parts = (iso: string) => { const [y, m, d] = iso.split('-').map(Number); return { y, m, d, dt: new Date(y, m - 1, d) }; };
 const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
@@ -184,3 +198,20 @@ export const platformFromUrl = (url: string) => {
 };
 
 export const looksLikeLink = (s: string) => /^https?:\/\/\S+\.\S+/i.test(s.trim());
+
+/** Compact label for a set of month indexes: "Apr–Jun, Sep–Oct". */
+export function monthRanges(idx: number[]): string {
+  if (!idx.length) return 'No votes yet';
+  const out: string[] = [];
+  let start = idx[0], prev = idx[0];
+  for (let i = 1; i <= idx.length; i++) {
+    const cur = idx[i];
+    if (cur !== prev + 1) {
+      out.push(start === prev ? MONTHS[start] : `${MONTHS[start]}–${MONTHS[prev]}`);
+      start = cur;
+    }
+    prev = cur;
+  }
+  return out.join(', ');
+}
+

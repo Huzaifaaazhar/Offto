@@ -29,9 +29,10 @@ export default function Trips() {
       <View style={{ paddingHorizontal: space.lg, gap: space.md }}>
         <Note size={26} style={{ marginTop: -10, marginLeft: 2 }}>{inBook}</Note>
         <Button label="Plan a new trip" icon="add" onPress={() => setNewTrip(true)} full />
+        <Button label="Log a trip you already took" icon="time-outline" kind="soft" onPress={() => setNewTrip(true, undefined, true)} full />
         {trips.length === 0 && (
           <Card>
-            <EmptyState scene="route" tab={2} icon="map-outline" title="You have not planned a trip" body="Start a trip, then add places, times and costs to each day." />
+            <EmptyState scene="route" tab={2} icon="map-outline" title="No trips yet" body="Plan the next one, or log one you already took. Add places, times, flights and costs to each day." />
           </Card>
         )}
         {trips.map((t, ti) => {

@@ -11,7 +11,6 @@ export interface Rect {
 interface UIState {
   /** The "stage the focus" scrim is shown whenever an overlay is open. */
   save: { open: boolean; origin?: Rect; url?: string; caption?: string; linkId?: string };
-  preview: { placeId: string; origin: Rect } | null;
   compose: { placeId: string } | null;
   rate: { placeId: string; origin?: Rect } | null;
   stopEditor: {
@@ -32,10 +31,18 @@ interface UIState {
   newTrip: boolean;
   /** A place to drop straight into the first day of the trip being created (set when New trip is opened from Add to a trip). */
   newTripPlace: string | null;
+  /** The New trip sheet opens on "Already happened": logging a trip that is over. */
+  newTripPast: boolean;
+  /** The "Search a city or place" sheet on the map. Held here so it opens above the floating tab bar. */
+  citySearch: boolean;
+  setCitySearch: (v: boolean) => void;
   addToTrip: { placeId: string } | null;
   fabRect: Rect | null;
-  /** Index of the visible tab: 0 Feed, 1 Explore, 2 Trips, 3 You. */
+  /** Index of the visible tab: 0 Home, 1 Map, 2 Trips. */
   tab: number;
+  /** Set by "Take the tour again": the next first-launch run shows the whole tour, not just the taste page. */
+  fullTour: boolean;
+  setFullTour: (v: boolean) => void;
   setTab: (i: number) => void;
   /** The "+" has grown into its menu. */
   menuOpen: boolean;
@@ -56,15 +63,13 @@ interface UIState {
 
   openSave: (origin?: Rect, seed?: { url?: string; caption?: string; linkId?: string }) => void;
   closeSave: () => void;
-  openPreview: (placeId: string, origin: Rect) => void;
-  closePreview: () => void;
   openCompose: (placeId: string) => void;
   closeCompose: () => void;
   openRate: (placeId: string) => void;
   closeRate: () => void;
   openStopEditor: (v: NonNullable<UIState['stopEditor']>) => void;
   closeStopEditor: () => void;
-  setNewTrip: (v: boolean, placeId?: string) => void;
+  setNewTrip: (v: boolean, placeId?: string, past?: boolean) => void;
   openAddToTrip: (placeId: string) => void;
   closeAddToTrip: () => void;
   setFabRect: (r: Rect) => void;
@@ -73,15 +78,19 @@ interface UIState {
 
 export const useUI = create<UIState>((set) => ({
   save: { open: false },
-  preview: null,
   compose: null,
   rate: null,
   stopEditor: null,
   newTrip: false,
   newTripPlace: null,
+  newTripPast: false,
+  citySearch: false,
+  setCitySearch: (citySearch) => set({ citySearch }),
   addToTrip: null,
   fabRect: null,
   tab: 0,
+  fullTour: false,
+  setFullTour: (fullTour) => set({ fullTour }),
   setTab: (tab) => set({ tab }),
   menuOpen: false,
   setMenuOpen: (menuOpen) => set({ menuOpen }),
@@ -89,7 +98,7 @@ export const useUI = create<UIState>((set) => ({
   focusSearch: () => set((s) => ({ tab: 1, searchFocus: s.searchFocus + 1 })),
   toast: null,
   flight: null,
-  flyFrom: (from, color, icon = 'bookmark', toTab = 3) => set({ flight: { id: Date.now(), from, color, icon, toTab } }),
+  flyFrom: (from, color, icon = 'bookmark', toTab = 0) => set({ flight: { id: Date.now(), from, color, icon, toTab } }),
   stamp: null,
   showStamp: (v) => set({ stamp: { id: Date.now(), ...v } }),
   exploreIntent: null,
@@ -97,8 +106,6 @@ export const useUI = create<UIState>((set) => ({
   openSave: (origin, seed) =>
     set((s) => ({ save: { open: true, origin: origin ?? s.fabRect ?? s.save.origin, url: seed?.url, caption: seed?.caption, linkId: seed?.linkId } })),
   closeSave: () => set((s) => ({ save: { ...s.save, open: false } })),
-  openPreview: (placeId, origin) => set({ preview: { placeId, origin } }),
-  closePreview: () => set({ preview: null }),
   openCompose: (placeId) => set({ compose: { placeId } }),
   closeCompose: () => set({ compose: null }),
   openRate: (placeId) => set({ rate: { placeId } }),
@@ -108,7 +115,7 @@ export const useUI = create<UIState>((set) => ({
   viewer: null,
   openViewer: (photos, index = 0) => set({ viewer: { photos, index } }),
   closeViewer: () => set({ viewer: null }),
-  setNewTrip: (newTrip, placeId) => set(newTrip ? { newTrip, newTripPlace: placeId ?? null } : { newTrip }),
+  setNewTrip: (newTrip, placeId, past) => set(newTrip ? { newTrip, newTripPlace: placeId ?? null, newTripPast: !!past } : { newTrip }),
   openAddToTrip: (placeId) => set({ addToTrip: { placeId } }),
   closeAddToTrip: () => set({ addToTrip: null }),
   setFabRect: (fabRect) => set({ fabRect }),

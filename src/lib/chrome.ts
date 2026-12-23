@@ -13,20 +13,13 @@ export const pillShrink = makeMutable(0);
 const shrinkTarget = makeMutable(0);
 /** 1 slides the pill off the screen (bottom search focused). */
 export const pillHidden = makeMutable(0);
-/** 0 = app in front, 1 = app pushed aside to show the drawer. */
-export const drawerP = makeMutable(0);
-/** Continuous tab position in page units, 0..3. Drives the pill's indicator while you drag. */
+/** Continuous tab position in page units, 0..2. Drives the pill's indicator while you drag. */
 export const tabPos = makeMutable(0);
 
 /** One impulse per tab icon, 0 at rest. `bumpTab(i)` makes that icon pop: the secondary action when something lands there. */
-export const tabBump = [makeMutable(0), makeMutable(0), makeMutable(0), makeMutable(0)];
+export const tabBump = [makeMutable(0), makeMutable(0), makeMutable(0)];
 export function bumpTab(i: number) {
   tabBump[i].value = withSequence(withTiming(1, { duration: 90, easing: ease }), withSpring(0, { damping: 6, stiffness: 300, mass: 0.7 }));
-}
-
-/** Push the app aside to reveal the drawer, or bring it back. */
-export function setDrawer(open: boolean) {
-  drawerP.value = withSpring(open ? 1 : 0, { damping: 26, stiffness: 240, mass: 0.9 });
 }
 
 export function setPillShrunk(on: boolean) {

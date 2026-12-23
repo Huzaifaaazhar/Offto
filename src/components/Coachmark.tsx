@@ -22,7 +22,7 @@ export function Coachmark() {
   const seen = seenCoach || !onboarded;
   const hydrated = useSettingsHydrated();
   const setSeen = useSettings((s) => s.setSeenCoach);
-  const anyOpen = useUI((s) => s.save.open || !!s.preview);
+  const anyOpen = useUI((s) => s.save.open);
   const [show, setShow] = useState(false);
   const p = useSharedValue(0);
 

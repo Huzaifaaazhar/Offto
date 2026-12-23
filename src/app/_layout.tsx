@@ -41,6 +41,7 @@ function Shell() {
         <Stack.Screen name="place/[id]" options={{ presentation: 'transparentModal', animation: 'none' }} />
         <Stack.Screen name="trip/[id]" options={{ presentation: 'transparentModal', animation: 'none' }} />
         <Stack.Screen name="legal/[doc]" options={{ presentation: 'transparentModal', animation: 'none' }} />
+        <Stack.Screen name="settings" options={{ presentation: 'transparentModal', animation: 'none' }} />
       </Stack>
       </Animated.View>
       <Overlays />
